@@ -27,6 +27,18 @@ namespace WAD.Inventory
 
         private void Update()
         {
+            // Keine Interaktion, waehrend ein Inventar-/Menuefenster offen ist -
+            // das Raycast und die 'F'-Aktion duerfen das Spiel im Hintergrund nicht stoeren.
+            if (WAD.Inventory.UI.InventoryUIController.IsOpen)
+            {
+                if (currentTarget != null)
+                {
+                    currentTarget = null;
+                    OnLookAwayFromInteractable?.Invoke();
+                }
+                return;
+            }
+
             UpdateLookTarget();
 
             if (Input.GetKeyDown(KeyCode.F) && currentTarget != null)

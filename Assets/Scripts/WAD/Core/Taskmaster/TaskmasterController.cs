@@ -134,6 +134,11 @@ namespace WAD.Taskmaster
                 return;
             }
 
+            // Erneut unter das HUD-Canvas haengen: zum Oeffnungs-Zeitpunkt ist das
+            // Canvas auf jeden Fall geladen (bei Awake ggf. noch nicht verfuegbar).
+            // Ohne Canvas-Vorfahr bleibt das Panel unsichtbar.
+            EnsureUIUnderCanvas(taskmasterUI);
+
             taskmasterUI.Open(this);
         }
 
@@ -153,6 +158,43 @@ namespace WAD.Taskmaster
             {
                 taskmasterUI = FindFirstObjectByType<TaskmasterUI>(FindObjectsInactive.Include);
             }
+
+            // KRITISCH: Das TaskmasterUI-Prefab ist als freistehender Root entworfen
+            // (kein Canvas-Vorfahr). So instanziiert bleibt der RectTransform OHNE
+            // Canvas in der Ahnenkette -> das Panel wird vom Canvas-Renderer nie gerendert,
+            // also im GameView unsichtbar, obwohl es in der Hierarchy steht.
+            // Deshalb wird die Instanz unter das Screen-Space-Overlay-HUD-Canvas gehaengt.
+            EnsureUIUnderCanvas(taskmasterUI);
+        }
+
+        private static void EnsureUIUnderCanvas(TaskmasterUI ui)
+        {
+            if (ui == null) return;
+
+            Transform root = ui.transform;
+
+            // Panel hat bereits einen aktiven Canvas-Vorfahr -> sichtbar, nichts tun.
+            if (root.GetComponentInParent<Canvas>(true) != null) return;
+
+            Canvas overlay = null;
+            // Bevorzugt ein Overlay-HUD-Canvas, sonst das erste Canvas ueberhaupt.
+            foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+            {
+                if (c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay)
+                {
+                    overlay = c;
+                    break;
+                }
+            }
+            if (overlay == null) overlay = FindFirstObjectByType<Canvas>();
+
+            if (overlay == null)
+            {
+                Debug.LogWarning("[Taskmaster] Kein Canvas in der Szene - TaskmasterUI kann nicht angezeigt werden.");
+                return;
+            }
+
+            root.SetParent(overlay.transform, false);
         }
 
         /// <summary> Wird von der UI aufgerufen, wenn der Schliessen-Button gedrueckt wird. </summary>

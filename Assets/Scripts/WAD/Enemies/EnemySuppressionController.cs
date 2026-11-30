@@ -90,6 +90,11 @@ namespace WAD.Enemies
 
             IsSuppressed = true;
             OnSuppressed?.Invoke();
+
+            // Den noch laufenden alten Timer ablegen: wuerde er laufen gelassen,
+            // wuerde das zuerst gesetzte Invoke (Cooldown < Duration) IsSuppressed
+            // frueh wieder loeschen und das zweite Unterdrueckungsfenster verkuerzen.
+            CancelInvoke(nameof(ClearSuppressed));
             Invoke(nameof(ClearSuppressed), suppressionDuration);
 
             enemy.ForceEngagement();

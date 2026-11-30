@@ -21,6 +21,8 @@ namespace WAD.Enemies
         [Header("Wahrnehmung")]
         public float sightRange = 25f;
         public float attackRange = 15f;
+        [Tooltip("Bewaffnete Gegner greifen/schiessen bis zu dieser Distanz an (melee bleibt bei attackRange). 0 = nutzt weaponLoadout.longRangeDistance, sonst 80.")]
+        [Min(0f)] public float shootRange = 0f;
         [Tooltip("Wie lange der Gegner die letzte bekannte Spielerposition noch verfolgt, bevor er aufgibt")]
         [Min(0.5f)] public float loseTargetSeconds = 10f;
         public LayerMask playerLayer;
@@ -42,6 +44,11 @@ namespace WAD.Enemies
         public float damagePerHit = 15f;
         public float attackCooldown = 1.2f;
         private float lastAttackTime = -999f;
+
+        // Leichtes taktisches Strafing beim Abfeuern (nur Nicht-Cover-AI).
+        private float strafeTimer;
+        private float strafeDuration;
+        private Vector3 strafeDirection;
 
         [Header("Erweiterte KI (Punkt 9)")]
         public bool useCoverAI = false;
@@ -75,6 +82,40 @@ namespace WAD.Enemies
         private float nextInvestigationSearchTime;
         private Vector3 investigatePosition;
 
+        // Leichte Ziel-Geschwindigkeitsrueckverfolgung (fuer Vorhalt/Fuehrung des
+        // Waffensystems auf ein bewegtes Ziel aus grosser Distanz).
+        private Vector3 knownPlayerVelocity;
+        private Vector3 lastSampledPlayerPosition;
+        private float lastPlayerSampleTime;
+        public bool HasPlayerVelocityData { get; private set; }
+        public Vector3 EstimatedPlayerVelocity
+        {
+            get
+            {
+                if (playerTransform == null) return Vector3.zero;
+                SamplePlayerVelocity();
+                return HasPlayerVelocityData ? knownPlayerVelocity : Vector3.zero;
+            }
+        }
+
+        // Aufrufbar von aussen (z.B. EnemyWeaponLoadout), um die aktuelle Zielbewegung
+        // zu messen und fuer die Schussfuehrung bereitzustellen.
+        private void SamplePlayerVelocity()
+        {
+            if (playerTransform == null) return;
+            Vector3 now = playerTransform.position;
+            float t = Time.time;
+            float dt = t - lastPlayerSampleTime;
+            if (dt > 0.05f && Vector3.Distance(now, lastSampledPlayerPosition) > 0.01f)
+            {
+                knownPlayerVelocity = (now - lastSampledPlayerPosition) / dt;
+                knownPlayerVelocity.y = 0f;
+                HasPlayerVelocityData = true;
+                lastSampledPlayerPosition = now;
+                lastPlayerSampleTime = t;
+            }
+        }
+
         [Header("Wander-Fallback (falls keine Patrol Points gesetzt sind)")]
         public float wanderRadius = 15f;
         public float wanderWaitSeconds = 4f;
@@ -87,6 +128,25 @@ namespace WAD.Enemies
         public EnemyState CurrentState => state;
         public bool IsEngagingPlayer => state == EnemyState.Chase || state == EnemyState.Attack;
         public Transform PlayerTransform => playerTransform;
+
+        /// <summary> Effektive Angriffsreichweite: Melee-Gegner = attackRange,
+        /// bewaffnete Gegner feuern aus grosser Entfernung (shootRange bzw. die
+        /// lange Reichweite des Waffen-Loadouts). Wird bei der Zustands-Entscheidung
+        /// anstelle von attackRange verwendet, damit Bewaffnete auch weit entfernt
+        /// zuverlaessig in den Angriffs-Zustand wechseln. </summary>
+        public float EffectiveEngageRange
+        {
+            get
+            {
+                if (weaponLoadout != null && weaponLoadout.HasWeapon)
+                {
+                    if (shootRange > 1f) return shootRange;
+                    if (weaponLoadout.longRangeDistance > 1f) return weaponLoadout.longRangeDistance;
+                    return 80f; // Standard-Schussreichweite
+                }
+                return attackRange;
+            }
+        }
 
         private void Awake()
         {
@@ -166,8 +226,8 @@ namespace WAD.Enemies
             {
                 case EnemyState.Patrol: TickPatrol(); break;
                 case EnemyState.Investigate: TickInvestigate(); break;
-                case EnemyState.Chase: TickChase(); break;
-                case EnemyState.Attack: TickAttack(); break;
+                case EnemyState.Chase: EnsureOnNavMesh(); TickChase(); break;
+                case EnemyState.Attack: EnsureOnNavMesh(); TickAttack(); break;
             }
         }
 
@@ -254,9 +314,15 @@ namespace WAD.Enemies
             lastKnownPlayerPosition = candidate.position;
             lastSeenTime = Time.time;
 
+            // Zielgeschwindigkeit neu starten.
+            HasPlayerVelocityData = false;
+            knownPlayerVelocity = Vector3.zero;
+            lastSampledPlayerPosition = candidate.position;
+            lastPlayerSampleTime = Time.time;
+
             float distance = Vector3.Distance(transform.position, playerTransform.position);
 
-            state = distance <= attackRange ? EnemyState.Attack : EnemyState.Chase;
+            state = distance <= EffectiveEngageRange ? EnemyState.Attack : EnemyState.Chase;
 
             if (!wasEngaging) OnSpottedPlayer?.Invoke(this);
         }
@@ -370,6 +436,12 @@ namespace WAD.Enemies
             }
 
             SetDestinationSafe(transform.position);
+
+            // Leichtes taktisches Strafing: bewaffnete Gegner treten gelegentlich einen
+            // Schritt zur Seite, statt reglos zu stehen. Spärlich und kurz, damit sie
+            // weiterhin gut zu treffen bleiben (Kampf bleibt gewinnbar).
+            StrafeWhileFiring();
+
             transform.LookAt(new Vector3(playerTransform.position.x, transform.position.y, playerTransform.position.z));
 
             if (weaponLoadout != null && weaponLoadout.HasWeapon)
@@ -382,6 +454,53 @@ namespace WAD.Enemies
             {
                 lastAttackTime = Time.time;
                 PerformAttack();
+            }
+        }
+
+        /// <summary> Leichtes taktisches Seitwaerts-Treten waehrend des Feuerns, damit
+        /// bewaffnete Gegner nicht reglos stehen. Spärlich und kurz (nur Navigation,
+        /// kein Dodge), damit der Kampf gewinnbar bleibt. </summary>
+        private void StrafeWhileFiring()
+        {
+            if (weaponLoadout == null || !weaponLoadout.HasWeapon) return;
+            if (agent == null || !agent.isOnNavMesh) return;
+
+            strafeTimer += Time.deltaTime;
+
+            if (strafeTimer > strafeDuration)
+            {
+                // Neue kurze Strafing-Bewegung beginnen - nur in ~40% der Faelle,
+                // damit nicht pausenlos getanzt (und unbestreffbar) wird.
+                if (Random.value < 0.4f)
+                {
+                    float duration = Random.Range(0.5f, 1.1f);
+                    strafeDuration = duration;
+                    strafeTimer = 0f;
+
+                    Vector3 toPlayer = playerTransform != null
+                        ? (playerTransform.position - transform.position).normalized
+                        : transform.forward;
+                    Vector3 right = Vector3.Cross(Vector3.up, toPlayer).normalized;
+                    float side = Random.value < 0.5f ? -1f : 1f;
+                    strafeDirection = right * side * Random.Range(2f, 4f);
+                }
+                else
+                {
+                    return; // Bleib stehen und feuere weiter.
+                }
+            }
+
+            // Agent waehrend der Bewegung an den Seitwaerts-Punkt schicken,
+            // danach (strafeTimer >= strafeDuration) wieder stoppen.
+            Vector3 target = transform.position + strafeDirection;
+            if (strafeTimer <= strafeDuration)
+            {
+                if (NavMesh.SamplePosition(target, out NavMeshHit sdHit, 2f, NavMesh.AllAreas))
+                    SetDestinationSafe(sdHit.position);
+            }
+            else
+            {
+                SetDestinationSafe(transform.position);
             }
         }
 
@@ -421,6 +540,64 @@ namespace WAD.Enemies
         public void ForceEngagement()
         {
             if (state == EnemyState.Patrol) state = EnemyState.Chase;
+        }
+
+        /// <summary>
+        /// Laesst den Gegner sofort ein konkretes Ziel (z.B. den Spieler) angreifen,
+        /// ohne auf Sichtkontakt warten zu muessen. Ausgeloest z.B. vom Helikopter-
+        /// Controller fuer die Spur erzwungener Feuerkaempfe (Death-Insurgency-Gruppe).
+        /// Wird 'target' uebergeben, ersetzt das vor allem das sonst private
+        /// 'playerTransform' - damit laeuft auch TickChase/TickAttack ohne natuerliche
+        /// Wahrnehmung.
+        /// </summary>
+        public void ForceEngagePlayer(Transform target)
+        {
+            if (state == EnemyState.Dead) return;
+            if (target == null) { ForceEngagement(); return; }
+
+            // Rettungs-Anker: wenn der Gegner versehentlich AUSSERHALB des NavMesh
+            // spawnt (z.B. in einem Haus), ist der Agent 'nicht auf dem Mesh' und
+            // koennte niemals losruesten - er wuerde fuer immer stillstehen. Deshalb
+            // hier direkt auf den naechsten gangbaren Punkt teleportieren.
+            if (agent != null && !agent.isOnNavMesh)
+            {
+                if (NavMesh.SamplePosition(transform.position, out NavMeshHit rescueHit, 50f, NavMesh.AllAreas))
+                {
+                    agent.Warp(rescueHit.position);
+                    transform.position = rescueHit.position;
+                }
+            }
+
+            playerTransform = target;
+            lastKnownPlayerPosition = target.position;
+            lastSeenTime = Time.time;
+
+            // Zielgeschwindigkeit neu starten (keinen uralten Sample-Wert verwenden).
+            HasPlayerVelocityData = false;
+            knownPlayerVelocity = Vector3.zero;
+            lastSampledPlayerPosition = target.position;
+            lastPlayerSampleTime = Time.time;
+
+            float distance = Vector3.Distance(transform.position, target.position);
+            state = distance <= EffectiveEngageRange ? EnemyState.Attack : EnemyState.Chase;
+
+            if (agent != null && agent.isOnNavMesh) agent.isStopped = false;
+        }
+
+        /// <summary> Stellt sicher, dass der Agent tatsaechlich auf dem NavMesh sitzt
+        /// (sonst scheitert jede SetDestination stumm und der Gegner friert ein).
+        /// Wird beim Erreichen von Chase/Attack aufgerufen. </summary>
+        private void EnsureOnNavMesh()
+        {
+            if (agent == null) return;
+            if (agent.isOnNavMesh) { agent.isStopped = false; return; }
+
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 80f, NavMesh.AllAreas))
+            {
+                agent.Warp(hit.position);
+                transform.position = hit.position;
+                agent.isStopped = false;
+            }
         }
 
         /// <summary>
@@ -547,6 +724,8 @@ namespace WAD.Enemies
                 : null;
             searchable.droppedWeaponChance = searchable.droppedWeaponInstance != null ? 1f : droppedWeaponChance;
             searchable.RollLoot();
+            // Rest-Munition aus den Magazinen der Waffe als Loot bereitstellen.
+            searchable.AddMagazineAmmoLoot(weaponLoadout != null ? weaponLoadout.EquippedWeapon : null);
         }
 
         private void OnDrawGizmosSelected()

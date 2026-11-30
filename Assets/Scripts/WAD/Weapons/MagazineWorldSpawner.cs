@@ -232,9 +232,20 @@ namespace WAD.Weapons
         {
             for (int attempt = 0; attempt < placementAttempts; attempt++)
             {
-                float angle = (float)(rng.NextDouble() * Mathf.PI * 2.0);
-                float radius = Mathf.Sqrt((float)rng.NextDouble()) * spawnAreaRadius;
-                Vector3 candidate = center + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
+                Vector3 candidate;
+
+                // Ueber das GESAMTE geladene Chunk-Raster verteilen statt einen Ball
+                // um den Spieler-Spawn zu buendeln (Punkt 4: Magazine ueberall im Level).
+                if (gridGenerator != null)
+                {
+                    candidate = gridGenerator.GetRandomGridCoordinate(rng);
+                }
+                else
+                {
+                    float angle = (float)(rng.NextDouble() * Mathf.PI * 2.0);
+                    float radius = Mathf.Sqrt((float)rng.NextDouble()) * spawnAreaRadius;
+                    candidate = center + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
+                }
 
                 if (player != null && Vector3.Distance(candidate, player.position) < minDistanceFromPlayer) continue;
 

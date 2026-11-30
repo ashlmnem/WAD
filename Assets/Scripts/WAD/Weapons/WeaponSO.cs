@@ -79,6 +79,10 @@ namespace WAD.Weapons
         [Header("Animation")]
         public WeaponAnimationProfile animationProfile;
 
+        [Header("Hand-Pose (Punkt 1)")]
+        [Tooltip("Basis-Hand-Pose dieser Waffe: pro-Bone Position/Rotation je Waffe. Wird von einem montierten Anbauteil-Pose ueberschrieben, falls vorhanden.")]
+        public WeaponHandPose weaponBasePose;
+
         [Header("VFX & Sound")]
         public GameObject muzzleFlashPrefab;
         public AudioClip fireSound;

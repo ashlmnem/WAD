@@ -133,6 +133,17 @@ namespace WAD.CameraFx
         {
             if (disabled || profile == null) return;
 
+            // UI (Inventar / Taskmaster) offen: Kamera-Animation KOMPLETT einfrieren,
+            // sonst "schwebt" die Kamera (Idle-Bob/kopieren laufen weiter, waehrend der
+            // Spieler im Menue liest und die Maus frei ist). Position wird auf die Basis
+            // zurueckgesetzt, damit nach dem Schliessen kein Rueckstoss auftritt.
+            bool uiOpen = PlayerControlGate.IsBlocked;
+            if (uiOpen)
+            {
+                if (useRelativeOffsets && baseCaptured) transform.localPosition = baseLocalPosition;
+                return;
+            }
+
             TrackTurnVelocity();
             UpdateWeights();
 
@@ -155,6 +166,13 @@ namespace WAD.CameraFx
             if (useRelativeOffsets)
             {
                 transform.localPosition = baseLocalPosition + posOffset;
+            }
+            else
+            {
+                // Ohne gemerkte Basis: Versatz additiv auf die aktuelle Position legen,
+                // statt ihn zu verwerfen (vorher wurden mit ausgeschaltetem Toggle
+                // alle Positionsschichten stumm verworfen, waehrend Rotation lief).
+                transform.localPosition += posOffset;
             }
 
             transform.localRotation = transform.localRotation * Quaternion.Euler(rotOffset);

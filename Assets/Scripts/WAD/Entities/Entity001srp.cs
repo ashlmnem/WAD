@@ -30,9 +30,25 @@ namespace WAD.Entities
 
         [Header("Helikopter")]
         public GameObject helicopterPrefab;
-        [Tooltip("Optional. Falls leer: Helikopter erscheint automatisch ueber dem Spieler.")]
+        [Tooltip("Optional. Falls leer: Helikopter erscheint automatisch suedlich ueber dem Spieler.")]
         public Transform helicopterSpawnPoint;
         public float fallbackSpawnHeightAboveGround = 40f;
+        [Tooltip("Abstand (Richtung Sueden/+Z), in dem der Heli als Fallback-Spawn erscheint.")]
+        public float fallbackSpawnDistance = 90f;
+        [Tooltip("Optional: Referenz auf den Nord-Exit-Punkt (Szenen-Marker). Leer = der Heli fliegt eine vorgegebene Spanne nach 'Norden' (im Heli-Controller einstellbar).")]
+        public Transform northExitPoint;
+
+        [Header("Death-Insurgency-Gruppe (Szenen-Gate)")]
+        [Tooltip("Prefab eines Death-Insurgency-Gegners, der nach dem Raketen-Schuss ~200m entfernt spawnt und den Spieler angreift. Leer = keine Gruppe (Heli landet sofort).")]
+        public GameObject insurgentPrefab;
+        [Tooltip("Wie viele Insurgenten in der angreifenden Gruppe spawnen.")]
+        public int insurgentCount = 6;
+        [Tooltip("Abstand vom Spieler, in dem die Insurgenten-Gruppe erscheint.")]
+        public float insurgentSpawnDistance = 200f;
+        [Tooltip("Verzoegerung nach dem Raketen-Schuss, bis die Insurgenten (und damit der Kampf) erscheinen.")]
+        public float insurgentSpawnDelay = 3f;
+        [Tooltip("Kleine zufaellige Streuung um den Spawn-Punkt je Gegner.")]
+        public float insurgentSpawnSpread = 6f;
 
         // Werden automatisch von PlayerWeaponHolder.PickUpWeapon() gesetzt - NICHT im Inspector befuellen.
         private PlayerWeaponHolder weaponHolder;
@@ -92,23 +108,92 @@ namespace WAD.Entities
                     ? helicopterSpawnPoint.position
                     : GetFallbackSpawnPosition();
 
-                Instantiate(helicopterPrefab, spawnPos, Quaternion.identity);
+                GameObject heli = null;
+                try
+                {
+                    heli = Instantiate(helicopterPrefab, spawnPos, Quaternion.identity);
+                }
+                catch (System.Exception ex)
+                {
+                    // Abrueckender (aber selten): Ein Ctor-Fehler beim Instantiate darf die
+                    // Flare-Sequenz nicht lautlos killen (sonst landete der Heli sofort und
+                    // die Gegnergruppe spawnete nie). Fehlermeldung mit Wurzelursache zeigen
+                    // und trotzdem weiter versuchen, den Controller zu verdrahten.
+                    Debug.LogError($"[Entity001srp:{gameObject.name}] Instantiate(Heli) fehlgeschlagen: {ex}");
+                }
+                if (heli == null)
+                {
+                    Debug.LogWarning($"[Entity001srp:{gameObject.name}] Kein Heli instanziiert - Sequenz abgebrochen.");
+                    return;
+                }
+
+                // Abstieg -> Einsteigen -> Flug zum Nord-Exit: Controller sicherstellen
+                // und mit der Exit-Bedingung verdrahten. Der Exit wird erst beim
+                // Ankommen am Ziel markiert (nicht sofort).
+                var extraction = heli.GetComponentInChildren<HelicopterExtractionController>();
+                if (extraction == null) extraction = heli.AddComponent<HelicopterExtractionController>();
+                if (extraction != null)
+                {
+                    extraction.exitCondition = linkedExit;
+                    if (northExitPoint != null) extraction.northExitPoint = northExitPoint;
+                }
+
+                // Feuerunterstuetzung sicherstellen (parallel zum Abstieg moeglich).
+                var fireSupport = heli.GetComponentInChildren<HelicopterFireSupport>();
+                if (fireSupport == null) fireSupport = heli.AddComponent<HelicopterFireSupport>();
+
+                Vector3 playerPos = GetPlayerPosition();
+                Transform playerTrans = weaponHolder != null ? weaponHolder.transform : null;
+
+                // Angreifende Death-Insurgency-Gruppe nach kurzer Verzoegerung spawnen;
+                // der Heli darf erst landen, wenn diese Gruppe besiegt ist. Die Spawn-
+                // Koroutine laeuft auf dem Heli (nicht auf dieser Flare-Gun), weil dieses
+                // Objekt direkt danach zerstoert wird (TransformIntoRandomWeapon) und eine
+                // Koroutine auf einem zerstoerten Objekt sofort stirbt - deshalb wuerde die
+                // Gruppe sonst nie erscheinen.
+                if (insurgentCount > 0 && insurgentPrefab != null)
+                {
+                    // Gate sofort sperren (Bodenlandung verhindern), bevor der Heli
+                    // die Landepruefung erreichen kann; besiegt nach Spawn-Zyklus.
+                    if (extraction != null)
+                    {
+                        extraction.landingGateEnabled = true;
+                        extraction.StartInsurgentGroupSpawn(insurgentPrefab, insurgentCount,
+                            playerPos, playerTrans, insurgentSpawnDistance, insurgentSpawnSpread,
+                            insurgentSpawnDelay, fireSupport);
+                    }
+                }
             }
             else
             {
                 Debug.LogWarning($"[Entity001srp:{gameObject.name}] 'Helicopter Prefab' ist nicht zugewiesen.");
             }
 
-            linkedExit?.MarkUsed();
+            // WICHTIG: MarkUsed() wird NICHT mehr hier gerufen - der Heli ruft es
+            // vom Flug-Controller aus, sobald er am Nord-Exit angekommen ist.
         }
 
-        /// <summary> Ohne manuell gesetzten Spawn-Punkt: Helikopter erscheint ueber dem Spieler. </summary>
+        /// <summary> Ohne manuell gesetzten Spawn-Punkt: Helikopter erscheint weit im
+        /// SUEDEN (Spieler + southSpawnOffset) - der Spieler wird dort von der
+        /// Insurgentengruppe angegriffen und der Heli fliegt aus dieser Richtung an. </summary>
         private Vector3 GetFallbackSpawnPosition()
         {
-            Vector3 basePos = weaponHolder != null ? weaponHolder.transform.position : transform.position;
-            return basePos + Vector3.up * fallbackSpawnHeightAboveGround;
+            Vector3 basePos = GetPlayerPosition();
+            // 'Sueden' gem. Szenen-Konvention fliegt der Heli aus +Z (Heli-Controller).
+            // Der Heli erscheint tief ueber dem Boden (fallbackSpawnHeightAboveGround).
+            return basePos + Vector3.up * fallbackSpawnHeightAboveGround + Vector3.forward * fallbackSpawnDistance;
         }
 
+        private Vector3 GetPlayerPosition()
+        {
+            return weaponHolder != null ? weaponHolder.transform.position : transform.position;
+        }
+
+        /// <summary>
+        /// Spawnt die Death-Insurgency-Gruppe ~insurgentSpawnDistance vom Spieler,
+        /// zwingt sie zum Angriff und registriert sie im Heli-Controller als
+        /// Lande-Gate sowie in der Feuerunterstuetzung als Zielvorgabe.
+        /// </summary>
         private void TransformIntoRandomWeapon()
         {
             bool becomesM27 = Random.value < chanceForM27;

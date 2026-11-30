@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9691160859f1ab4ca44073c644a2eba, type: 3}
+  m_Name: LoreEntry_Ascensione 001_1
+  m_EditorClassIdentifier: Assembly-CSharp::WAD.Core.LoreEntrySO
+  loreId: Ascensione001-1
+  title: Ascensione - 001 - 1
+  body: "ELEVETUR QUI MORTIS RATIONEM COGNOVIT\n\n01000100 01000101 01000001 01010100
+    01001000\n\nHistoria haec a silentio sepulcrali, omnia complectente, initium
+    sumpsit. Momento anima liberationem peregit, purificationem per sortem mortalem
+    lapsorum, et casus ab hac altitudine in abyssum tormenti aeterni, pectus meum
+    intus exurentis, fatum terribile fuit\u2026\r\n\n01000100 01000101 01000001 01010100
+    01001000"
+  audioUnskippable: 0
+  narratorClip: {fileID: 8300000, guid: 30d14b245dd3a954496c6ff38013e85c, type: 3}
+  icon: {fileID: 0}

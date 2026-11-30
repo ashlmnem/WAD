@@ -33,6 +33,8 @@ namespace WAD.Vehicles
 
         private static bool firstBoardingPlayedThisSession;
         private bool repairedCutscenePlayed;
+        private System.Action<WAD.Cutscenes.CutsceneSequence> cutsceneFinishedHandler;
+        private bool controlHandlerSubscribed;
 
         private void Awake()
         {
@@ -60,7 +62,7 @@ namespace WAD.Vehicles
             var sequence = ResolveBoardingSequence();
             if (sequence == null) return;
 
-            Play(sequence);
+            Play(sequence, delayControl: delayControlUntilCutsceneDone);
             if (oncePerSession) firstBoardingPlayedThisSession = true;
         }
 
@@ -82,7 +84,7 @@ namespace WAD.Vehicles
             Play(repairedCutscene);
         }
 
-        private void Play(WAD.Cutscenes.CutsceneSequence sequence)
+        private void Play(WAD.Cutscenes.CutsceneSequence sequence, bool delayControl = false)
         {
             if (cutscenePlayer == null) cutscenePlayer = FindFirstObjectByType<WAD.Cutscenes.CutscenePlayer>();
 
@@ -93,7 +95,41 @@ namespace WAD.Vehicles
                 return;
             }
 
+            if (delayControl)
+            {
+                // Das Feld 'delayControlUntilCutsceneDone' verspricht, dass das Steuer
+                // erst NACH der Cutscene uebergeben wird - das war vorher tote Code.
+                var jet = GetComponent<JetController>();
+                if (jet != null) jet.controlLocked = true;
+
+                if (cutsceneFinishedHandler == null)
+                {
+                    cutsceneFinishedHandler = _ =>
+                    {
+                        var j = GetComponent<JetController>();
+                        if (j != null) j.controlLocked = false;
+                    };
+                }
+                // Nur einmal anhaengen: Der Pilot kann aussteigen und neu einsteigen -
+                // ein zweites += wuerde denselben Handler doppelt abonnieren.
+                if (!controlHandlerSubscribed)
+                {
+                    cutscenePlayer.OnCutsceneFinished += cutsceneFinishedHandler;
+                    controlHandlerSubscribed = true;
+                }
+            }
+
             cutscenePlayer.Play(sequence);
+        }
+
+        private void OnDestroy()
+        {
+            if (cutsceneFinishedHandler != null && cutscenePlayer != null)
+            {
+                cutscenePlayer.OnCutsceneFinished -= cutsceneFinishedHandler;
+                cutsceneFinishedHandler = null;
+                controlHandlerSubscribed = false;
+            }
         }
     }
 }

@@ -30,13 +30,13 @@ namespace WAD.UI
 
         private void Update()
         {
-            if (playerCameraOrRoot == null) return;
+            if (playerCameraOrRoot == null || markers == null) return;
 
             float currentYaw = playerCameraOrRoot.eulerAngles.y;
 
             foreach (var marker in markers)
             {
-                if (marker.rectTransform == null) continue;
+                if (marker == null || marker.rectTransform == null) continue;
 
                 float delta = Mathf.DeltaAngle(currentYaw, marker.degrees);
                 float x = (delta / visibleDegreesRange) * containerWidthPixels;

@@ -14,6 +14,7 @@ namespace WAD.Weapons.Attachments
 
         private readonly Dictionary<string, AttachmentSO> equippedByRail = new Dictionary<string, AttachmentSO>();
         private readonly Dictionary<string, GameObject> spawnedVisuals = new Dictionary<string, GameObject>();
+        private bool loggedMissingAimPoint;
 
         public event System.Action OnAttachmentsChanged;
 
@@ -74,7 +75,10 @@ namespace WAD.Weapons.Attachments
 
                 if (attachment.category == AttachmentCategory.Laser)
                 {
-                    var laser = visual.GetComponent<LaserAttachmentController>();
+                    // GetComponentInChildren: in manchen Optik/Laser-Prefabs sitzt
+                    // der Controller tiefer als auf der Visual-Wurzel - ein
+                    // Wurzel-Check wuerde ihn uebersehen und duplizieren.
+                    var laser = visual.GetComponentInChildren<LaserAttachmentController>(true);
                     if (laser == null) laser = visual.AddComponent<LaserAttachmentController>();
                     laser.Configure(attachment, GetComponent<WeaponController>(), visual.transform);
                 }
@@ -144,6 +148,22 @@ namespace WAD.Weapons.Attachments
         }
 
         /// <summary>
+        /// Liefert die aktive Hand-Pose (Punkt 1): die Pose des zuerst gefundenen,
+        /// montierten Anbauteils mit 'attachmentPoseOverride'. Falls keines eine
+        /// Pose definiert, wird null geliefert - der Aufrufer faellt dann auf die
+        /// Waffen-Basis-Pose zurueck.
+        /// </summary>
+        public WeaponHandPose GetHandPoseOverride()
+        {
+            foreach (var kvp in equippedByRail)
+            {
+                var a = kvp.Value;
+                if (a != null && a.attachmentPoseOverride != null) return a.attachmentPoseOverride;
+            }
+            return null;
+        }
+
+        /// <summary>
         /// Findet den "ADS_AimPoint" der aktuell montierten Optik - auch wenn er
         /// TIEFER in der Optik-Hierarchie liegt.
         ///
@@ -166,9 +186,19 @@ namespace WAD.Weapons.Attachments
 
             if (aimPoint == null)
             {
-                GameObject prefab = equippedByRail.TryGetValue(opticRailId, out var so) ? (so != null ? so.visualPrefab : null) : null;
-                Debug.LogWarning($"[WeaponAttachmentManager:{gameObject.name}] Optik '{(prefab != null ? prefab.name : opticRailId)}' hat keinen Kindpunkt 'ADS_AimPoint' - " +
-                                 "ADS richtet sich weiter an der offenen Visierung aus. Bitte im Optik-Prefab einen Punkt mit exakt diesem Namen anlegen.");
+                // Nur EINMAL loggen - diese Methode laeuft bei aktivem Zielen
+                // jedes Frame (vorher: Konsolen-Flut pro Frame).
+                if (!loggedMissingAimPoint)
+                {
+                    loggedMissingAimPoint = true;
+                    GameObject prefab = equippedByRail.TryGetValue(opticRailId, out var so) ? (so != null ? so.visualPrefab : null) : null;
+                    Debug.LogWarning($"[WeaponAttachmentManager:{gameObject.name}] Optik '{(prefab != null ? prefab.name : opticRailId)}' hat keinen Kindpunkt 'ADS_AimPoint' - " +
+                                     "ADS richtet sich weiter an der offenen Visierung aus. Bitte im Optik-Prefab einen Punkt mit exakt diesem Namen anlegen.");
+                }
+            }
+            else
+            {
+                loggedMissingAimPoint = false;
             }
 
             return aimPoint;

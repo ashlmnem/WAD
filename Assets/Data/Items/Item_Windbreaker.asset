@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2866327801825d942b5aea2adfb7ade7, type: 3}
   m_Name: Item_Windbreaker
   m_EditorClassIdentifier: 
-  itemId: 
+  itemId: Windbreaker
   displayName: Windbreaker
   description: 
   category: 2

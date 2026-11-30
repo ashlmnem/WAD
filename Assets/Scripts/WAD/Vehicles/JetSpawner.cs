@@ -191,10 +191,19 @@ namespace WAD.Vehicles
         {
             for (int attempt = 0; attempt < placementAttempts; attempt++)
             {
-                // Zufaelliger Punkt in der Flaeche
-                float angle = (float)(rng.NextDouble() * Mathf.PI * 2.0);
-                float radius = Mathf.Sqrt((float)rng.NextDouble()) * spawnAreaRadius;
-                Vector3 candidate = center + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
+                // Ueber das GESAMTE geladene Chunk-Raster verteilen statt einen Ball
+                // um den Spieler-Spawn zu buendeln (Punkt 4: Jets ueberall im Level).
+                Vector3 candidate;
+                if (gridGenerator != null)
+                {
+                    candidate = gridGenerator.GetRandomGridCoordinate(rng);
+                }
+                else
+                {
+                    float angle = (float)(rng.NextDouble() * Mathf.PI * 2.0);
+                    float radius = Mathf.Sqrt((float)rng.NextDouble()) * spawnAreaRadius;
+                    candidate = center + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
+                }
 
                 // Abstand zum Spieler pruefen
                 if (player != null && Vector3.Distance(candidate, player.position) < minDistanceFromPlayer) continue;

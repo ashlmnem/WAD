@@ -10,6 +10,8 @@ public class FirstLevelFirstExitTrigger : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (target == null || playable_director == null) return;
+
         if (target.position.z > distance) playable_director.Play();
     }
 }

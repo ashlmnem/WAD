@@ -35,6 +35,12 @@ namespace WAD.Enemies
         public float suppressiveFireCooldown = 2f;
         [Min(1f)] public float suppressiveSpreadMultiplier = 3f;
 
+        [Header("Agressiver Rush")]
+        [Tooltip("Statt 'stehen bleiben und schiessen' stuerzt sich der Gegner staendig zum Spieler vor und feuert dabei. Aus = altes defensives Verhalten (ruckt erst ab EffectiveEngageRange, sucht sonst Deckung).")]
+        public bool useAggressiveRush = true;
+        [Tooltip("Distanz, auf die der Gegner beim Rush maximal heranrueckt, bevor er feststeht und feuert.")]
+        [Min(1f)] public float rushStopDistance = 6f;
+
         [Header("Corner Slicing")]
         public bool useCornerSlicing = true;
         [Min(0.1f)] public float cornerSliceDistance = 1.1f;
@@ -56,6 +62,15 @@ namespace WAD.Enemies
         private NavMeshPath cornerPath;
         private readonly Vector3[] cornerCandidates = new Vector3[2];
 
+        // 'Stuck'-Erkennung: wenn der Agent trotz Ziel und Sicht sich ueber eine
+        // Zeit kaum bewegt (z.B. in Wand-Geometrie eingeklemmt), wird er auf den
+        // naechsten gangbaren Punkt gewarpt - sonst friert er fuer immer ein.
+        private float stuckCheckTimer;
+        private Vector3 stuckCheckPosition;
+        private float stuckTime;
+        [Tooltip("Zeit (Sekunden) ohne Bewegung, nach der der Gegner als 'stuck' gilt und neu gewarpt wird.")]
+        public float stuckRecoveryTime = 3f;
+
         private void Awake()
         {
             enemy = GetComponent<EnemyController>();
@@ -69,7 +84,59 @@ namespace WAD.Enemies
             // sonst haelt ein alter Zeitstempel den Gegner in SuppressiveFire.
             timeWithoutSight = 0f;
             subState = CombatSubState.Advancing;
+
+            // LETZTE BEKANNTE POSITION = eigene Spawn-Position statt (0,0,0).
+            // Ohne das wuerde ein Gegner ohne Anfangssicht auf den Ursprung der
+            // Welt losruesten und dort feststellen - auch das war 'stehen still'.
+            lastKnownPlayerPosition = transform.position;
+            stuckCheckPosition = transform.position;
         }
+
+        /// <summary> Stuck-Erkennung: bei Sicht zum Spieler aber ohne jede Bewegung
+        /// ueber stuckRecoveryTime wird der Agent auf den naechsten NavMesh-Punkt
+        /// gewarpt und das Ziel neu gesetzt. Heilt Gegner, die in Wand-Geometrie
+        /// eingeklemmt sind. Alle 0.5s eine Probe; 'nearStop' (Gegner schon ganz
+        /// nah) zaehlt als zulae ssige Standpause, nicht als Stuck. </summary>
+        private void CheckStuckRecovery(bool hasSight)
+        {
+            if (!agent.isActiveAndEnabled || !agent.isOnNavMesh) return;
+
+            stuckCheckTimer += Time.deltaTime;
+            if (stuckCheckTimer < 0.5f) return;
+            stuckCheckTimer = 0f;
+
+            float moved = Vector3.Distance(transform.position, stuckCheckPosition);
+            stuckCheckPosition = transform.position;
+
+            bool nearStop = false;
+            if (hasSight && enemy.PlayerTransform != null)
+                nearStop = Vector3.Distance(transform.position, enemy.PlayerTransform.position) <= rushStopDistance + 1f;
+
+            if (moved < 0.25f && !nearStop)
+            {
+                stuckTime += 0.5f;
+                if (stuckTime >= stuckRecoveryTime)
+                {
+                    stuckTime = 0f;
+                    agent.ResetPath();
+                    if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit,
+                            stuckRecoveryWarpRadius, NavMesh.AllAreas))
+                    {
+                        agent.Warp(hit.position);
+                        transform.position = hit.position;
+                    }
+                    SetDestinationSafe(enemy.PlayerTransform != null
+                        ? enemy.PlayerTransform.position : lastKnownPlayerPosition);
+                }
+            }
+            else
+            {
+                stuckTime = 0f;
+            }
+        }
+
+        [Tooltip("Suchradius (Meter) fuer den Stuck-Rettungs-Warp um den Gegner herum.")]
+        public float stuckRecoveryWarpRadius = 12f;
 
         private void Update()
         {
@@ -113,6 +180,8 @@ namespace WAD.Enemies
                 case CombatSubState.InCover: TickInCover(hasSight); break;
                 case CombatSubState.SuppressiveFire: TickSuppressiveFire(); break;
             }
+
+            CheckStuckRecovery(hasSight);
         }
 
         private bool HasLineOfSightToPlayer()
@@ -129,11 +198,35 @@ namespace WAD.Enemies
         {
             if (hasSight)
             {
-                float distance = Vector3.Distance(transform.position, enemy.PlayerTransform.position);
-                if (distance > enemy.attackRange)
+                Transform target = enemy.PlayerTransform;
+                if (target == null) return;
+                Vector3 playerPos = target.position;
+                float distance = Vector3.Distance(transform.position, playerPos);
+
+                // AGGRESSIV: nicht stehen bleiben und schiessen, sondern die Luecke
+                // zum Spieler UNUNTERBROCHEN schliessen und dabei feuern. Ersteht
+                // erst ganz nah (rushStopDistance). Deckungssuche wird dabei uebersprungen.
+                if (useAggressiveRush)
                 {
-                    SetDestinationSafe(enemy.PlayerTransform.position);
-                    FaceTarget(enemy.PlayerTransform.position);
+                    FaceTarget(playerPos);
+                    if (distance > rushStopDistance)
+                    {
+                        SetDestinationSafe(playerPos);               // staendig vorruecken
+                        if (distance <= enemy.EffectiveEngageRange)
+                            FaceAndFire();                           // im Anflug schon schiessen
+                    }
+                    else
+                    {
+                        FaceAndFire();                               // ganz nah: feststellen & feuern
+                    }
+                    return;                                          // kein Cover-Rueckzug beim Rush
+                }
+
+                // Defensiv (useAggressiveRush aus): altes Verhalten.
+                if (distance > enemy.EffectiveEngageRange)
+                {
+                    SetDestinationSafe(playerPos);
+                    FaceTarget(playerPos);
                 }
                 else
                 {

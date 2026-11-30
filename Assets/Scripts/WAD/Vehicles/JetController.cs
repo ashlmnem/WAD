@@ -51,6 +51,12 @@ namespace WAD.Vehicles
         public float exitOffsetDistance = 4f;
         [Tooltip("Triebwerk laeuft weiter, wenn der Spieler aussteigt")]
         public bool keepEngineRunningAfterExit = false;
+        [Tooltip("Beim Einsteigen gutgeschriebener Treibstoff (0 = spoetere Belohnung allein). Startwert des Jets.")]
+        public float startingFuelReserve = 120f;
+
+        [Header("Laufzeit-Sperrung (intern)")]
+        [Tooltip("Waehrend true: keine Flug-Steuerung und kein Aussteigen (wird vom JetCutsceneTrigger gesetzt)")]
+        public bool controlLocked = false;
 
         [Header("Tastenbelegung")]
         public KeyCode interactExitKey = KeyCode.F;
@@ -152,6 +158,13 @@ namespace WAD.Vehicles
             if (repairSystem != null && !repairSystem.IsRepaired) return;
 
             currentPilot = pilot;
+            if (startingFuelReserve > 0f && WAD.Core.RunStateManager.Instance != null)
+            {
+                // Einmalige Grundausstattung beim Einsteigen (fliegt sofort los,
+                // auch wenn noch keine Treibstoff-Belohnung verdient wurde).
+                WAD.Core.RunStateManager.Instance.AddFuel(startingFuelReserve);
+                startingFuelReserve = 0f; // nur einmal gutschreiben
+            }
             pilotCamera = pilot.playerCamera != null ? pilot.playerCamera : Camera.main;
 
             pilotLook = pilot.GetComponentInChildren<FirstPersonCameraLook>();
@@ -278,6 +291,7 @@ namespace WAD.Vehicles
             currentPilot = null;
             throttle = 0f;
             currentSpeed = 0f;
+            controlLocked = false;
             verticalMode = false;
             state = keepEngineRunningAfterExit ? JetState.Ready : JetState.Parked;
 
@@ -320,6 +334,7 @@ namespace WAD.Vehicles
         private void Update()
         {
             if (currentPilot == null) return;
+            if (controlLocked) return; // Cutscene laeuft: Steuer erst spaeter uebergeben
 
             if (state == JetState.Ready || state == JetState.Flying)
             {
@@ -525,13 +540,15 @@ namespace WAD.Vehicles
 
             if (burn <= 0f) return;
 
+            // Treibstoff ist ein WEICHER Vorrat: Sinkt er unter 0 (Startwert 0,
+            // keiner verdient), verliert der Jet NICHT den gesamten Schub -
+            // sonst "haengt" er nur noch senkrecht in der Luft statt zu fliegen.
+            // Ohne Treibstoff fliesst er normal weiter, nur der Nachbrenner
+            // bleibt gesperrt, solange der Vorrat leer ist.
             run.jetFuel = Mathf.Max(0f, run.jetFuel - burn);
 
-            // Ohne Treibstoff faellt der Schub weg
-            if (run.jetFuel <= 0f)
-            {
-                throttle = Mathf.MoveTowards(throttle, 0f, dt * 0.5f);
-            }
+            // Nachbrenner nur mit Treibstoff
+            if (run.jetFuel <= 0f && afterburnerActive) afterburnerActive = false;
         }
 
         private void PlayFeedback(ActionId action)

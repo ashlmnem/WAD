@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using WAD.Weapons;
 
@@ -114,6 +115,16 @@ namespace WAD.Player
         private Quaternion rightArmPointBaseRotation;
         private Quaternion leftArmPointBaseRotation;
 
+        // --- Punkt 1: pro-Bone Hand-Pose (je Waffe + je Anbauteil) ---
+        private WeaponHandPose activeHandPose;
+        private readonly Dictionary<string, Transform> poseBoneCache = new Dictionary<string, Transform>();
+        private string lastPoseSignature = "";
+
+        // Zur Laufzeit erzeugte ArmPoints (weil das Waffen-Prefab keinen passenden
+        // Namenspunkt hat) - beim Waffenwechsel wieder entfernen, damit sich keine
+        // leeren GameObjects ansammeln.
+        private readonly List<GameObject> createdArmPoints = new List<GameObject>();
+
         private Vector2 swayOffset;
         private Vector3 currentSprintBlend;
         private Vector3 bobPhase;
@@ -121,7 +132,6 @@ namespace WAD.Player
         private MaterialPropertyBlock placeholderProperties;
         [Header("Prozedurale Animation")]
         public WeaponAnimationProfile animationProfile;
-        private float proceduralTime;
         private Vector3 proceduralOffset;
 
         private void Awake()
@@ -186,38 +196,121 @@ namespace WAD.Player
             {
                 activeWeapon = weapon;
                 if (armsInstance != null) AttachArmsToWeapon();
+                lastPoseSignature = ""; // Pose bei Waffenwechsel neu aufloesen
             }
 
             if (armsRoot == null && rightHandSlot == null && leftHandSlot == null &&
                 rightArmPoint == null && leftArmPoint == null) return;
 
+            // UI offen: Arme/Waffen-View einfrieren, damit nichts mehr wippt/schwankt.
+            if (PlayerControlGate.IsBlocked)
+            {
+                if (swayOffset != Vector2.zero) swayOffset = Vector2.zero;
+                return;
+            }
+
             UpdateProceduralArms();
+            UpdateSway();
+            ComputeAndApplyHandPose();
             UpdatePose();
+        }
+
+        /// <summary>
+        /// Punkt 1: pro-Bone-Hand-Pose je Waffe und je Anbauteil. Loest die aktive
+        /// Pose auf (montiertes Anbauteil-Override gewinnt gegen die Waffen-Basis)
+        /// und bleibt konsistent, solange sich die Signatur (Waffe/Pose) nicht aendert.
+        /// </summary>
+        private void ComputeAndApplyHandPose()
+        {
+            WeaponHandPose pose = ResolveActiveHandPose();
+            if (pose == null) return;
+
+            ApplyBonePose(pose.rightHandBones);
+            ApplyBonePose(pose.leftHandBones);
+        }
+
+        private WeaponHandPose ResolveActiveHandPose()
+        {
+            WeaponHandPose overridePose = null;
+            if (activeWeapon != null && activeWeapon.attachments != null)
+            {
+                overridePose = activeWeapon.attachments.GetHandPoseOverride();
+            }
+
+            WeaponHandPose basePose = activeWeapon != null && activeWeapon.weaponData != null
+                ? activeWeapon.weaponData.weaponBasePose
+                : null;
+
+            // Signatur: welches Pose-Objekt ist aktiv?
+            WeaponHandPose active = overridePose != null ? overridePose : basePose;
+            string signature = active != null ? active.GetHashCode().ToString() : null;
+
+            if (lastPoseSignature != signature)
+            {
+                lastPoseSignature = signature;
+                poseBoneCache.Clear();
+                activeHandPose = active;
+            }
+
+            return activeHandPose;
+        }
+
+        private void ApplyBonePose(System.Collections.Generic.List<WeaponHandPose.HandBonePose> boneList)
+        {
+            foreach (var bonePose in boneList)
+            {
+                if (bonePose == null) { continue; }
+
+                // pro Bone-Eintrag (ein Eintrag = ein Target-Bone)
+                if (string.IsNullOrEmpty(bonePose.boneName)) continue;
+
+                Transform weaponRoot = activeWeapon != null && activeWeapon.modelRoot != null
+                    ? activeWeapon.modelRoot
+                    : activeWeapon != null ? activeWeapon.transform : null;
+
+                Transform bone = ResolvePoseBone(weaponRoot, bonePose.boneName);
+                if (bone == null) continue;
+
+                bone.localPosition = bonePose.localPosition + bonePose.slotPositionOffset;
+                bone.localRotation = Quaternion.Euler(bonePose.localEulerAngles) *
+                                     Quaternion.Euler(bonePose.slotEulerOffset);
+            }
+        }
+
+        private Transform ResolvePoseBone(Transform weaponRoot, string boneName)
+        {
+            if (weaponRoot == null || string.IsNullOrEmpty(boneName)) return null;
+            if (poseBoneCache.TryGetValue(boneName, out Transform cached)) return cached;
+
+            Transform found = FindDescendant(weaponRoot, boneName);
+            poseBoneCache[boneName] = found;
+            return found;
         }
 
         private void UpdateProceduralArms()
         {
+            // Der prozedurale Waffen-Offset (Sway/Idle aus dem
+            // WeaponAnimationProfile) wird von WeaponController bereits auf den
+            // WAFFEN-ROOT gelegt (delta-komponiert, damit er nicht mit
+            // Scripted-Clips kollidiert). Die Haende/Arme haengen als Kinder am
+            // Waffen-Root und bewegen sich dadurch automatisch mit.
+            // Eine zweite, unabhaengige Sway-Anwendung auf die Hand-Slots hier
+            // wuerde denselben Offset DOPPELT aufschlagen (Waffe + Haende) und
+            // Haende/Arme vom Lauf wegdriften lassen. Daher bleibt dieser
+            // prozedurale Anteil hier auf 0 - die Hand-Korrekturen (bob,
+            // breath, sprint, reload, sway aus den Inspector-Feldern unten)
+            // werden weiterhin separat angewendet.
             proceduralOffset = Vector3.zero;
-            WeaponAnimationProfile profile = activeWeapon != null && activeWeapon.ActiveAnimationProfile != null
-                ? activeWeapon.ActiveAnimationProfile
-                : animationProfile;
-            if (profile == null) return;
-
-            proceduralTime += Time.deltaTime;
-
-            float bobPhase = Mathf.Sin(proceduralTime * Mathf.PI * 2f * Mathf.Max(0.01f, profile.idleFrequency));
-            float swayPhase = Mathf.Sin(proceduralTime * Mathf.PI * 2f);
-            float sway = profile.swayCurve.Evaluate(Mathf.Abs(swayPhase)) * Mathf.Sign(swayPhase) * profile.swayAmount;
-            float bob = profile.bobCurve.Evaluate(Mathf.Abs(bobPhase)) * Mathf.Sign(bobPhase) * profile.bobAmount;
-            float idle = Mathf.Sin(proceduralTime * profile.idleFrequency) * profile.idleAmplitude;
-
-            proceduralOffset = new Vector3(sway, bob + idle, 0f);
         }
 
         /// <summary> Heftet die separaten Arme an die aktuell gehaltene Waffe. </summary>
         private void AttachArmsToWeapon()
         {
             if (armsRoot == null || activeWeapon == null) return;
+
+            // Zur Laufzeit erzeugte ArmPoints (vom vorherigen Waffenwechsel) entfernen,
+            // bevor neue aufgelost werden - sonst sammeln sich leere GameObjects an.
+            CleanupCreatedArmPoints();
 
             if (rightArmBone != null) rightArmBone.SetParent(armsRoot, true);
             if (leftArmBone != null) leftArmBone.SetParent(armsRoot, true);
@@ -252,18 +345,13 @@ namespace WAD.Player
             if (point != null) return point;
 
             var pointObject = new GameObject(string.IsNullOrEmpty(pointName) ? "ArmPoint" : pointName);
+            createdArmPoints.Add(pointObject);
             point = pointObject.transform;
             point.SetParent(activeWeapon.transform, false);
             point.position = armBone.position;
             point.rotation = armBone.rotation;
             point.localPosition = activeWeapon.transform.InverseTransformPoint(armBone.position);
             point.localRotation = Quaternion.Inverse(activeWeapon.transform.rotation) * armBone.rotation;
-
-            if (armBone == null)
-            {
-                point.localPosition = fallbackPosition;
-                point.localRotation = Quaternion.Euler(fallbackEuler);
-            }
 
             return point;
         }
@@ -291,6 +379,20 @@ namespace WAD.Player
             }
 
             return null;
+        }
+
+        private void OnDestroy()
+        {
+            CleanupCreatedArmPoints();
+        }
+
+        private void CleanupCreatedArmPoints()
+        {
+            for (int i = createdArmPoints.Count - 1; i >= 0; i--)
+            {
+                if (createdArmPoints[i] != null) Destroy(createdArmPoints[i]);
+            }
+            createdArmPoints.Clear();
         }
 
         private void UpdateSway()
@@ -370,7 +472,6 @@ namespace WAD.Player
             // --- Zusammenrechnen ---
             Vector3 finalPos = (bob * damp) + breath + sprintPos + reloadPos + swayPos;
             Vector3 finalRot = (bobRot * damp) + sprintRot + reloadRot + swayRot;
-
             ApplyPose(finalPos, finalRot);
         }
 

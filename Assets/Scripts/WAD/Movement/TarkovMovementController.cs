@@ -91,6 +91,16 @@ namespace WAD.Player
 
         private void Update()
         {
+            // Inventar/menue offen: Spieler liest/klickt - keine Bewegung, sonst
+            // gleitet er mit Traegheit weiter, waehrend die Kamera (Cursor frei)
+            // eingefroren ist -> fuehlt sich wie "Joystick/Flugzeug" an.
+            if (PlayerControlGate.IsBlocked)
+            {
+                currentVelocity = Vector3.Lerp(currentVelocity, Vector3.zero, deceleration * Time.deltaTime);
+                verticalVelocity = 0f; // keine Rest-Gravitation, die die Kamera wandern laesst
+                return;
+            }
+
             HandleCrouchInput();
             HandleSprintInput();
 

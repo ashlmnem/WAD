@@ -30,16 +30,10 @@ namespace WAD.Weapons
         private void Start()
         {
             // Faengt auch manuell im Inspector vorbefuellte 'Equipped Weapons'-
-            // Eintraege ab (z.B. zum schnellen Testen) - ohne das wuerden die
-            // nie SetEquipped(true) erhalten und komplett auf Eingaben taub bleiben.
-            foreach (var weapon in equippedWeapons)
-            {
-                if (weapon != null) weapon.SetEquipped(true);
-            }
-
-            // Vorher blieb 'activeWeaponIndex' auf -1: GetActiveWeapon() lieferte
-            // null (HUD/Inspect-UI leer) und ALLE vorbefuellten Waffen feuerten
-            // gleichzeitig, weil nie eine deaktiviert wurde.
+            // Eintraege ab (z.B. zum schnellen Testen). EquipWeaponAtIndex(0)
+            // setzt SetEquipped(true) nur auf die aktivierte Waffe und false auf
+            // die Uebrigen - vorher hatten ALLEN SetEquipped(true), sodass eine
+            // reaktivierte inaktive Waffe trotzdem auf Eingaben reagiert haette.
             if (equippedWeapons.Count > 0)
             {
                 EquipWeaponAtIndex(0);
@@ -66,6 +60,7 @@ namespace WAD.Weapons
             {
                 if (weapon == null) continue;
                 weapon.gameObject.SetActive(false);
+                weapon.SetEquipped(false);
             }
 
             activeWeaponIndex = index;
@@ -76,6 +71,7 @@ namespace WAD.Weapons
                 return;
             }
             active.gameObject.SetActive(true);
+            active.SetEquipped(true);
             active.playerCamera = playerCamera;
             active.movementController = movementController;
         }
@@ -95,9 +91,16 @@ namespace WAD.Weapons
                 DropWeapon(dropIndex);
             }
 
-            weapon.transform.SetParent(weaponSocket);
-            weapon.transform.localPosition = Vector3.zero;
-            weapon.transform.localRotation = Quaternion.identity;
+            if (weaponSocket != null)
+            {
+                weapon.transform.SetParent(weaponSocket);
+                weapon.transform.localPosition = Vector3.zero;
+                weapon.transform.localRotation = Quaternion.identity;
+            }
+            else
+            {
+                Debug.LogWarning($"[PlayerWeaponHolder:{name}] 'Weapon Socket' ist nicht zugewiesen - die Waffe bleibt an ihrer aktuellen Position.", this);
+            }
             weapon.gameObject.SetActive(false);
             weapon.SetEquipped(true); // ab jetzt reagiert sie auf Eingaben (sobald aktiv geschaltet)
 

@@ -60,7 +60,7 @@ namespace WAD.Combat
             if (!currentHealth.ContainsKey(limb)) return;
 
             currentHealth[limb] = Mathf.Max(0f, currentHealth[limb] - amount);
-            Debug.Log($"[LimbHealthSystem:{gameObject.name}] {limb} getroffen fuer {amount} - verbleibend: {currentHealth[limb]}/{maxHealth[limb]}");
+            // Kein Log pro Treffer: unter Feuer wuerde das die Konsole fluten und GC-Druck erzeugen.
             OnLimbDamaged?.Invoke(limb, amount);
 
             if (currentHealth[limb] <= 0f && !destroyedLimbs.Contains(limb))
@@ -126,6 +126,10 @@ namespace WAD.Combat
             destroyedLimbs.Clear();
             foreach (var config in limbConfigs)
             {
+                // BOTH Dicts aus den Configs neu befuellen - vorher blieb maxHealth
+                // beim Wert von Awake haengen und lief davon, wenn limbConfigs
+                // spaeter im Inspector veraendert wurden.
+                maxHealth[config.type] = config.maxHealth;
                 currentHealth[config.type] = config.maxHealth;
             }
         }

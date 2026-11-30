@@ -3818,7 +3818,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 54b1028a243bdc045ac8b545f6806827, type: 2}
   - {fileID: 11400000, guid: b4141dcbe66604547925759329d56d5a, type: 2}
   - {fileID: 11400000, guid: f94035515c0995f41b03e13f1175c67d, type: 2}
-  - {fileID: 11400000, guid: 6101d4e37b5adb8458bc5838bb472a54, type: 2}
   previewPedestal: {fileID: 1081145169}
   previewLayer:
     serializedVersion: 2
@@ -3862,6 +3861,10 @@ MonoBehaviour:
   - railId: MagPoint
     options:
     - {fileID: 11400000, guid: 70c7b40a9eea3ec47aea41c8b4a64afb, type: 2}
+    - {fileID: 11400000, guid: 048218d3db634bd0928f892b6220f64a, type: 2}
+    - {fileID: 11400000, guid: 437088e4ef0f4fd6b1b676f1cd8be997, type: 2}
+    - {fileID: 11400000, guid: da3360222efe4ad6a1b6dc385e3bba6f, type: 2}
+    - {fileID: 11400000, guid: b7d9517d3bba4848beaeb2736ead4e11, type: 2}
     label: {fileID: 1595544874}
 --- !u!114 &1546517128
 MonoBehaviour:

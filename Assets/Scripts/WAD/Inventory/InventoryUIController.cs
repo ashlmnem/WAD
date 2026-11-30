@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using WAD.Core;
+using WAD.Weapons;
 
 namespace WAD.Inventory.UI
 {
@@ -19,9 +20,14 @@ namespace WAD.Inventory.UI
 
         [Header("Info-Anzeige")]
         public Text weightText;
+        [Tooltip("Optional: kleine Status-/Hinweistext-Anzeige (z.B. 'Magazin geladen: +25x 7.62x39').")]
+        public Text statusText;
 
         [Header("Steuerung")]
         public KeyCode toggleKey = KeyCode.Tab;
+
+        [Tooltip("Zum Laden von Inventar-Munition in Waffen-Magazine. Wird beim Start auf den WeaponHolder des Spielers aufgeloest.")]
+        public PlayerWeaponHolder weaponHolder;
 
         private readonly List<GameObject> spawnedSlots = new List<GameObject>();
         private bool isOpen;
@@ -94,6 +100,20 @@ namespace WAD.Inventory.UI
             }
 
             SetOpen(false);
+
+            // Erster Frame: das Inventar MUSS zu sein. 'SetOpen(false)' kehrt frueh
+            // zurueck, wenn isOpen bereits false ist - dann bliebe das Panel in seiner
+            // Prefab-Sichtbarkeit (manchmal aktiv) und das Inventar waere trotzdem beim
+            // Spawn offen (und der erste Tab wuerde nur scheinbar nichts tun, zwei Tabs
+            // erst schliessen). Daher hier die Sichtbarkeit + den UI-Gate-Zustand hart
+            // auf "zu" setzen.
+            UiPanelVisibility.Set(panelRoot, false, this);
+            if (!isOpen)
+            {
+                isOpen = false;
+                IsOpen = AnyOtherOpen();
+            }
+
             RebuildSlots();
         }
 
@@ -105,6 +125,7 @@ namespace WAD.Inventory.UI
         private void ResolveMissingReferences()
         {
             if (inventory == null) inventory = FindFirstObjectByType<InventoryManager>();
+            if (weaponHolder == null && inventory != null) weaponHolder = inventory.weaponHolder;
 
             if (panelRoot == null)
             {
@@ -145,7 +166,11 @@ namespace WAD.Inventory.UI
 
         private void SetOpen(bool open)
         {
+            if (open == isOpen) return;
             isOpen = open;
+
+            if (open) WAD.Player.PlayerControlGate.Push();
+            else WAD.Player.PlayerControlGate.Pop();
 
             // Sitzt dieses Skript selbst auf dem Panel, darf das Panel nicht per SetActive(false)
             // deaktiviert werden - sonst laeuft Update() nie wieder und Tab oeffnet nichts mehr.
@@ -170,7 +195,34 @@ namespace WAD.Inventory.UI
 
         private void HandleSlotClicked(string itemId)
         {
-            inventory.UseItem(itemId);
+            // Lose Munition aus dem Inventar in die Magazine einer passenden
+            // ausgeruesteten Waffe laden (gleiches Kaliber). Dazu den Inventar-
+            // Stack nach dem Ammo-Typ suchen und via AmmoReloadService in das
+            // geladene + Reserve-Magazin verlagern. Nur Laden, wenn wir eine
+            // Waffe mit passendem Magazin haben UND aufnehmbare Patronen.
+            if (inventory != null && weaponHolder != null)
+            {
+                var stack = inventory.stacks.Find(s => s.Item != null && s.Item.ItemId == itemId);
+                if (stack?.itemAsset is WAD.Weapons.AmmoTypeSO ammo)
+                {
+                    int used = WAD.Weapons.AmmoReloadService.LoadAmmoFromInventory(inventory, weaponHolder, ammo);
+                    if (used > 0)
+                    {
+                        ShowStatus($"Magazin geladen: +25x {ammo.displayName}");
+                        return;
+                    }
+                    ShowStatus($"Keine Waffe mit Kaliber '{ammo.displayName}' vorhanden oder Magazine voll.");
+                    return;
+                }
+            }
+
+            inventory?.UseItem(itemId);
+        }
+
+        public void ShowStatus(string message)
+        {
+            if (statusText != null) statusText.text = message;
+            else Debug.Log($"[InventoryUI] {message}");
         }
 
         private void RebuildSlots()

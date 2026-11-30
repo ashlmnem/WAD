@@ -111,7 +111,12 @@ namespace WAD.Weapons.Attachments
             bool visible = currentVisibility > 0.001f;
             if (dotRenderer.enabled != visible) dotRenderer.enabled = visible;
 
-            if (toggleGameObject && dotTransform.gameObject.activeSelf != visible)
+            // Das GameObject nur deaktivieren, wenn dabei dieses Skript NICHT selbst
+            // deaktiviert wuerde (Punkt-Objekt = eigenes Objekt oder ein Vorfahre des
+            // Komponententraegers). Sonst laeuft LateUpdate nie wieder und der Punkt
+            // kann sich nie wieder aktivieren (starrer Zustand, kein Re-ADS moeglich).
+            if (toggleGameObject && dotTransform != transform && !transform.IsChildOf(dotTransform)
+                && dotTransform.gameObject.activeSelf != visible)
             {
                 dotTransform.gameObject.SetActive(visible);
             }

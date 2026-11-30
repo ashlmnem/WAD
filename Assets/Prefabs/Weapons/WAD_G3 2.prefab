@@ -87,7 +87,7 @@ Transform:
   m_GameObject: {fileID: 3392546908018888819}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.012, y: 0.11248348, z: 1.387}
+  m_LocalPosition: {x: -0.14, y: -9.37, z: 1.387}
   m_LocalScale: {x: 6.666666, y: 6.666667, z: 6.666667}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -496,6 +496,7 @@ MonoBehaviour:
   muzzlePoint: {fileID: 2909732865255725730}
   playerCamera: {fileID: 0}
   movementController: {fileID: 0}
+  cameraLook: {fileID: 0}
   attachments: {fileID: 5790911212689201350}
   playerLean: {fileID: 0}
   casingEjector: {fileID: 3980092131386318992}
@@ -510,24 +511,64 @@ MonoBehaviour:
     m_Bits: 4294967295
   audioSource: {fileID: 7890150683315762541}
   animator: {fileID: 3238100106528819685}
+  animationProfile: {fileID: 0}
   fireHipAnimTrigger: Fire_Hip
   fireADSAnimTrigger: Fire_ADS
-  boltCycleAnimTrigger: BoltCycle
-  inspectAnimTrigger: Inspect
   emptyReloadAnimTrigger: Reload_Empty
   partialReloadAnimTrigger: Reload_Partial
+  boltCycleAnimTrigger: BoltCycle
+  inspectAnimTrigger: Inspect
   idleAnimTrigger: Idle
   isAimingBoolParam: IsAiming
   blindFireSpreadMultiplier: 5
   nearMissDetectionRadius: 0.6
+  gunshotNoiseRadius: 150
+  maxRecoilAccumulated: 8
   modelRoot: {fileID: 0}
   modelRotationOffsetEuler: {x: 0, y: 0, z: 0}
+  weaponSocket: {fileID: 0}
+  cantedAimAngleDegrees: 45
+  cantedSuppressesMuzzleAlignment: 1
+  cantedAimSmooth: 12
+  cantedAimKey: 98
+  boltCycleKey: 120
+  useWallReaction: 1
+  useCornerPeek: 1
+  wallProbeDistance: 1.3
+  wallProbeRadius: 0.22
+  wallLayers:
+    serializedVersion: 2
+    m_Bits: 3008
+  tuckThreshold: 0.45
+  tuckDownAmount: 0.22
+  tuckSideAmount: 0.16
+  tuckPitchAmount: 0.65
+  cornerProbeAngle: 32
+  peekSideAmount: 0.28
+  peekTiltAmount: 0.9
+  suppressMuzzleAlignWhenReacting: 1
+  wallReactionSmooth: 10
+  proceduralScaleDuringScriptedClip: 0.5
+  applyProceduralOnTopOfScriptedClip: 1
   defaultIronSightAimPoint: {fileID: 3235155333205126041}
   adsPositionLerpSpeed: 10
   autoCenterOpticLaterally: 1
   alignRotationOnADS: 1
   sightForwardAxis: {x: 0, y: 1, z: 0}
   sightUpAxis: {x: 0, y: 0, z: 1}
+  hipFOV: 60
+  safeNearClipPlane: 0.01
+  hipNearClipPlane: 0.3
+  enableMuzzleAlignment: 1
+  muzzleAlignDistance: 30
+  muzzleAlignMaxAngle: 0
+  muzzleForwardLocalAxis: {x: 0, y: 1, z: 0}
+  enableMuzzleAccuracySelfTest: 0
+  aimTargetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  muzzleAlignStrength: 1
+  dryFireCooldown: 0.25
 --- !u!114 &-8974979052817051919
 MonoBehaviour:
   m_ObjectHideFlags: 0

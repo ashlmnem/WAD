@@ -19,6 +19,10 @@ namespace WAD.Weapons.Attachments
         [Header("Visuals")]
         public GameObject visualPrefab;
 
+        [Header("Hand-Pose (Punkt 1)")]
+        [Tooltip("Wird diese Hand-Pose beim Montieren dieses Anbauteils aktiv? Ueberschreibt die Waffen-Basis-Pose (z.B. linke Hand an den Vordergriff). Leer = kein Override.")]
+        public WeaponHandPose attachmentPoseOverride;
+
         [Header("Stat-Modifikatoren (multiplikativ, 1 = keine Aenderung)")]
         public float recoilMultiplier = 1f;
         public float spreadMultiplier = 1f;

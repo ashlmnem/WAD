@@ -25,3 +25,19 @@ MonoBehaviour:
     weight: 20
     minQuantity: 1
     maxQuantity: 3
+  - itemAsset: {fileID: 11400000, guid: d41904a7c37dcb24d82aebbe05d09ada, type: 2}
+    weight: 1
+    minQuantity: 1
+    maxQuantity: 30
+  - itemAsset: {fileID: 11400000, guid: fb65935e4b1ac3948b15a7ba611bcbbb, type: 2}
+    weight: 1
+    minQuantity: 1
+    maxQuantity: 1
+  - itemAsset: {fileID: 11400000, guid: 3f0aceffdc85e19419a6efe9b6c4f157, type: 2}
+    weight: 1
+    minQuantity: 1
+    maxQuantity: 1
+  - itemAsset: {fileID: 11400000, guid: 1a1da98a23a06c741899b99c5e0c6692, type: 2}
+    weight: 1
+    minQuantity: 1
+    maxQuantity: 1

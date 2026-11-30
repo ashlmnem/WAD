@@ -27,10 +27,23 @@ public class SceneStartTrigger : MonoBehaviour
 
     void PlayCutscene()
     {
-        foreach (UnityEvent ev in additional_events_before_cutscene)
+        // Null-Guards: ungewidmete Felder duerfen nicht den Start der Szene
+        // pro Frame crashen (Start() wird einmalig aufgerufen, aber
+        // PlayStartCutscene() ist oeffentlich und kann jederzeit feuern).
+        if (additional_events_before_cutscene != null)
         {
-            ev.Invoke();
+            foreach (UnityEvent ev in additional_events_before_cutscene)
+            {
+                if (ev != null) ev.Invoke();
+            }
         }
+
+        if (cutscene_director == null)
+        {
+            Debug.LogWarning($"[{name}] start_on_scene_loaded ist an, aber kein 'Cutscene Director' zugewiesen.");
+            return;
+        }
+
         cutscene_director.Play();
     }
 }

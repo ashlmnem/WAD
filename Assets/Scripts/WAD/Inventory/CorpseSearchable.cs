@@ -65,6 +65,41 @@ namespace WAD.Inventory
             }
         }
 
+        /// <summary> Sammelt die Munition aus den Magazinen der uebergebenen Waffe als
+        /// stapelbaren Loot ein, damit der Spieler sie nach dem Kill per 'Durchsuchen'
+        /// ins Inventar nehmen kann. Wird von EnemyController beim Tod aufgerufen. </summary>
+        public void AddMagazineAmmoLoot(WeaponController weapon)
+        {
+            if (weapon == null) return;
+
+            // Gesammelte Patronen pro Kaliber stapeln (nicht jedes Magazin einzeln).
+            var stacked = new Dictionary<AmmoTypeSO, int>();
+            void Collect(Magazine mag)
+            {
+                if (mag == null) return;
+                int count = mag.currentRounds;
+                if (count <= 0 || mag.ammoType == null) return;
+                if (stacked.ContainsKey(mag.ammoType)) stacked[mag.ammoType] += count;
+                else stacked[mag.ammoType] = count;
+            }
+            if (weapon.loadedMagazine != null) Collect(weapon.loadedMagazine);
+            if (weapon.reserveMagazines != null)
+                foreach (var mag in weapon.reserveMagazines) Collect(mag);
+
+            foreach (var kv in stacked)
+            {
+                if (kv.Key == null || kv.Value <= 0) continue;
+                // Stapling auf MaxStack groesse kappen - so passen echte Magazine.
+                int qty = kv.Value;
+                while (qty > 0)
+                {
+                    int take = Mathf.Min(qty, Mathf.Max(1, kv.Key.MaxStackSize));
+                    rolledLoot.Add((kv.Key, take));
+                    qty -= take;
+                }
+            }
+        }
+
         /// <summary> Vom PlayerInteraction aufgerufen, wenn der Spieler 'F' auf der Leiche drueckt. </summary>
         public void Search(InventoryManager inventory, WAD.Weapons.PlayerWeaponHolder weaponHolder)
         {
@@ -102,9 +137,11 @@ namespace WAD.Inventory
                 }
                 else
                 {
+                    // WICHTIG: hasBeenSearched bleibt true. Die Loot-Items wurden oben
+                    // schon ins Inventar gelegt - das Flag zurueckzusetzen wuerde beim
+                    // naechsten 'F' die gesamte Loot-Liste erneut austeilen (unendliche
+                    // Duplikate). Ohne verwertbares Waffentyp-Prefab gibt's nur die Waffe verloren.
                     Debug.LogWarning($"[CorpseSearchable:{name}] Weapon '{droppedWeapon.displayName}' has no usable world prefab.", this);
-                    hasBeenSearched = false;
-                    return;
                 }
             }
 

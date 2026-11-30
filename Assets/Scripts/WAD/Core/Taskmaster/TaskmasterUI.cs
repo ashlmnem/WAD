@@ -79,6 +79,13 @@ namespace WAD.Taskmaster
 
         public bool IsOpen { get; private set; }
 
+        /// <summary>
+        /// True, solange mindestens ein Taskmaster-Dialog offen ist. Wird von
+        /// Kamera-/Waffen-Animationen abgefragt, damit diese sich waehrend des
+        /// Dialogs vollstaendig einfrieren - sonst "schwebt" die Kamera beim Lesen.
+        /// </summary>
+        public static bool AnyOpen { get; private set; }
+
         private void Start()
         {
             if (inventory == null) inventory = FindFirstObjectByType<InventoryManager>();
@@ -119,10 +126,178 @@ namespace WAD.Taskmaster
         //  Oeffnen / Schliessen
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Stellt sicher, dass die TaskmasterUI ein sichtbares Panel besitzt.
+        /// Ist 'panelRoot' (oder wichtige Text-/Button-Referenzen) in der Szene
+        /// nicht verdrahtet - das fuehrte zum "unsichtbaren Menue", das zwar
+        /// "Oeffnet" aber nichts anzeigt - wird ein komplettes, funktionsfaehiges
+        /// Panel prozedural im Canvas erzeugt und alle Referenzen gesetzt.
+        /// Ein bereits sauber verdrahtetes Panel wird nicht angefasst.
+        /// </summary>
+        private void EnsurePanelBuilt()
+        {
+            if (panelRoot != null)
+            {
+                var existingRT = panelRoot.GetComponent<RectTransform>();
+                if (existingRT != null) FillMissingTextUnderPanel(existingRT);
+                return;
+            }
+
+            var canvas = FindAnyObjectByType<Canvas>();
+            if (canvas == null)
+            {
+                Debug.LogWarning("[TaskmasterUI] Kein Canvas gefunden - Dialog kann nicht angezeigt werden.");
+                return;
+            }
+
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            // ---- Root-Panel ----
+            panelRoot = new GameObject("TaskmasterDialog_Panel", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+            var panelRect = (RectTransform)panelRoot.transform;
+            panelRoot.transform.SetParent(canvas.transform, false);
+            panelRect.anchorMin = new Vector2(0.02f, 0.05f);
+            panelRect.anchorMax = new Vector2(0.98f, 0.95f);
+            panelRect.offsetMin = Vector2.zero;
+            panelRect.offsetMax = Vector2.zero;
+            panelRoot.GetComponent<Image>().color = new Color(0.07f, 0.07f, 0.08f, 0.97f);
+            panelRoot.SetActive(false);
+
+            // ---- Titel ----
+            titleText = UiMakeText(panelRect, "Titel", font, 26, TextAnchor.UpperLeft,
+                new Vector2(0.015f, 0.88f), new Vector2(0.98f, 0.995f));
+            titleText.color = new Color(0.9f, 0.75f, 0.35f);
+
+            // ---- Linke Spalte: Aufgabenliste ----
+            RectTransform listArea = UiMakeRect(panelRect, "QuestList", new Vector2(0.015f, 0.10f), new Vector2(0.40f, 0.86f));
+            RectTransform listContentRect = UiMakeRect(listArea, "Content", new Vector2(0f, 1f), new Vector2(1f, 1f));
+            listContentRect.anchoredPosition = new Vector2(0f, 0f);
+            listContentRect.sizeDelta = new Vector2(0f, 0f);
+            questListContent = listContentRect;
+            var layout = listContentRect.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 4f;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            layout.padding = new RectOffset(6, 6, 6, 6);
+            var contentFitter = questListContent.gameObject.AddComponent<ContentSizeFitter>();
+            contentFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            // Quest-Eintrag-Prefab (ein Button + Text) fuer RebuildQuestList
+            var entryGo = new GameObject("QuestEntry", typeof(RectTransform), typeof(Image), typeof(Button));
+            var entryRect = (RectTransform)entryGo.transform;
+            questEntryPrefab = entryGo;
+            entryGo.GetComponent<Image>().color = new Color(0.13f, 0.13f, 0.15f, 0.9f);
+
+            var entryTitleText = UiMakeText(entryRect, "Text", font, 16, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0f), new Vector2(1f, 1f));
+            entryRect.sizeDelta = new Vector2(0f, 34f);
+
+            var entryUI = questEntryPrefab.AddComponent<QuestListEntryUI>();
+            entryUI.button = entryGo.GetComponent<Button>();
+            entryUI.titleText = entryTitleText;
+            questEntryPrefab.SetActive(false); // wird pro Eintrag instanziiert/aktiviert
+
+            // ---- Rechte Spalte: Detail ----
+            descriptionText = UiMakeText(panelRect, "Beschreibung", font, 17, TextAnchor.UpperLeft,
+                new Vector2(0.42f, 0.55f), new Vector2(0.98f, 0.86f));
+            requirementsText = UiMakeText(panelRect, "Anforderungen", font, 15, TextAnchor.UpperLeft,
+                new Vector2(0.42f, 0.30f), new Vector2(0.98f, 0.53f));
+            rewardsText = UiMakeText(panelRect, "Belohnungen", font, 15, TextAnchor.UpperLeft,
+                new Vector2(0.42f, 0.10f), new Vector2(0.98f, 0.28f));
+            dialogueText = UiMakeText(panelRect, "Dialog", font, 15, TextAnchor.UpperLeft,
+                new Vector2(0.42f, 0.94f), new Vector2(0.98f, 0.99f));
+            dialogueText.color = new Color(0.8f, 0.8f, 0.9f);
+
+            // ---- Buttons (unten links) ----
+            acceptButton = UiMakeButton(panelRect, "Annehmen", font, new Vector2(0.015f, 0.005f), new Vector2(0.19f, 0.09f));
+            turnInButton = UiMakeButton(panelRect, "Abgeben", font, new Vector2(0.21f, 0.005f), new Vector2(0.19f, 0.09f));
+            closeButton = UiMakeButton(panelRect, "Schliessen (E)", font, new Vector2(0.40f, 0.005f), new Vector2(0.19f, 0.09f));
+
+            // Buttons verdrahten (Start() lief evtl. vor dem Bauen).
+            closeButton.onClick.RemoveAllListeners();
+            closeButton.onClick.AddListener(Close);
+            acceptButton.onClick.RemoveAllListeners();
+            acceptButton.onClick.AddListener(HandleAcceptClicked);
+            turnInButton.onClick.RemoveAllListeners();
+            turnInButton.onClick.AddListener(HandleTurnInClicked);
+
+            panelRoot.SetActive(false);
+        }
+
+        /// <summary> Fuegt fehlende Text-Referenzen in ein bereits verdrahtetes Panel ein. </summary>
+        private void FillMissingTextUnderPanel(RectTransform root)
+        {
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (titleText == null)
+                titleText = UiMakeText(root, "Titel_Fehlt", font, 24, TextAnchor.UpperLeft, new Vector2(0.02f, 0.9f), new Vector2(0.9f, 0.98f));
+            if (descriptionText == null)
+                descriptionText = UiMakeText(root, "Beschreibung_Fehlt", font, 16, TextAnchor.UpperLeft, new Vector2(0.02f, 0.6f), new Vector2(0.98f, 0.88f));
+        }
+
+        private RectTransform UiMakeRect(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            return rt;
+        }
+
+        private static Text UiMakeText(RectTransform parent, string name, Font font, int size, TextAnchor align,
+            Vector2 anchorMin, Vector2 anchorMax)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            rt.sizeDelta = Vector2.zero;
+
+            var text = go.GetComponent<Text>();
+            text.font = font;
+            text.fontSize = size;
+            text.alignment = align;
+            text.color = Color.white;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.supportRichText = true;
+            return text;
+        }
+
+        private Button UiMakeButton(RectTransform parent, string label, Font font, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            var go = new GameObject("Button_" + label, typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            var img = go.AddComponent<Image>();
+            img.color = new Color(0.2f, 0.2f, 0.24f, 1f);
+            var button = go.AddComponent<Button>();
+            button.targetGraphic = img;
+
+            var text = UiMakeText(rt, "Label", font, 16, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one);
+            text.text = label;
+            return button;
+        }
+
         public void Open(TaskmasterController taskmaster)
         {
             currentTaskmaster = taskmaster;
             currentQuest = null;
+
+            // Fallback: Falls die Szene keine verdrahtete TaskmasterUI hat (leerer
+            // panelRoot/Text-Referenzen), wird ein selbstgebautes Panel erzeugt,
+            // damit der Dialog IMMER sichtbar ist - kein ungeschriebener Code noetig.
+            EnsurePanelBuilt();
 
             SetOpen(true);
             RebuildQuestList();
@@ -164,7 +339,11 @@ namespace WAD.Taskmaster
             if (open) BlockPlayerInput();
             else RestorePlayerInput();
 
+            if (open) WAD.Player.PlayerControlGate.Push();
+            else WAD.Player.PlayerControlGate.Pop();
+
             IsOpen = open;
+            AnyOpen = open || AnyOtherOpen();
 
             if (panelRoot != null) panelRoot.SetActive(open);
 
@@ -520,6 +699,21 @@ namespace WAD.Taskmaster
 
             if (currentTaskmaster.CanTurnIn(currentQuest, inventory)) HandleTurnInClicked();
             else HandleAcceptClicked();
+        }
+
+        private static bool AnyOtherOpen()
+        {
+            foreach (var other in FindObjectsByType<TaskmasterUI>(FindObjectsSortMode.None))
+            {
+                if (other.IsOpen) return true;
+            }
+            return false;
+        }
+
+        private void OnDestroy()
+        {
+            // Statisches Flag sauber halten, falls dieses Panel im Scene-Wechsel zerstoert wird.
+            TaskmasterUI.AnyOpen = AnyOtherOpen();
         }
     }
 }

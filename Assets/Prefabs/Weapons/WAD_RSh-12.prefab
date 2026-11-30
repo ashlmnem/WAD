@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 881167732875956875}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.008, y: -2.38, z: 1.468}
+  m_LocalPosition: {x: -0.008, y: -6.22, z: 1.47}
   m_LocalScale: {x: 5, y: 5, z: 5}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -419,6 +419,7 @@ MonoBehaviour:
   muzzlePoint: {fileID: 4589474902746719894}
   playerCamera: {fileID: 0}
   movementController: {fileID: 0}
+  cameraLook: {fileID: 0}
   attachments: {fileID: 0}
   playerLean: {fileID: 0}
   casingEjector: {fileID: 0}
@@ -433,24 +434,31 @@ MonoBehaviour:
     m_Bits: 4294967295
   audioSource: {fileID: -6077846942684868292}
   animator: {fileID: -8026362246785155736}
+  animationProfile: {fileID: 0}
   fireHipAnimTrigger: Fire_Hip
   fireADSAnimTrigger: Fire_ADS
-  boltCycleAnimTrigger: BoltCycle
-  inspectAnimTrigger: Inspect
   emptyReloadAnimTrigger: Reload_Empty
   partialReloadAnimTrigger: Reload_Partial
+  boltCycleAnimTrigger: BoltCycle
+  inspectAnimTrigger: Inspect
   idleAnimTrigger: Idle
   isAimingBoolParam: IsAiming
   blindFireSpreadMultiplier: 5
   nearMissDetectionRadius: 0.6
+  gunshotNoiseRadius: 150
+  maxRecoilAccumulated: 8
   modelRoot: {fileID: 0}
   modelRotationOffsetEuler: {x: 0, y: 0, z: 0}
+  proceduralScaleDuringScriptedClip: 0.5
+  applyProceduralOnTopOfScriptedClip: 1
   defaultIronSightAimPoint: {fileID: 9016824148861381940}
   adsPositionLerpSpeed: 10
   autoCenterOpticLaterally: 1
   alignRotationOnADS: 1
   sightForwardAxis: {x: 0, y: 1, z: 0}
   sightUpAxis: {x: 0, y: 0, z: 1}
+  hipFOV: 60
+  dryFireCooldown: 0.25
 --- !u!114 &6925589779168489409
 MonoBehaviour:
   m_ObjectHideFlags: 0

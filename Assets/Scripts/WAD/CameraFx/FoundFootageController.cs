@@ -151,7 +151,6 @@ namespace WAD.CameraFx
             SetParam(c, "intensity", Mathf.Lerp(Safe(from, f => f.grainIntensity, to.grainIntensity), to.grainIntensity, t));
             SetParam(c, "response", Mathf.Lerp(Safe(from, f => f.grainResponse, to.grainResponse), to.grainResponse, t));
             SetEnumParam(c, "type", "Custom");
-            SetBoolParam(c, "intensity", true);
         }
 
         private void ApplyVignette(FoundFootageProfile from, FoundFootageProfile to, float t)

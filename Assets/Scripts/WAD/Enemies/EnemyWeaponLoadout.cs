@@ -23,7 +23,20 @@ namespace WAD.Enemies
         [Min(0)] public int maxAttachments = 2;
 
         [Header("AI Accuracy")]
-        [Min(0f)] public float spreadMultiplier = 2f;
+        [Tooltip("Basis-Streu-Multiplikator (niedriger = genauer).")]
+        [Min(0f)] public float spreadMultiplier = 1f;
+        [Tooltip("Effektive Streuung in Grad auf einen Treffer. Klein = sehr gezielter Treffer.")]
+        [Min(0.01f)] public float hitSpreadDegrees = 0.6f;
+        [Tooltip("Streuung in Grad bei einem Fehlschuss (ungenaues Feuer). Liegt ueber der Treffer-Streuung.")]
+        [Min(0.01f)] public float missSpreadDegrees = 4f;
+        [Tooltip("Trefferwahrscheinlichkeit je Schuss im Kernbereich (0..1). Nach oben gedeckelt, damit der Kampf gewinnbar bleibt.")]
+        [Range(0f, 1f)] public float baseHitChance = 0.55f;
+        [Tooltip("Entfernung (m), ab der die Trefferwahrscheinlichkeit abfaellt.")]
+        public float effectiveRange = 80f;
+        [Tooltip("Wie schnell die Trefferwahrscheinlichkeit jenseits der Reichweite abfällt (0..1 je 10 m).")]
+        [Range(0f, 1f)] public float hitChanceFalloff = 0.04f;
+        [Tooltip("Lange Reichweite (m), aus der ein bewaffneter Gegner noch schiesst. 0 = nutzt die Skill-Reichweite des Gegners.")]
+        public float longRangeDistance = 0f;
 
         private WeaponController weapon;
         private EnemyController enemy;
@@ -56,7 +69,11 @@ namespace WAD.Enemies
         {
             if (!HasWeapon) return false;
 
-            AimAt(targetPoint);
+            // Zieleistung: an den Chest-Aim-Point, plus Vorhalt auf ein laufendes
+            // Ziel (damit Treffer aus groesserer Distanz realistisch gelingen).
+            Vector3 aimPoint = PredictAimPoint(targetPoint);
+
+            AimAt(aimPoint);
 
             if (weapon.loadedMagazine == null || weapon.loadedMagazine.IsEmpty)
             {
@@ -64,7 +81,81 @@ namespace WAD.Enemies
                 return false;
             }
 
-            return weapon.TryFireAt(targetPoint, spreadMultiplier * Mathf.Max(0f, additionalSpreadMultiplier));
+            // Treffer-/Fehlschuss-Wurf: chance-basierte Ballistik. Liegt die Treffer-
+            // Quote im Kernbereich, wird mit kleiner Streuung (gezielt) geschossen;
+            // sonst mit groesserer, ungenauer Streuung. So wirkt der Gegner "treff-
+            // sicher" aus Entfernung, bleibt aber gewinnbar (gedeckelte Trefferquote).
+            float distance = Vector3.Distance(weapon.muzzlePoint != null ? weapon.muzzlePoint.position : transform.position, aimPoint);
+            float hitChance = ComputeHitChance(distance);
+
+            // Auf Bahnen vom Fehlschuss um Durchmesser des Ziels daneben: die
+            // Streuung (in GRAD, direkt uebergeben) skaliert mit der Entfernung,
+            // damit ein "Fehlschuss" wirklich daneben geht statt zentimetergenau
+            // weiter zu treffen.
+            bool scored = Random.value <= hitChance;
+            float desiredDegrees = scored ? hitSpreadDegrees
+                : ComputeMissSpreadDegrees(distance) * Mathf.Max(0.5f, additionalSpreadMultiplier * 0.5f + 0.5f);
+
+            return weapon.TryFireAt(aimPoint, 1f, desiredDegrees);
+        }
+
+        /// <summary> Fehlschuss-Streuung in Grad so, dass der Schuss beim Ziel
+        /// vorbeigeht: ~Zielbreite (~0.8 m) ueber die Entfernung als Winkel. </summary>
+        private float ComputeMissSpreadDegrees(float distance)
+        {
+            float targetHalfWidth = 0.4f; // ~80 cm Zielbreite (Brustkorb)
+            float radians = Mathf.Atan2(targetHalfWidth, Mathf.Max(1f, distance));
+            float deg = radians * Mathf.Rad2Deg;
+
+            // Mindeststreuung, damit auch im Nahbereich ein Fehlschuss sichtbar daneben
+            // geht, aber nie so viel, dass alles zufaellig trifft.
+            float spread = Mathf.Max(missSpreadDegrees, deg * 1.5f);
+            // Deckel: nicht ueber ~10 Grad, sonst wirken Fernschuesse absurd.
+            return Mathf.Clamp(spread * Mathf.Max(0.5f, spreadMultiplier), missSpreadDegrees, 10f);
+        }
+
+        /// <summary> Rechnet dem Lauf eines sich bewegenden Ziels voraus (Fuehrung).
+        /// Nutzt die Faustregel mit der Mündungsgeschwindigkeit, damit der Schuss
+        /// aus Distanz das Ziel trifft, anstatt staendig hinterherzulaufen. </summary>
+        private Vector3 PredictAimPoint(Vector3 targetPoint)
+        {
+            Vector3 targetVelocity = enemy != null ? enemy.EstimatedPlayerVelocity : Vector3.zero;
+            if (targetVelocity.sqrMagnitude < 0.01f) return targetPoint;
+
+            Vector3 muzzlePos = weapon.muzzlePoint != null ? weapon.muzzlePoint.position : weapon.transform.position;
+            Vector3 toTarget = targetPoint - muzzlePos;
+            float distance = toTarget.magnitude;
+
+            // Schnelle Faustregel: nur dann fuehren, wenn die Strecke gross genug
+            // ist und das Ziel sich nennenswert bewegt (~über 25 m lohnt sich das).
+            if (distance < 25f) return targetPoint;
+
+            float bulletSpeed = weapon.loadedMagazine != null && weapon.loadedMagazine.ammoType != null
+                ? weapon.loadedMagazine.ammoType.muzzleVelocity
+                : 400f;
+            if (bulletSpeed < 1f) bulletSpeed = 400f;
+
+            float flightTime = distance / bulletSpeed;
+            Vector3 predicted = targetPoint + targetVelocity * flightTime;
+
+            // Nicht ueberziehen: Fuehrung nur bis zur effektiven Entfernung voll
+            // anwenden, dahinter halbieren, damit Fernschuesse nicht ausarten.
+            if (distance > effectiveRange) predicted = Vector3.Lerp(targetPoint, predicted, 0.5f);
+            return predicted;
+        }
+
+        /// <summary> Trefferwahrscheinlichkeit eines Einzelschusses fuer die gegebene
+        /// Entfernung. Deckelt nach oben (baseHitChance) und faellt jenseits der
+        /// effektiven Reichweite linear ab, damit Fernkampf gewinnbar bleibt. </summary>
+        private float ComputeHitChance(float distance)
+        {
+            float chance = baseHitChance;
+            if (distance > effectiveRange && hitChanceFalloff > 0f)
+            {
+                float over = (distance - effectiveRange) / 10f; // je 10 m
+                chance -= over * hitChanceFalloff;
+            }
+            return Mathf.Clamp01(chance); // 0..1, nie unbesiegbar
         }
 
         private void AimAt(Vector3 targetPoint)

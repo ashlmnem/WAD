@@ -86,7 +86,11 @@ namespace WAD.Enemies
 
         private void SetNextIdleDelay()
         {
-            nextIdleDelay = Random.Range(minIdleInterval, maxIdleInterval);
+            // Random.Range wirft, wenn min > max (Im-Inspector vertauscht) - sicherstellen:
+            float lo = Mathf.Min(minIdleInterval, maxIdleInterval);
+            float hi = Mathf.Max(minIdleInterval, maxIdleInterval);
+            if (hi <= lo) hi = lo + 1f;
+            nextIdleDelay = Random.Range(lo, hi);
         }
 
         private void HandleSpottedPlayer(EnemyController e) => PlayOrFallback(ActionId.EnemySpottedPlayer, spottedPlayerSounds);

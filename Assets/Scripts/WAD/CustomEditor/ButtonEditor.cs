@@ -7,7 +7,12 @@ using UnityEngine;
 
 namespace Cheats
 {
-    [CustomEditor(typeof(Object), true, isFallback = false)]
+    // WICHTIG: isFallback=true auf MonoBehaviour (nicht Object). Mit
+    // typeof(Object), isFallback:false beansprucht dieser Editor den Inspector
+    // von ALLEN Objekten im Projekt (sogar Assets). Als Fallback auf MonoBehaviour
+    // gilt er nur dort, wo kein spezifischerer Editor existiert, und fuegt dann
+    // die [EditorButton]-Buttons hinzu.
+    [CustomEditor(typeof(MonoBehaviour), true, isFallback = true)]
     [CanEditMultipleObjects]
     public class ButtonEditor : Editor
     {
@@ -17,21 +22,18 @@ namespace Cheats
 
             foreach(var target in targets)
             {
-                var mis = target.GetType().GetMethods().Where(m => m.GetCustomAttributes().Any(a => a.GetType() == typeof(EditorButtonAttribute)));
-                if (mis != null)
+                var mis = target.GetType().GetMethods().Where(m => m.GetCustomAttributes().Any(a => a is EditorButtonAttribute));
+                if (mis == null) continue;
+
+                foreach(var mi in mis)
                 {
-                    foreach(var mi in mis)
-                    {
-                        if (mi != null)
-                        {
-                            var attribute = (EditorButtonAttribute)mi.GetCustomAttribute(typeof(EditorButtonAttribute));
-                            if (GUILayout.Button(attribute.Text)) {
-                                mi.Invoke(target, null);
-                            }
-                        }
+                    var attribute = mi.GetCustomAttribute(typeof(EditorButtonAttribute)) as EditorButtonAttribute;
+                    if (attribute == null) continue;
+
+                    if (GUILayout.Button(attribute.Text)) {
+                        mi.Invoke(target, null);
                     }
                 }
-
             }
         }
     }

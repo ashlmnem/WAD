@@ -135,6 +135,12 @@ namespace WAD.Menu
                 return;
             }
 
+            if (availableWeapons == null || currentWeaponIndex < 0 || currentWeaponIndex >= availableWeapons.Length)
+            {
+                Debug.LogWarning("[LoadoutMenu] 'Available Weapons' ist leer oder die Auswahl ungueltig - Attachment-Wechsel nicht moeglich.");
+                return;
+            }
+
             WeaponSO currentWeapon = availableWeapons[currentWeaponIndex];
             List<AttachmentSO> compatible = new List<AttachmentSO> { null };
             foreach (var option in binding.options)
@@ -195,8 +201,15 @@ namespace WAD.Menu
         public void ConfirmSelection()
         {
             if (WeaponLoadoutManager.Instance == null) return;
-            WeaponLoadoutManager.Instance.selectedWeapon = availableWeapons[currentWeaponIndex];
-            Debug.Log($"[LoadoutMenu] Ausgewaehlt: {availableWeapons[currentWeaponIndex].displayName}");
+            if (availableWeapons == null || currentWeaponIndex < 0 || currentWeaponIndex >= availableWeapons.Length)
+            {
+                Debug.LogWarning("[LoadoutMenu] 'Available Weapons' ist leer - keine Auswahl moeglich.");
+                return;
+            }
+
+            WeaponSO selected = availableWeapons[currentWeaponIndex];
+            WeaponLoadoutManager.Instance.selectedWeapon = selected;
+            Debug.Log($"[LoadoutMenu] Ausgewaehlt: {selected.displayName}");
         }
     }
 }

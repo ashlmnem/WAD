@@ -34,6 +34,11 @@ namespace WAD.Player
 
         private void Update()
         {
+            // UI (Inventar/Taskmaster) offen: nicht lehnen und den Pivot nicht
+            // weiterkippen - ein Rest-Lean wuerde sonst die Kamera (Kind der
+            // LeanPivot) waehrend des Menues sichtbar "schweben" lassen.
+            if (PlayerControlGate.IsBlocked) return;
+
             HandleLeanInput();
             ApplyLean();
         }

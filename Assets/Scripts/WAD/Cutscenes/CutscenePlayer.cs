@@ -46,6 +46,7 @@ namespace WAD.Cutscenes
         public float introDelay = 0.5f;
 
         private bool isPlaying;
+        private bool skipRequested;
         private Coroutine routine;
         private CameraAnimationController cameraAnimation;
         private float savedTimeScale = 1f;
@@ -125,6 +126,17 @@ namespace WAD.Cutscenes
             {
                 if (step == null) continue;
                 yield return PlayStep(sequence, step);
+
+                // Skip wurde im Schritt erkannt: uebrige Schritte NICHT mehr spielen,
+                // Aufraeumung genau EINMAL. (Vorher lief die foreach-Schleife einfach
+                // weiter und EndCutscene/OnCutsceneFinished wurden doppelt gefeuert.)
+                if (skipRequested)
+                {
+                    skipRequested = false;
+                    EndCutscene();
+                    OnCutsceneFinished?.Invoke(sequence);
+                    yield break;
+                }
             }
 
             EndCutscene();
@@ -266,11 +278,11 @@ namespace WAD.Cutscenes
 
             while (elapsed < duration)
             {
-                // Ueberspringen
+                // Ueberspringen: nur das Flag setzen - die Aussen-Schleife
+                // (PlayRoutine) nimmt die Aufraeumung genau einmal vor.
                 if (sequence.skippable && Input.GetKeyDown(sequence.skipKey))
                 {
-                    EndCutscene();
-                    OnCutsceneFinished?.Invoke(sequence);
+                    skipRequested = true;
                     yield break;
                 }
 

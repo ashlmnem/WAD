@@ -612,9 +612,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d7c3aa207d783c439baec7ff4eb1117, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sightRange: 150
+  sightRange: 100
   attackRange: 30
-  loseTargetSeconds: 12
+  shootRange: 0
+  loseTargetSeconds: 30
   playerLayer:
     serializedVersion: 2
     m_Bits: 1024
@@ -782,6 +783,12 @@ MonoBehaviour:
   minAttachments: 1
   maxAttachments: 10
   spreadMultiplier: 2
+  hitSpreadDegrees: 0.6
+  missSpreadDegrees: 2
+  baseHitChance: 0.55
+  effectiveRange: 80
+  hitChanceFalloff: 0.04
+  longRangeDistance: 0
 --- !u!1 &9024993938752696503
 GameObject:
   m_ObjectHideFlags: 0

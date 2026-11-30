@@ -64,6 +64,11 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -85,9 +90,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!65 &4374874449082369469
 BoxCollider:
@@ -126,11 +133,12 @@ MonoBehaviour:
   muzzlePoint: {fileID: 2692036416112237659}
   playerCamera: {fileID: 0}
   movementController: {fileID: 0}
+  cameraLook: {fileID: 0}
   attachments: {fileID: 0}
   playerLean: {fileID: 0}
+  casingEjector: {fileID: 0}
   loadedMagazine:
-    ammoType: {fileID: 11400000, guid: f8e3ef8cdd9baea4bab76a9b7f6b554f, type: 2}
-    capacity: 1
+    magazineType: {fileID: 11400000, guid: 00f737d0c1f43ca498d88a7f2d5309f5, type: 2}
     currentRounds: 1
   reserveMagazines: []
   hittableLayers:
@@ -138,18 +146,40 @@ MonoBehaviour:
     m_Bits: 4294967295
   audioSource: {fileID: 8032288575950190603}
   animator: {fileID: 0}
+  animationProfile: {fileID: 0}
   fireHipAnimTrigger: Fire_Hip
   fireADSAnimTrigger: Fire_ADS
-  boltCycleAnimTrigger: BoltCycle
-  inspectAnimTrigger: Inspect
   emptyReloadAnimTrigger: Reload_Empty
   partialReloadAnimTrigger: Reload_Partial
+  boltCycleAnimTrigger: BoltCycle
+  inspectAnimTrigger: Inspect
   idleAnimTrigger: Idle
   isAimingBoolParam: IsAiming
   blindFireSpreadMultiplier: 1
   nearMissDetectionRadius: 5
+  gunshotNoiseRadius: 900
+  maxRecoilAccumulated: 8
   modelRoot: {fileID: 0}
   modelRotationOffsetEuler: {x: 0, y: 0, z: 0}
+  useWallClipRaise: 1
+  wallProbeDistance: 1.4
+  wallProbeRadius: 0.16
+  wallLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  raiseUpAmount: 0.32
+  raisePitchAngle: 72
+  wallRaiseSmooth: 10
+  proceduralScaleDuringScriptedClip: 0.5
+  applyProceduralOnTopOfScriptedClip: 1
+  defaultIronSightAimPoint: {fileID: 0}
+  adsPositionLerpSpeed: 10
+  autoCenterOpticLaterally: 1
+  alignRotationOnADS: 1
+  sightForwardAxis: {x: 0, y: 1, z: 0}
+  sightUpAxis: {x: 0, y: 0, z: 1}
+  hipFOV: 60
+  dryFireCooldown: 0.25
 --- !u!114 &4136929401230862562
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -174,6 +204,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
   m_Volume: 1
   m_Pitch: 1
@@ -282,6 +313,14 @@ MonoBehaviour:
     type: 3}
   helicopterSpawnPoint: {fileID: 0}
   fallbackSpawnHeightAboveGround: 10
+  fallbackSpawnDistance: 90
+  northExitPoint: {fileID: 0}
+  insurgentPrefab: {fileID: 8927419042628372625, guid: d975475e43e0ffa428b7b4dd661b9ec8,
+    type: 3}
+  insurgentCount: 10
+  insurgentSpawnDistance: 100
+  insurgentSpawnDelay: 5
+  insurgentSpawnSpread: 25
 --- !u!1 &6156460417080585557
 GameObject:
   m_ObjectHideFlags: 0

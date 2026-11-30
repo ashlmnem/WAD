@@ -69,6 +69,21 @@ namespace WAD.Player
 
         private void Update()
         {
+            // Nur bei gesperrtem Cursor schauen UND wenn kein Menue/Inventar offen ist:
+            // solange irgendeine UI die Spielkontrolle sperrt, darf die Maus die
+            // Kamera nicht weiterdrehen - sonst dreht sie im Hintergrund mit und
+            // "schwebt" nach dem Schliessen weiter.
+            bool locked = Cursor.lockState == CursorLockMode.Locked;
+            if (!locked || PlayerControlGate.IsBlocked)
+            {
+                // Beim Entsperren (Menue/Inventar offen) alle gemittelten Maus-Werte
+                // verwerten, damit nach dem Zuruecksperren kein Restwert die Kamera
+                // weitertreibt ("schwebende" Kamera).
+                smoothedInput = Vector2.zero;
+                currentLookVelocity = Vector2.zero;
+                return;
+            }
+
             float mouseX = Input.GetAxisRaw("Mouse X") * mouseSensitivity * sensitivityMultiplier * Time.deltaTime;
             float mouseY = Input.GetAxisRaw("Mouse Y") * mouseSensitivity * sensitivityMultiplier * Time.deltaTime;
 

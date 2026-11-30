@@ -24,6 +24,7 @@ MonoBehaviour:
   compatibleMagazineTypes:
   - {fileID: 11400000, guid: 88db3fcfbc00aa646811f1b5a6d0255a, type: 2}
   - {fileID: 11400000, guid: 88ef50166e1279845b0383bb58b34ea4, type: 2}
+  - {fileID: 11400000, guid: 02900dc1be8640e99be212848a4f21b4, type: 2}
   reloadTimeSeconds: 2.2
   requiresChamberAfterReload: 0
   baseSpreadDegrees: 0.08
@@ -59,8 +60,11 @@ MonoBehaviour:
   weightKg: 0.8
   adsFOV: 60
   adsTransitionSpeed: 8
+  animationProfile: {fileID: 11400000, guid: e4b7f2c0a4314e6eb87d3f51c6a00129, type: 2}
+  weaponBasePose:
+    rightHandBones: []
+    leftHandBones: []
   muzzleFlashPrefab: {fileID: 0}
   fireSound: {fileID: 0}
   dryFireSound: {fileID: 0}
   reloadSound: {fileID: 0}
-  animationProfile: {fileID: 11400000, guid: e4b7f2c0a4314e6eb87d3f51c6a00129, type: 2}

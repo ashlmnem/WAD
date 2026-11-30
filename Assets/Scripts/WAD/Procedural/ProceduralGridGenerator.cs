@@ -44,6 +44,28 @@ namespace WAD.Procedural
         /// <summary> Der tatsaechlich benutzte Seed dieses Levels (Basis fuer Chunks, Loot und Gegner). </summary>
         public int ActiveSeed { get; private set; }
 
+        /// <summary>
+        /// Halbe Kantenlaenge des geladenen Chunk-Rasters um den Spieler, in Welt-Einheiten.
+        /// Wird von Welt-Spawnern genutzt, um Loot ueber das GESAMTE Level zu verteilen
+        /// statt sie nur um den Spieler-Spawn zu buendeln.
+        /// </summary>
+        public float SpawnHalfExtent => Mathf.Max(1f, viewDistanceInChunks) * chunkSize;
+
+        /// <summary>
+        /// Liefert eine zufaellige Welt-Koordinate (XZ) gleichverteilt ueber das aufgebaute
+        /// Chunk-Raster um den Spieler. Nutzt die aktuelle Spielerposition als Mittelpunkt,
+        /// damit Loot auch im bereits geladenen Level verteilt bleibt, wenn der Spieler sich
+        /// bewegt hat. Fallback: 0.
+        /// </summary>
+        public Vector3 GetRandomGridCoordinate(System.Random rng)
+        {
+            Vector3 center = player != null ? player.position : transform.position;
+            float half = SpawnHalfExtent;
+            float x = center.x + (float)((rng.NextDouble() * 2.0 - 1.0) * half);
+            float z = center.z + (float)((rng.NextDouble() * 2.0 - 1.0) * half);
+            return new Vector3(x, center.y, z);
+        }
+
         private readonly Dictionary<Vector2Int, GameObject> activeChunks = new Dictionary<Vector2Int, GameObject>();
         private readonly Dictionary<int, Queue<GameObject>> pools = new Dictionary<int, Queue<GameObject>>();
 
