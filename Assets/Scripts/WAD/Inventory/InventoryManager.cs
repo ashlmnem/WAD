@@ -101,6 +101,8 @@ namespace WAD.Inventory
 
         public bool RemoveItem(string itemId, int amount = 1)
         {
+            if (amount <= 0 || GetQuantity(itemId) < amount) return false;
+
             int remaining = amount;
 
             for (int i = stacks.Count - 1; i >= 0 && remaining > 0; i--)
@@ -115,9 +117,8 @@ namespace WAD.Inventory
                 if (stack.quantity <= 0) stacks.RemoveAt(i);
             }
 
-            bool success = remaining == 0;
-            if (success) OnInventoryChanged?.Invoke();
-            return success;
+            OnInventoryChanged?.Invoke();
+            return true;
         }
 
         public int GetQuantity(string itemId)

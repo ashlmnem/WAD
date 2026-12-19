@@ -87,7 +87,7 @@ Transform:
   m_GameObject: {fileID: 3392546908018888819}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.14, y: -9.37, z: 1.387}
+  m_LocalPosition: {x: 0, y: -9.37, z: 1.387}
   m_LocalScale: {x: 6.666666, y: 6.666667, z: 6.666667}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -545,9 +545,16 @@ MonoBehaviour:
   tuckPitchAmount: 0.65
   cornerProbeAngle: 32
   peekSideAmount: 0.28
+  wallClearanceDistance: 0.8
+  maxWallPullback: 0.65
+  muzzleWallRadius: 0.035
+  muzzleWallPullback: 0.45
   peekTiltAmount: 0.9
   suppressMuzzleAlignWhenReacting: 1
   wallReactionSmooth: 10
+  keepAimPointAlignedDuringFire: 1
+  fireAimCorrectionDuration: 0.25
+  maxFireAimCorrection: 0.35
   proceduralScaleDuringScriptedClip: 0.5
   applyProceduralOnTopOfScriptedClip: 1
   defaultIronSightAimPoint: {fileID: 3235155333205126041}
@@ -566,7 +573,7 @@ MonoBehaviour:
   enableMuzzleAccuracySelfTest: 0
   aimTargetLayers:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 3009
   muzzleAlignStrength: 1
   dryFireCooldown: 0.25
 --- !u!114 &-8974979052817051919

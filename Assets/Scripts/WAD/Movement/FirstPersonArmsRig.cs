@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Animations.Rigging;
 using WAD.Weapons;
 
 namespace WAD.Player
@@ -55,6 +56,24 @@ namespace WAD.Player
         public string leftArmPointName = "ArmPoint_Left";
         public string rightArmBoneName = "R_armModel";
         public string leftArmBoneName = "L_armModel";
+
+        [Header("Prozedurales Hand-IK")]
+        public bool useProceduralHandIK = true;
+        [Range(0f, 1f)] public float holdingIKWeight = 1f;
+        [Range(0f, 1f)] public float manualAnimationIKWeight = 0f;
+        [Min(0.1f)] public float ikBlendSpeed = 14f;
+        public string rightArmRootName = "R_armModel";
+        public string rightArmMidName = "";
+        public string leftArmRootName = "L_armModel";
+        public string leftArmMidName = "";
+
+        [Header("Prozedurales Greifen")]
+        public bool curlFingersOnWeaponContact = true;
+        public Transform[] fingerBones = System.Array.Empty<Transform>();
+        [Min(0f)] public float fingerProbeDistance = 0.025f;
+        [Min(0.001f)] public float fingerContactDistance = 0.035f;
+        [Min(0f)] public float fingerCurlDegrees = 55f;
+        public Vector3 fingerCurlAxis = Vector3.right;
 
         [Header("Griff-Feinjustierung (Weg B)")]
         public Vector3 rightHandLocalPosition = Vector3.zero;
@@ -133,6 +152,16 @@ namespace WAD.Player
         [Header("Prozedurale Animation")]
         public WeaponAnimationProfile animationProfile;
         private Vector3 proceduralOffset;
+        private RigBuilder rigBuilder;
+        private Rig handRig;
+        private Animator armsAnimator;
+        private TwoBoneIKConstraint rightHandConstraint;
+        private TwoBoneIKConstraint leftHandConstraint;
+        private float currentHandIKWeight;
+        private Renderer[] activeWeaponRenderers = System.Array.Empty<Renderer>();
+        private Collider[] activeWeaponColliders = System.Array.Empty<Collider>();
+        private readonly Dictionary<Transform, Quaternion> appliedFingerOffsets = new Dictionary<Transform, Quaternion>();
+        private readonly List<AnimatorClipInfo> weaponClipBuffer = new List<AnimatorClipInfo>();
 
         private void Awake()
         {
@@ -148,6 +177,10 @@ namespace WAD.Player
             {
                 armsInstance = Instantiate(armsPrefab, armsParent);
                 armsRoot = armsInstance.transform;
+                rigBuilder = armsInstance.GetComponentInChildren<RigBuilder>(true);
+                handRig = armsInstance.GetComponentInChildren<Rig>(true);
+                armsAnimator = armsInstance.GetComponentInChildren<Animator>(true);
+                CacheFingerBones();
                 AttachArmsToWeapon();
             }
             else if (createPlaceholderWhenNoPrefab)
@@ -194,6 +227,7 @@ namespace WAD.Player
 
             if (weapon != activeWeapon)
             {
+                RestoreFingerOffsets();
                 activeWeapon = weapon;
                 if (armsInstance != null) AttachArmsToWeapon();
                 lastPoseSignature = ""; // Pose bei Waffenwechsel neu aufloesen
@@ -211,8 +245,10 @@ namespace WAD.Player
 
             UpdateProceduralArms();
             UpdateSway();
-            ComputeAndApplyHandPose();
+            bool manualAnimation = IsManualWeaponAnimation();
+            if (!manualAnimation) ComputeAndApplyHandPose();
             UpdatePose();
+            UpdateHandIKAndFingerGrip(manualAnimation);
         }
 
         /// <summary>
@@ -312,9 +348,6 @@ namespace WAD.Player
             // bevor neue aufgelost werden - sonst sammeln sich leere GameObjects an.
             CleanupCreatedArmPoints();
 
-            if (rightArmBone != null) rightArmBone.SetParent(armsRoot, true);
-            if (leftArmBone != null) leftArmBone.SetParent(armsRoot, true);
-
             armsRoot.SetParent(activeWeapon.transform, worldPositionStays: false);
             armsRoot.localPosition = Vector3.zero;
             armsRoot.localRotation = Quaternion.identity;
@@ -325,7 +358,6 @@ namespace WAD.Player
             if (rightArmBone != null)
             {
                 rightArmPoint = ResolveArmPoint(rightArmPointName, rightArmBone, rightHandLocalPosition, rightHandLocalEuler);
-                AttachBoneToArmPoint(rightArmBone, rightArmPoint);
                 rightArmPointBasePosition = rightArmPoint.localPosition;
                 rightArmPointBaseRotation = rightArmPoint.localRotation;
             }
@@ -333,10 +365,194 @@ namespace WAD.Player
             if (leftArmBone != null)
             {
                 leftArmPoint = ResolveArmPoint(leftArmPointName, leftArmBone, leftHandLocalPosition, leftHandLocalEuler);
-                AttachBoneToArmPoint(leftArmBone, leftArmPoint);
                 leftArmPointBasePosition = leftArmPoint.localPosition;
                 leftArmPointBaseRotation = leftArmPoint.localRotation;
             }
+
+            activeWeaponRenderers = activeWeapon.GetComponentsInChildren<Renderer>(true);
+            activeWeaponColliders = activeWeapon.GetComponentsInChildren<Collider>(true);
+            ConfigureHandConstraints();
+        }
+
+        private void ConfigureHandConstraints()
+        {
+            if (handRig == null || rigBuilder == null) return;
+
+            TwoBoneIKConstraint[] constraints = armsRoot.GetComponentsInChildren<TwoBoneIKConstraint>(true);
+            rightHandConstraint = FindConstraintForTip(constraints, rightArmBone);
+            leftHandConstraint = FindConstraintForTip(constraints, leftArmBone);
+
+            rightHandConstraint = BindHandConstraint(rightHandConstraint, rightArmBone, rightArmPoint,
+                "RightHand_IK", rightArmRootName, rightArmMidName);
+            leftHandConstraint = BindHandConstraint(leftHandConstraint, leftArmBone, leftArmPoint,
+                "LeftHand_IK", leftArmRootName, leftArmMidName);
+
+            if (rightHandConstraint != null || leftHandConstraint != null)
+                rigBuilder.Build();
+        }
+
+        private static TwoBoneIKConstraint FindConstraintForTip(TwoBoneIKConstraint[] constraints, Transform tip)
+        {
+            if (tip == null) return null;
+            foreach (TwoBoneIKConstraint constraint in constraints)
+            {
+                if (constraint != null && constraint.data.tip == tip) return constraint;
+            }
+            return null;
+        }
+
+        private TwoBoneIKConstraint BindHandConstraint(TwoBoneIKConstraint constraint, Transform tip,
+            Transform target, string constraintName, string rootName, string midName)
+        {
+            if (tip == null || target == null) return constraint;
+
+            if (constraint == null)
+            {
+                Transform mid = string.IsNullOrEmpty(midName) ? null : FindDescendant(armsRoot, midName);
+                Transform root = string.IsNullOrEmpty(rootName) ? null : FindDescendant(armsRoot, rootName);
+                if (mid == null) mid = tip.parent;
+                if (root == null && mid != null) root = mid.parent;
+                if (root == null || mid == null || !mid.IsChildOf(root) || !tip.IsChildOf(mid))
+                {
+                    Debug.LogWarning($"[FirstPersonArmsRig:{name}] Keine gueltige Zwei-Knochen-Kette fuer '{tip.name}' gefunden. Root/Mid-Namen im Inspector pruefen.", this);
+                    return null;
+                }
+
+                GameObject constraintObject = new GameObject(constraintName);
+                constraintObject.transform.SetParent(handRig.transform, false);
+                constraint = constraintObject.AddComponent<TwoBoneIKConstraint>();
+            }
+
+            TwoBoneIKConstraintData data = constraint.data;
+            data.root = data.root != null ? data.root : (string.IsNullOrEmpty(rootName) ? tip.parent?.parent : FindDescendant(armsRoot, rootName));
+            data.mid = data.mid != null ? data.mid : (string.IsNullOrEmpty(midName) ? tip.parent : FindDescendant(armsRoot, midName));
+            data.tip = tip;
+            data.target = target;
+            data.maintainTargetPositionOffset = false;
+            data.maintainTargetRotationOffset = false;
+            constraint.data = data;
+            constraint.weight = useProceduralHandIK ? holdingIKWeight : 0f;
+            return constraint;
+        }
+
+        private void CacheFingerBones()
+        {
+            if (fingerBones != null && fingerBones.Length > 0) return;
+
+            var found = new List<Transform>();
+            foreach (Transform child in armsRoot.GetComponentsInChildren<Transform>(true))
+            {
+                string boneName = child.name.ToLowerInvariant();
+                if (boneName.Contains("finger") || boneName.Contains("thumb")) found.Add(child);
+            }
+            fingerBones = found.ToArray();
+        }
+
+        private void UpdateHandIKAndFingerGrip(bool manualAnimation)
+        {
+            float targetWeight = useProceduralHandIK
+                ? (manualAnimation ? manualAnimationIKWeight : holdingIKWeight)
+                : 0f;
+            currentHandIKWeight = Mathf.MoveTowards(currentHandIKWeight, targetWeight,
+                ikBlendSpeed * Time.deltaTime);
+
+            if (rightHandConstraint != null) rightHandConstraint.weight = currentHandIKWeight;
+            if (leftHandConstraint != null) leftHandConstraint.weight = currentHandIKWeight;
+
+            RestoreFingerOffsets();
+            if (!curlFingersOnWeaponContact || manualAnimation || activeWeapon == null || fingerBones == null)
+                return;
+
+            Vector3 curlAxis = fingerCurlAxis.sqrMagnitude > 0.001f ? fingerCurlAxis.normalized : Vector3.right;
+            foreach (Transform finger in fingerBones)
+            {
+                if (finger == null) continue;
+                float contact = GetWeaponContact(finger);
+                if (contact <= 0f) continue;
+
+                Quaternion offset = Quaternion.AngleAxis(fingerCurlDegrees * contact, curlAxis);
+                finger.localRotation *= offset;
+                appliedFingerOffsets[finger] = offset;
+            }
+        }
+
+        private bool IsManualWeaponAnimation()
+        {
+            return HasManualHandClip(activeWeapon != null ? activeWeapon.animator : null) ||
+                   HasManualHandClip(armsAnimator);
+        }
+
+        private bool HasManualHandClip(Animator animator)
+        {
+            if (animator == null || !animator.isActiveAndEnabled ||
+                animator.runtimeAnimatorController == null) return false;
+
+            for (int layer = 0; layer < animator.layerCount; layer++)
+            {
+                weaponClipBuffer.Clear();
+                animator.GetCurrentAnimatorClipInfo(layer, weaponClipBuffer);
+                if (ContainsManualHandClip(weaponClipBuffer)) return true;
+
+                if (!animator.IsInTransition(layer)) continue;
+                weaponClipBuffer.Clear();
+                animator.GetNextAnimatorClipInfo(layer, weaponClipBuffer);
+                if (ContainsManualHandClip(weaponClipBuffer)) return true;
+            }
+
+            return false;
+        }
+
+        private static bool ContainsManualHandClip(List<AnimatorClipInfo> clips)
+        {
+            foreach (AnimatorClipInfo clipInfo in clips)
+            {
+                string clipName = clipInfo.clip != null ? clipInfo.clip.name : string.Empty;
+                if (clipName.IndexOf("reload", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    clipName.IndexOf("inspect", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    clipName.IndexOf("bolt", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    clipName.IndexOf("cycle", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
+            }
+
+            return false;
+        }
+
+        private float GetWeaponContact(Transform finger)
+        {
+            Vector3 probe = finger.position + finger.forward * fingerProbeDistance;
+            float closestDistance = float.PositiveInfinity;
+
+            foreach (Collider collider in activeWeaponColliders)
+            {
+                if (collider == null || !collider.enabled || collider.isTrigger) continue;
+                Vector3 closest = collider.ClosestPoint(probe);
+                closestDistance = Mathf.Min(closestDistance, Vector3.Distance(probe, closest));
+            }
+
+            if (float.IsPositiveInfinity(closestDistance))
+            {
+                bool foundBounds = false;
+                Bounds weaponBounds = default;
+                foreach (Renderer renderer in activeWeaponRenderers)
+                {
+                    if (renderer == null || !renderer.enabled) continue;
+                    if (!foundBounds) { weaponBounds = renderer.bounds; foundBounds = true; }
+                    else weaponBounds.Encapsulate(renderer.bounds);
+                }
+                if (!foundBounds) return 0f;
+                closestDistance = Vector3.Distance(probe, weaponBounds.ClosestPoint(probe));
+            }
+
+            return 1f - Mathf.Clamp01(closestDistance / Mathf.Max(0.001f, fingerContactDistance));
+        }
+
+        private void RestoreFingerOffsets()
+        {
+            foreach (var applied in appliedFingerOffsets)
+            {
+                if (applied.Key != null) applied.Key.localRotation *= Quaternion.Inverse(applied.Value);
+            }
+            appliedFingerOffsets.Clear();
         }
 
         private Transform ResolveArmPoint(string pointName, Transform armBone, Vector3 fallbackPosition, Vector3 fallbackEuler)
@@ -354,17 +570,6 @@ namespace WAD.Player
             point.localRotation = Quaternion.Inverse(activeWeapon.transform.rotation) * armBone.rotation;
 
             return point;
-        }
-
-        private static void AttachBoneToArmPoint(Transform armBone, Transform armPoint)
-        {
-            if (armBone == null || armPoint == null) return;
-
-            Vector3 localScale = armBone.localScale;
-            armBone.SetParent(armPoint, worldPositionStays: false);
-            armBone.localPosition = Vector3.zero;
-            armBone.localRotation = Quaternion.identity;
-            armBone.localScale = localScale;
         }
 
         private static Transform FindDescendant(Transform root, string targetName)

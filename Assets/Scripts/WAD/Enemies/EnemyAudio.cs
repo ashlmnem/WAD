@@ -25,6 +25,7 @@ namespace WAD.Enemies
         public AudioClip[] attackSounds;
         public AudioClip[] suppressedSounds;
         public AudioClip[] alertedSounds;
+        public AudioClip[] reloadSounds;
 
         [Header("Idle-Timing")]
         public float minIdleInterval = 6f;
@@ -108,6 +109,13 @@ namespace WAD.Enemies
         public void NotifyAlerted()
         {
             PlayOrFallback(ActionId.EnemyAlerted, alertedSounds);
+        }
+
+        /// <summary> Vom Waffen-System aufgerufen, wenn der Gegner nachlaedt (lautes,
+        /// richtungsweisendes Geraeusch). </summary>
+        public void NotifyReload()
+        {
+            PlayOrFallback(ActionId.EnemyReload, reloadSounds);
         }
 
         private void PlayOrFallback(ActionId action, AudioClip[] clips)

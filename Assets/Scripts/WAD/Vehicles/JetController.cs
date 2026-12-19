@@ -80,8 +80,6 @@ namespace WAD.Vehicles
         private float originalCameraFOV;
         private FirstPersonCameraLook pilotLook;
         private Transform originalPilotParent;
-        private Vector3 originalPilotLocalPosition;
-        private Quaternion originalPilotLocalRotation;
         private Vector3 originalPilotLocalScale;
         private bool pilotLookWasEnabled;
         private TarkovMovementController pilotMovement;
@@ -172,8 +170,6 @@ namespace WAD.Vehicles
             pilotCharacterController = pilot.GetComponent<CharacterController>();
 
             originalPilotParent = pilot.transform.parent;
-            originalPilotLocalPosition = pilot.transform.localPosition;
-            originalPilotLocalRotation = pilot.transform.localRotation;
             originalPilotLocalScale = pilot.transform.localScale;
             pilotLookWasEnabled = pilotLook != null && pilotLook.enabled;
 
@@ -184,9 +180,8 @@ namespace WAD.Vehicles
             if (pilotCharacterController != null) pilotCharacterController.enabled = false;
 
             // Keep the player and camera in the Jet's frame so both travel together.
-            pilot.transform.SetParent(transform, worldPositionStays: false);
+            pilot.transform.SetParent(transform, worldPositionStays: true);
             pilot.transform.localRotation = Quaternion.identity;
-            pilot.transform.localScale = originalPilotLocalScale;
 
             if (pilotCamera != null)
             {
@@ -267,10 +262,8 @@ namespace WAD.Vehicles
             if (placePlayerOnExit && currentPilot != null)
             {
                 Vector3 exitPos = FindSafeExitPosition();
-                currentPilot.transform.SetParent(originalPilotParent, worldPositionStays: false);
-                currentPilot.transform.localPosition = originalPilotLocalPosition;
-                currentPilot.transform.localRotation = originalPilotLocalRotation;
-                currentPilot.transform.localScale = originalPilotLocalScale;
+                currentPilot.transform.SetParent(originalPilotParent, worldPositionStays: true);
+                if (originalPilotParent != null) currentPilot.transform.localScale = originalPilotLocalScale;
                 currentPilot.transform.position = exitPos;
             }
             else if (currentPilot != null)
@@ -356,12 +349,41 @@ namespace WAD.Vehicles
             ApplyFlight(Time.fixedDeltaTime);
         }
 
+        private void OnGUI()
+        {
+            if (!IsPiloted || controlLocked) return;
+
+            float panelWidth = 330f;
+            Rect panel = new Rect(20f, 20f, panelWidth, 210f);
+            GUI.Box(panel, "JET CONTROLS");
+
+            GUIStyle style = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 16,
+                normal = { textColor = Color.white }
+            };
+
+            string hud = "Throttle: " + Mathf.RoundToInt(throttle * 100f) + "%\n";
+            hud += "Speed: " + Mathf.RoundToInt(currentSpeed) + " m/s\n";
+            hud += "W/S  Throttle Up / Down\n";
+            hud += "Up/Down  Pitch\n";
+            hud += "A/D  Yaw\n";
+            hud += "Q/E  Roll\n";
+            hud += "Space/Ctrl  Ascend / Descend\n";
+            hud += "Shift  Afterburner\n";
+            hud += interactExitKey + "  Exit Jet";
+
+            GUI.Label(new Rect(panel.x + 12f, panel.y + 30f, panelWidth - 24f, 170f), hud, style);
+        }
+
         private void ReadInput()
         {
             float throttleAxis = 0f;
             if (Input.GetKey(throttleUpKey)) throttleAxis += 1f;
             if (Input.GetKey(throttleDownKey)) throttleAxis -= 1f;
-            throttle = Mathf.Clamp01(throttle + throttleAxis * Time.deltaTime * 0.8f);
+            float targetThrottle = Mathf.Clamp01(throttle + throttleAxis);
+            float throttleResponse = flightProfile != null ? flightProfile.throttleResponse : 0.8f;
+            throttle = Mathf.MoveTowards(throttle, targetThrottle, Mathf.Max(0.01f, throttleResponse) * Time.deltaTime);
 
             float pitch = 0f;
             if (Input.GetKey(pitchDownKey)) pitch += 1f;
@@ -456,19 +478,30 @@ namespace WAD.Vehicles
                 LayerMask mask = collisionLayers & ~ignoreLayers;
                 if (TryGetFlightCollision(motion.normalized, motion.magnitude, mask, out RaycastHit hit))
                 {
-                    // Aufprall: eigener Crash-Sound, Schaden-VFX-Slot
-                    PlayFeedback(ActionId.JetCrash);
+                    bool groundContact = hit.normal.y >= 0.55f && Vector3.Dot(motion, hit.normal) < 0f
+                        && currentSpeed <= p.crashSpeedThreshold;
+                    Vector3 clippedMotion = motion.normalized * Mathf.Max(0f, hit.distance - 0.02f);
+                    transform.position += clippedMotion;
 
-                    if (currentSpeed > p.crashSpeedThreshold)
+                    if (groundContact)
                     {
-                        currentSpeed *= 0.2f;
+                        if (wasAirborne) PlayFeedback(ActionId.JetLanding);
+                        wasAirborne = false;
+                        if (throttle <= 0.05f)
+                        {
+                            currentSpeed = 0f;
+                        }
+                        else
+                        {
+                            Vector3 remainingMotion = motion - clippedMotion;
+                            transform.position += Vector3.ProjectOnPlane(remainingMotion, hit.normal);
+                        }
                     }
                     else
                     {
-                        currentSpeed *= 0.5f;
+                        PlayFeedback(ActionId.JetCrash);
+                        currentSpeed *= currentSpeed > p.crashSpeedThreshold ? 0.2f : 0.5f;
                     }
-
-                    transform.position += motion.normalized * Mathf.Max(0f, hit.distance - 0.05f);
                     return;
                 }
             }

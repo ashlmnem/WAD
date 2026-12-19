@@ -38,8 +38,19 @@ namespace WAD.Enemies
         [Tooltip("Lange Reichweite (m), aus der ein bewaffneter Gegner noch schiesst. 0 = nutzt die Skill-Reichweite des Gegners.")]
         public float longRangeDistance = 0f;
 
+        [Header("Feuerdisziplin")]
+        [Tooltip("Reaktionsverzoegerung nach dem ersten Sichtkontakt (min/max Sekunden).")]
+        public Vector2 reactionDelaySeconds = new Vector2(0.35f, 0.8f);
+        [Tooltip("Dauer eines kontrollierten Feuerstosses (min/max Sekunden).")]
+        public Vector2 burstDurationSeconds = new Vector2(0.3f, 0.55f);
+        [Tooltip("Pause zwischen Feuerstoessen (min/max Sekunden).")]
+        public Vector2 burstPauseSeconds = new Vector2(0.7f, 1.3f);
+
         private WeaponController weapon;
         private EnemyController enemy;
+        private float fireReadyTime;
+        private float nextBurstTime;
+        private float burstEndTime;
 
         public bool HasWeapon => weapon != null && weapon.weaponData != null;
         public WeaponSO SelectedWeapon => weapon != null ? weapon.weaponData : null;
@@ -57,6 +68,24 @@ namespace WAD.Enemies
             EquipRandomWeapon();
         }
 
+        private void OnEnable()
+        {
+            if (enemy == null) enemy = GetComponent<EnemyController>();
+            if (enemy != null) enemy.OnSpottedPlayer += HandleSpottedPlayer;
+        }
+
+        private void OnDisable()
+        {
+            if (enemy != null) enemy.OnSpottedPlayer -= HandleSpottedPlayer;
+        }
+
+        private void HandleSpottedPlayer(EnemyController spottedEnemy)
+        {
+            float minimum = Mathf.Max(0f, Mathf.Min(reactionDelaySeconds.x, reactionDelaySeconds.y));
+            float maximum = Mathf.Max(minimum, Mathf.Max(reactionDelaySeconds.x, reactionDelaySeconds.y));
+            fireReadyTime = Time.time + Random.Range(minimum, maximum);
+        }
+
         private void LateUpdate()
         {
             if (HasWeapon && enemy != null && enemy.IsEngagingPlayer && enemy.PlayerTransform != null)
@@ -68,6 +97,17 @@ namespace WAD.Enemies
         public bool FireAt(Vector3 targetPoint, float additionalSpreadMultiplier = 1f)
         {
             if (!HasWeapon) return false;
+            if (Time.time < fireReadyTime || Time.time < nextBurstTime) return false;
+
+            if (Time.time >= burstEndTime)
+            {
+                float minBurst = Mathf.Max(0.1f, Mathf.Min(burstDurationSeconds.x, burstDurationSeconds.y));
+                float maxBurst = Mathf.Max(minBurst, Mathf.Max(burstDurationSeconds.x, burstDurationSeconds.y));
+                float minPause = Mathf.Max(0f, Mathf.Min(burstPauseSeconds.x, burstPauseSeconds.y));
+                float maxPause = Mathf.Max(minPause, Mathf.Max(burstPauseSeconds.x, burstPauseSeconds.y));
+                burstEndTime = Time.time + Random.Range(minBurst, maxBurst);
+                nextBurstTime = burstEndTime + Random.Range(minPause, maxPause);
+            }
 
             // Zieleistung: an den Chest-Aim-Point, plus Vorhalt auf ein laufendes
             // Ziel (damit Treffer aus groesserer Distanz realistisch gelingen).
@@ -77,6 +117,10 @@ namespace WAD.Enemies
 
             if (weapon.loadedMagazine == null || weapon.loadedMagazine.IsEmpty)
             {
+                // Nachlade-Geraeusch melden -> 3D-Audio liefert die Richtung, aus der
+                // der Gegner laedt (guter Audio-Hinweis direkt vor einer neuen Salve).
+                var audio = GetComponent<EnemyAudio>();
+                if (audio != null) audio.NotifyReload();
                 weapon.TryReload();
                 return false;
             }
@@ -96,7 +140,15 @@ namespace WAD.Enemies
             float desiredDegrees = scored ? hitSpreadDegrees
                 : ComputeMissSpreadDegrees(distance) * Mathf.Max(0.5f, additionalSpreadMultiplier * 0.5f + 0.5f);
 
-            return weapon.TryFireAt(aimPoint, 1f, desiredDegrees);
+            bool fired = weapon.TryFireAt(aimPoint, 1f, desiredDegrees);
+            if (fired)
+            {
+                // Schuss-Sound ausgeben -> 3D-AudioSource liefert die Richtung,
+                // aus der der Gegner feuert.
+                var audio = GetComponent<EnemyAudio>();
+                if (audio != null) audio.NotifyAttack();
+            }
+            return fired;
         }
 
         /// <summary> Fehlschuss-Streuung in Grad so, dass der Schuss beim Ziel

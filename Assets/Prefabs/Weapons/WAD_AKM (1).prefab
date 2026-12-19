@@ -305,37 +305,37 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 8de612af89a9c274aae7ad04e5e40da1,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 0.0025067758
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8de612af89a9c274aae7ad04e5e40da1,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.014
+      value: 0.014133096
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8de612af89a9c274aae7ad04e5e40da1,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 0.0009037256
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8de612af89a9c274aae7ad04e5e40da1,
         type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9841947
+      value: 0.9842836
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8de612af89a9c274aae7ad04e5e40da1,
         type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.027800094
+      value: -0.02880813
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8de612af89a9c274aae7ad04e5e40da1,
         type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.17394605
+      value: -0.17378195
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8de612af89a9c274aae7ad04e5e40da1,
         type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.018187221
+      value: -0.012480749
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8de612af89a9c274aae7ad04e5e40da1,
         type: 3}
@@ -350,7 +350,7 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 8de612af89a9c274aae7ad04e5e40da1,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: -1.5
+      value: -0.836
       objectReference: {fileID: 0}
     - target: {fileID: -8035857614479882688, guid: 8de612af89a9c274aae7ad04e5e40da1,
         type: 3}
@@ -508,17 +508,24 @@ MonoBehaviour:
   wallProbeRadius: 0.22
   wallLayers:
     serializedVersion: 2
-    m_Bits: 3008
-  tuckThreshold: 0.45
+    m_Bits: 3009
+  tuckThreshold: 0
   tuckDownAmount: 0.22
   tuckSideAmount: 0.16
   tuckPitchAmount: 0.65
-  cornerProbeAngle: 32
+  cornerProbeAngle: 31.8
   peekSideAmount: 0.28
+  wallClearanceDistance: 0.8
+  maxWallPullback: 0.65
+  muzzleWallRadius: 0.035
+  muzzleWallPullback: 0.45
   peekTiltAmount: 0.9
   suppressMuzzleAlignWhenReacting: 1
   wallReactionSmooth: 15
-  proceduralScaleDuringScriptedClip: 0.5
+  keepAimPointAlignedDuringFire: 1
+  fireAimCorrectionDuration: 0.25
+  maxFireAimCorrection: 0.35
+  proceduralScaleDuringScriptedClip: 0
   applyProceduralOnTopOfScriptedClip: 1
   defaultIronSightAimPoint: {fileID: 8177152251706099495}
   adsPositionLerpSpeed: 10

@@ -21,6 +21,13 @@ namespace WAD.Weapons
         private float traveled;
         private float effectiveSpeed;
 
+        // Harte Lebensdauer-Absicherung: Falls ein Tracer ohne gültige Init() erzeugt
+        // oder nie fertig wird (degenerierte Strecke), zerstoert er sich trotzdem selbst
+        // statt als unsichtbares Objekt/LineRenderer dauerhaft liegen zu bleiben (Leck).
+        private float lifeTimer;
+        [Tooltip("Sicherheits-Lebensdauer in Sekunden; Tracer loest sich zuverlaessig auf, auch wenn der Flug nie abgeschlossen wird.")]
+        public float maxLifetime = 4f;
+
         private static readonly System.Collections.Generic.Dictionary<Color, Material> fallbackMaterials =
             new System.Collections.Generic.Dictionary<Color, Material>();
 
@@ -72,11 +79,16 @@ namespace WAD.Weapons
             targetPoint = target;
             travelDistance = Vector3.Distance(start, target);
             traveled = 0f;
+            lifeTimer = 0f;
 
             // Garantiert eine Mindest-Sichtbarkeitsdauer, auch bei hoher Muzzle Velocity
             float minSpeed = travelDistance / minVisibleDuration;
             effectiveSpeed = Mathf.Min(travelSpeed, minSpeed);
             if (effectiveSpeed <= 0f) effectiveSpeed = 50f;
+
+            // Degenerierte Strecke (Start == Ziel): nie auf 0 laufen lassen, sonst
+            // erreicht t nie 1. Sofort als Micro-Flash zeigen und selbst zerstoeren.
+            if (travelDistance <= 0.001f) travelDistance = 1f;
 
             transform.position = startPoint;
             if (target != start) transform.rotation = Quaternion.LookRotation((target - start).normalized);
@@ -92,6 +104,16 @@ namespace WAD.Weapons
 
         private void Update()
         {
+            lifeTimer += Time.deltaTime;
+
+            // Harte Absicherung: egal ob der Flug fertig wird oder nicht, nach
+            // maxLifetime zerstoert sich der Tracer zuverlaessig selbst.
+            if (lifeTimer >= maxLifetime || travelDistance <= 0.001f)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             traveled += effectiveSpeed * Time.deltaTime;
             float t = Mathf.Clamp01(traveled / Mathf.Max(0.01f, travelDistance));
 

@@ -51,7 +51,7 @@ namespace WAD.Enemies
         private Vector3 strafeDirection;
 
         [Header("Erweiterte KI (Punkt 9)")]
-        public bool useCoverAI = false;
+        public bool useCoverAI = true;
         public WAD.Procedural.LootTableSO deathLootTable;
         public WeaponSO droppedWeapon;
         [Range(0f, 1f)] public float droppedWeaponChance = 0.5f;
@@ -333,7 +333,8 @@ namespace WAD.Enemies
             Vector3 targetPos = target.position + Vector3.up * 1.5f;
             Vector3 direction = targetPos - origin;
 
-            if (Physics.Raycast(origin, direction.normalized, out RaycastHit hit, direction.magnitude, obstructionLayers))
+            if (Physics.Raycast(origin, direction.normalized, out RaycastHit hit, direction.magnitude,
+                    obstructionLayers, QueryTriggerInteraction.Ignore))
             {
                 return false;
             }

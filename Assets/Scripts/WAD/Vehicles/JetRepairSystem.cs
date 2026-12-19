@@ -74,9 +74,12 @@ namespace WAD.Vehicles
             var rng = randomSeed != 0 ? new System.Random(randomSeed) : new System.Random();
 
             var pool = new List<ItemRequirement>();
+            var seenItemIds = new HashSet<string>();
             foreach (var part in possibleParts)
             {
-                if (part != null && part.itemAsset != null) pool.Add(part);
+                var item = part != null ? part.Item : null;
+                if (item != null && !string.IsNullOrEmpty(item.ItemId) && seenItemIds.Add(item.ItemId))
+                    pool.Add(part);
             }
 
             if (pool.Count == 0)
@@ -139,7 +142,7 @@ namespace WAD.Vehicles
                 int toTake = Mathf.Min(have, stillNeeded);
                 if (toTake <= 0) continue;
 
-                if (consumePartsImmediately) inventory.RemoveItem(item.ItemId, toTake);
+                if (consumePartsImmediately && !inventory.RemoveItem(item.ItemId, toTake)) continue;
 
                 delivered[item.ItemId] = already + toTake;
                 deliveredAny = true;

@@ -106,3 +106,10 @@ InitTestScene*.unity*
 /[Aa]ssets/[Ss]ceneDependencyCache*
 # Plastic SCM workspace state (the project is hosted on Git)
 .plastic/
+.studio/
+node_modules
+.git.studio-backup
+dist/
+output/
+.env
+.playwright-cli/

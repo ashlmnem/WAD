@@ -89,7 +89,7 @@ namespace WAD.Core
             currentLevelIndex = 1;
             levelsSurvivedThisRun = 0;
             killsThisRun = 0;
-            // TODO: Szenenwechsel zurueck zum Hideout/Hauptmenue
+            // Szenenwechsel zurueck zum Hauptmenue erfolgt ueber PlayerDeathSequence.Play().
         }
 
         /// <summary>

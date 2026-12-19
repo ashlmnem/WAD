@@ -190,7 +190,8 @@ namespace WAD.Enemies
             Vector3 targetPos = enemy.PlayerTransform.position + Vector3.up * 1.5f;
             Vector3 direction = targetPos - origin;
 
-            return !Physics.Raycast(origin, direction.normalized, direction.magnitude, enemy.obstructionLayers);
+            return !Physics.Raycast(origin, direction.normalized, direction.magnitude,
+                enemy.obstructionLayers, QueryTriggerInteraction.Ignore);
         }
 
         // ---- Advancing: normal in Richtung/auf den Spieler zielen, danach ab und zu Deckung suchen ----
@@ -290,13 +291,24 @@ namespace WAD.Enemies
 
             foreach (var hit in hits)
             {
-                var cover = hit.GetComponent<CoverPoint>();
+                var cover = hit.GetComponentInParent<CoverPoint>();
                 if (cover == null || cover.IsOccupied) continue;
 
                 float dist = Vector3.Distance(transform.position, cover.transform.position);
-                if (dist < nearestDist)
+                float exposurePenalty = 0f;
+                if (enemy.PlayerTransform != null)
                 {
-                    nearestDist = dist;
+                    Vector3 coverEye = cover.transform.position + Vector3.up * 1.5f;
+                    Vector3 playerEye = enemy.PlayerTransform.position + Vector3.up * 1.5f;
+                    bool exposed = !Physics.Linecast(coverEye, playerEye, enemy.obstructionLayers,
+                        QueryTriggerInteraction.Ignore);
+                    if (exposed) exposurePenalty = coverSearchRadius * 0.75f;
+                }
+
+                float score = dist + exposurePenalty;
+                if (score < nearestDist)
+                {
+                    nearestDist = score;
                     nearest = cover;
                 }
             }
@@ -388,8 +400,9 @@ namespace WAD.Enemies
             // Kein Feuern durch Waende: Deckung bedeutet nicht automatisch Sicht.
             if (!HasLineOfSightToPlayer()) return;
 
-            // Reichweite beachten - ExecuteAttack() selbst prueft keine Distanz.
-            if (Vector3.Distance(transform.position, enemy.PlayerTransform.position) > enemy.attackRange) return;
+            // Bewaffnete Gegner nutzen ihre konfigurierte Schussreichweite;
+            // unbewaffnete Gegner bleiben auf ihre Nahkampfreichweite begrenzt.
+            if (Vector3.Distance(transform.position, enemy.PlayerTransform.position) > enemy.EffectiveEngageRange) return;
 
             FaceTarget(enemy.PlayerTransform.position);
             enemy.ExecuteAttack();

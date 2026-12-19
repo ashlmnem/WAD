@@ -263,19 +263,35 @@ namespace WAD.Taskmaster
                     ? inventory.weaponHolder
                     : FindPlayerWeaponHolder();
 
+                var requiredItems = new Dictionary<string, int>();
+                var requiredMagazines = new Dictionary<MagazineTypeSO, int>();
+
                 foreach (var req in quest.requirements)
                 {
                     if (req == null || req.quantity <= 0) return false;
 
                     if (req.Item != null)
                     {
-                        if (inventory == null || inventory.GetQuantity(req.Item.ItemId) < req.quantity) return false;
+                        if (string.IsNullOrEmpty(req.Item.ItemId)) return false;
+                        requiredItems.TryGetValue(req.Item.ItemId, out int currentItemCount);
+                        requiredItems[req.Item.ItemId] = currentItemCount + req.quantity;
                     }
                     else if (req.MagazineType != null)
                     {
-                        if (holder == null || holder.CountMagazines(req.MagazineType) < req.quantity) return false;
+                        requiredMagazines.TryGetValue(req.MagazineType, out int currentMagazineCount);
+                        requiredMagazines[req.MagazineType] = currentMagazineCount + req.quantity;
                     }
                     else return false;
+                }
+
+                foreach (var requirement in requiredItems)
+                {
+                    if (inventory == null || inventory.GetQuantity(requirement.Key) < requirement.Value) return false;
+                }
+
+                foreach (var requirement in requiredMagazines)
+                {
+                    if (holder == null || holder.CountMagazines(requirement.Key) < requirement.Value) return false;
                 }
             }
 

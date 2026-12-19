@@ -106,12 +106,26 @@ namespace WAD.Weapons
         [Range(10f, 60f)] public float cornerProbeAngle = 32f;
         [Tooltip("Wie weit die Waffe beim Corner-Peek seitlich um die Kante herumgeschoben wird (m).")]
         [Min(0f)] public float peekSideAmount = 0.28f;
+        [Tooltip("Gewuenster Mindestabstand der Waffe von einer frontal erkannten Wand.")]
+        [Min(0f)] public float wallClearanceDistance = 0.8f;
+        [Tooltip("Maximale Rueckwaertsbewegung des WeaponSockets zur Wandvermeidung.")]
+        [Min(0f)] public float maxWallPullback = 0.65f;
+        [Tooltip("Abstand um MuzzlePoint, in dem ein echter Wand-Collider als Kontakt gilt.")]
+        [Min(0.005f)] public float muzzleWallRadius = 0.035f;
+        [Tooltip("Zusatzlicher Socket-Abstand, wenn MuzzlePoint direkt in Geometrie steckt.")]
+        [Min(0f)] public float muzzleWallPullback = 0.45f;
         [Tooltip("Wie stark der Lauf beim Corner-Peek in die Umgebungskante (seitlich) angestellt wird (0..1).")]
         [Range(0f, 1f)] public float peekTiltAmount = 0.9f;
         [Tooltip("Waehrend einer aktiven Wand-/Ecken-Reaktion wird die Barrel-to-Crosshair-Korrektur DEAKTIVIERT, damit der Lauf um die Ecke (und nicht zur Bildmitte) zeigen bleibt.")]
         public bool suppressMuzzleAlignWhenReacting = true;
         [Tooltip("Wie schnell die Waffe beim Nahekommen/Entfernen reagiert (je groesser desto steifer).")]
         public float wallReactionSmooth = 10f;
+
+        [Header("Feuer-Visierkorrektur")]
+        [Tooltip("Hae lt den aktiven Optik- oder Eisenzielpunkt waehrend eines Schussclips auf der Kameramittellinie.")]
+        public bool keepAimPointAlignedDuringFire = true;
+        [Min(0f)] public float fireAimCorrectionDuration = 0.25f;
+        [Min(0f)] public float maxFireAimCorrection = 0.35f;
 
         [Header("Animations-Komposition (Scripted + prozedural gleichzeitig)")]
         [Tooltip("Wie stark der prozedurale Waffen-Offset (Idle/Wippen aus dem Profile) gedämpft wird, solange ein Scripted-Clip läuft (Nachladen, Inspect etc.). 1 = volle Stärke, 0 = pausiert. Beide laufen weiterhin GLEICHZEITIG, der Offset liegt einfach über dem Clip.")]
@@ -169,6 +183,8 @@ namespace WAD.Weapons
         private Vector3 appliedProceduralPosition;
         private Quaternion appliedProceduralRotation = Quaternion.identity;
         private bool loggedMissingWeaponData;
+        private bool searchedForIronSightAimPoint;
+        private Transform cachedIronSightAimPoint;
 
         // --- Canted Aiming (Taste B): Waffe 45 Grad seitlich kippen + Laser an ---
         private bool cantedInputHeld;          // B gedrueckt (toogle-entprellt)
@@ -236,7 +252,24 @@ namespace WAD.Weapons
             // Beim Ablegen eine noch aktive Canted-Ausrichtung zuruecksetzen, damit
             // der Socket in seine Ruhe-Kippung zurueckkehrt und ein evtl. eingeschalteter
             // Laser wieder ausgeht, statt an der liegenden Waffe aktiv zu bleiben.
-            if (!equipped && isCanted) ResetCantedState();
+            if (!equipped)
+            {
+                if (isCanted) ResetCantedState();
+                ResolveWeaponSocket();
+                if (weaponSocket != null && cachedWeaponSocket == weaponSocket)
+                {
+                    weaponSocket.localPosition = socketBaseLocalPosition;
+                    weaponSocket.localRotation = socketBaseLocalRotation;
+                }
+                currentWallPullback = 0f;
+                currentForwardHitDistance = float.PositiveInfinity;
+                currentWallNormal = Vector3.zero;
+                wallSocketLocalOffset = Vector3.zero;
+                wallSocketRotation = Quaternion.identity;
+                currentForwardTuck = 0f;
+                currentPeekAmount = 0f;
+                fireAimCorrectionUntil = 0f;
+            }
         }
 
         private void ResetCantedState()
@@ -305,10 +338,19 @@ namespace WAD.Weapons
         private Vector3 lastAppliedSwayPosition = Vector3.zero;
         private float currentForwardTuck;   // 0..1, geglaettete Frontal-Wand Reaktion (Ecke-Tuck)
         private float currentPeekAmount;    // 0..1, geglaettete Corner-Peek Staerke
+        private float currentWallPullback;
+        private float currentForwardHitDistance = float.PositiveInfinity;
+        private Vector3 currentWallNormal = Vector3.zero;
+        private Vector3 wallSocketLocalOffset = Vector3.zero;
+        private Quaternion wallSocketRotation = Quaternion.identity;
         private float currentPeekSign;      // -1/+1, offene Seite (+1 = camera-right)
         private float lockedPeekSign = 1f;  // Hysterese: Seite waehrend einer aktiven Ecke-Reaktion eingefroren
         private bool sideLocked;            // true, solange eine Reaktion aktiv ist (kein Flackern)
         private Quaternion lastAppliedSwayRotation = Quaternion.identity;
+        private Transform cachedWeaponSocket;
+        private Vector3 socketBaseLocalPosition;
+        private float fireAimCorrectionUntil;
+        private static readonly Collider[] muzzleCollisionBuffer = new Collider[32];
 
         private void OnEnable()
         {
@@ -533,6 +575,9 @@ namespace WAD.Weapons
             if (!cantedNow && (!suppressMuzzleAlignWhenReacting || CurrentWallReaction() < 0.35f))
                 ApplyMuzzleAlignment();
 
+            if (Time.time <= fireAimCorrectionUntil)
+                ApplyFiringAimPointCorrection();
+
             lastAppliedSwayPosition = swayPos;
             lastAppliedSwayRotation = swayRot;
         }
@@ -561,9 +606,22 @@ namespace WAD.Weapons
 
             // Frontal-Sonde: hitFrac 0..1, 1 = ganze Laenge frei.
             float forwardHitFrac = 1f;
-            if (Physics.SphereCast(camT.position, wallProbeRadius, f,
+            float forwardHitDistance = wallProbeDistance;
+            if (mask.value != 0 && Physics.SphereCast(camT.position, wallProbeRadius, f,
                                    out RaycastHit hitFwd, wallProbeDistance, mask, QueryTriggerInteraction.Ignore))
+            {
                 forwardHitFrac = Mathf.Clamp01(hitFwd.distance / wallProbeDistance);
+                forwardHitDistance = hitFwd.distance;
+                currentWallNormal = hitFwd.normal.sqrMagnitude > 0.001f
+                    ? hitFwd.normal.normalized
+                    : Vector3.zero;
+            }
+            else
+            {
+                forwardHitDistance = wallProbeDistance;
+                currentWallNormal = Vector3.zero;
+            }
+            currentForwardHitDistance = forwardHitDistance;
 
             // Ecken-Sonden: schraeg links/vorn und rechts/vorn. Treffen diese sehr
             // frueh waehrend vorn frei ist, steht dort eine scharfe Kante (Ecke).
@@ -571,10 +629,10 @@ namespace WAD.Weapons
             Vector3 dirL = Vector3.RotateTowards(f, -r, cornerRad, 0f);
             Vector3 dirR = Vector3.RotateTowards(f, r, cornerRad, 0f);
             float sideL = 0f, sideR = 0f;
-            if (Physics.SphereCast(camT.position, wallProbeRadius, dirL,
+            if (mask.value != 0 && Physics.SphereCast(camT.position, wallProbeRadius, dirL,
                                    out RaycastHit hitL, wallProbeDistance, mask, QueryTriggerInteraction.Ignore))
                 sideL = Mathf.Clamp01(1f - hitL.distance / wallProbeDistance);
-            if (Physics.SphereCast(camT.position, wallProbeRadius, dirR,
+            if (mask.value != 0 && Physics.SphereCast(camT.position, wallProbeRadius, dirR,
                                    out RaycastHit hitR, wallProbeDistance, mask, QueryTriggerInteraction.Ignore))
                 sideR = Mathf.Clamp01(1f - hitR.distance / wallProbeDistance);
 
@@ -595,6 +653,11 @@ namespace WAD.Weapons
             currentForwardTuck = Mathf.Lerp(currentForwardTuck, fwdTarget, Time.deltaTime * wallReactionSmooth);
             currentPeekAmount = Mathf.Lerp(currentPeekAmount, corrAmount, Time.deltaTime * wallReactionSmooth);
             currentPeekSign = Mathf.Lerp(currentPeekSign, corrSign, Mathf.Clamp01(Time.deltaTime * wallReactionSmooth));
+            float pullbackTarget = useWallReaction
+                ? Mathf.Clamp(wallClearanceDistance - forwardHitDistance, 0f, maxWallPullback)
+                : 0f;
+            currentWallPullback = Mathf.Lerp(currentWallPullback, pullbackTarget,
+                1f - Mathf.Exp(-wallReactionSmooth * Time.deltaTime));
 
             if (!useWallReaction) currentForwardTuck = 0f;
             if (!useCornerPeek) currentPeekAmount = 0f;
@@ -623,6 +686,20 @@ namespace WAD.Weapons
         private void ApplyWallReaction()
         {
             ComputeWallReaction();
+
+            // One-shot clips own the weapon root and must also own the socket's
+            // wall/corner offset for their duration. Mixing reload/fire/inspect
+            // animation writes with frame-by-frame wall transforms causes visible
+            // jitter, especially on weapons with unusual imported model frames.
+            if (AnimatorScriptedActive())
+            {
+                wallSocketLocalOffset = Vector3.zero;
+                wallSocketRotation = Quaternion.identity;
+                currentForwardTuck = Mathf.MoveTowards(currentForwardTuck, 0f, wallReactionSmooth * Time.deltaTime);
+                currentPeekAmount = Mathf.MoveTowards(currentPeekAmount, 0f, wallReactionSmooth * Time.deltaTime);
+                ApplyWallSocketOffset();
+                return;
+            }
             float tuck = currentForwardTuck;
             float peek = currentPeekAmount;
             float react = Mathf.Max(tuck, peek);
@@ -636,12 +713,11 @@ namespace WAD.Weapons
                     sideLocked = false;
                     currentPeekSign = 0f; // neutrale Mitte fuer die naechste Ecke
                 }
+                wallSocketLocalOffset = Vector3.zero;
+                wallSocketRotation = Quaternion.identity;
+                ApplyWallSocketOffset();
                 return;
             }
-
-            // Ausgangswerte sind die in diesem Frame frisch komponierte Pose.
-            Vector3 basePos = transform.localPosition;
-            Quaternion baseRot = transform.localRotation;
 
             Transform camT = playerCamera != null ? playerCamera.transform : transform;
             Vector3 camRight = camT.right;
@@ -655,22 +731,116 @@ namespace WAD.Weapons
             }
             float sign = sideLocked ? lockedPeekSign : ((currentPeekSign >= 0f) ? 1f : -1f);
 
-            if (AnimatorScriptedActive()) return; // kein Eingriff in animierte Klipps
+            // Wall/corner pose is socket-local and never rotates the weapon root.
+            // This keeps reload/fire/inspect clips intact and prevents wall, canted,
+            // and procedural animation layers from writing the same transform.
+            wallSocketRotation = Quaternion.Euler(
+                -Mathf.Clamp01(peek) * peekTiltAmount * 6f,
+                Mathf.Clamp01(peek) * peekTiltAmount * 40f * sign,
+                0f);
 
-            // ---- Kamera-Raum-Offset: Nicken (Pitch, immer nach unten) + Gieren
-            // (Yaw, zur offenen Seite). Nur aus baseRot, KEINE akkumulierte Rotation.
-            float pitch = -(Mathf.Clamp01(tuck) * tuckPitchAmount * 35f
-                            + Mathf.Clamp01(peek) * peekTiltAmount * 6f);
-            float yaw = (Mathf.Clamp01(tuck) * 10f
-                         + Mathf.Clamp01(peek) * peekTiltAmount * 40f) * sign;
-            Quaternion reactRot = Quaternion.Euler(pitch, yaw, 0f);
-            transform.localRotation = baseRot * reactRot;
+            ResolveWeaponSocket();
+            if (weaponSocket != null && weaponSocket.parent != null)
+            {
+                Vector3 socketDown = weaponSocket.parent.InverseTransformDirection(camDown);
+                Vector3 socketRight = weaponSocket.parent.InverseTransformDirection(camRight);
+                Vector3 socketOffset = socketDown * (tuck * tuckDownAmount + peek * tuckDownAmount * 0.3f);
+                socketOffset += socketRight * ((tuck * tuckSideAmount * 0.5f + peek * peekSideAmount) * sign);
 
-            // ---- Position: runter in die Ecke + seitlich zur offenen Seite.
-            Vector3 pos = basePos;
-            pos += camDown * (tuck * tuckDownAmount + peek * tuckDownAmount * 0.3f);
-            pos += camRight * ((tuck * tuckSideAmount * 0.5f + peek * peekSideAmount) * sign);
-            transform.localPosition = pos;
+                wallSocketLocalOffset = socketOffset;
+            }
+
+            ApplyWallSocketOffset();
+        }
+
+        private void ApplyWallSocketOffset()
+        {
+            ResolveWeaponSocket();
+            if (weaponSocket == null || weaponSocket.parent == null) return;
+
+            Transform camT = playerCamera != null ? playerCamera.transform : null;
+            Vector3 worldOffset = camT != null ? -camT.forward * currentWallPullback : Vector3.zero;
+
+            // Extremely close walls may start inside the probe sphere. Use the
+            // surface normal as an additional separation vector, not a socket rotation,
+            // so the weapon cannot continuously pitch toward the player's face.
+            if (currentWallNormal.sqrMagnitude > 0.001f)
+            {
+                float normalSeparation = Mathf.Clamp01((wallClearanceDistance - currentForwardHitDistance) / Mathf.Max(0.001f, wallClearanceDistance));
+                worldOffset += currentWallNormal * (normalSeparation * maxWallPullback * 0.75f);
+            }
+
+            // Direct MuzzlePoint collision is authoritative. This is checked separately
+            // from camera probes so an over/under-rotated socket cannot put the barrel
+            // inside a wall. Push the socket away from the closest wall surface.
+            if (muzzlePoint != null)
+            {
+                int hitCount = Physics.OverlapSphereNonAlloc(muzzlePoint.position, muzzleWallRadius,
+                    muzzleCollisionBuffer, wallLayers, QueryTriggerInteraction.Ignore);
+
+                Vector3 muzzlePush = Vector3.zero;
+                for (int i = 0; i < hitCount; i++)
+                {
+                    Collider collider = muzzleCollisionBuffer[i];
+                    if (collider == null || collider.transform.root == transform.root) continue;
+
+                    // Collider.ClosestPoint is limited to box/sphere/capsule and
+                    // convex mesh colliders. Terrain, Wheel, and CharacterController
+                    // colliders must use their bounds/raycast surface instead.
+                    Vector3 closest;
+                    if (collider is BoxCollider || collider is SphereCollider || collider is CapsuleCollider)
+                    {
+                        closest = collider.ClosestPoint(muzzlePoint.position);
+                    }
+                    else if (collider is MeshCollider meshCollider && meshCollider.convex)
+                    {
+                        closest = meshCollider.ClosestPoint(muzzlePoint.position);
+                    }
+                    else
+                    {
+                        // Use the closest point on the axis-aligned bounds as a
+                        // conservative surface approximation for unsupported types.
+                        closest = collider.bounds.ClosestPoint(muzzlePoint.position);
+                    }
+
+                    Vector3 away = muzzlePoint.position - closest;
+                    float distance = away.magnitude;
+                    if (distance <= muzzleWallRadius)
+                    {
+                        Vector3 direction = distance > 0.001f
+                            ? away / distance
+                            : (camT != null ? -camT.forward : -transform.forward);
+                        muzzlePush += direction * (muzzleWallRadius - distance + muzzleWallPullback * 0.25f);
+                    }
+                }
+
+                if (muzzlePush.sqrMagnitude > 0.0001f)
+                    worldOffset += Vector3.ClampMagnitude(muzzlePush, muzzleWallPullback);
+            }
+
+            worldOffset = Vector3.ClampMagnitude(worldOffset, maxWallPullback);
+            weaponSocket.localPosition = socketBaseLocalPosition + wallSocketLocalOffset
+                + weaponSocket.parent.InverseTransformVector(worldOffset);
+        }
+
+        private void ApplyFiringAimPointCorrection()
+        {
+            if (!keepAimPointAlignedDuringFire || playerCamera == null) return;
+            ResolveWeaponSocket();
+            if (weaponSocket == null) return;
+
+            Transform aimPoint = ResolveSightAimPoint();
+            if (aimPoint == null) return;
+
+            Ray centerRay = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            Vector3 toAimPoint = aimPoint.position - centerRay.origin;
+            float depth = Vector3.Dot(toAimPoint, centerRay.direction);
+            if (depth <= 0f) return;
+
+            Vector3 pointOnSightLine = centerRay.origin + centerRay.direction * depth;
+            Vector3 correction = Vector3.ProjectOnPlane(pointOnSightLine - aimPoint.position, centerRay.direction);
+            correction = Vector3.ClampMagnitude(correction, maxFireAimCorrection);
+            weaponSocket.position += correction;
         }
 
         // ====================================================================
@@ -765,6 +935,12 @@ namespace WAD.Weapons
 
             Vector3 desiredDir = toTarget.normalized;
 
+            // An imported-model frame can be wrong by 180 degrees. Never snap the
+            // complete weapon over a full reversal; such a frame mismatch is better
+            // left to hip-fire than visually shaking in every frame.
+            float fullAxisAngle = Vector3.Angle(barrel, desiredDir);
+            if (fullAxisAngle > 120f) return;
+
             // Rotierter Winkel begrenzen? 0 = unbegrenzt erlaubt.
             float angle = Vector3.Angle(barrel, desiredDir);
             if (muzzleAlignMaxAngle > 0f && angle > muzzleAlignMaxAngle)
@@ -815,15 +991,15 @@ namespace WAD.Weapons
 
         private void ResolveWeaponSocket()
         {
-            if (weaponSocket == null)
+            Transform candidate = weaponSocket != null ? weaponSocket : transform.parent;
+            if (candidate == null) return;
+
+            if (cachedWeaponSocket != candidate)
             {
-                // PlayerWeaponHolder parentet die Waffe unter dem WeaponSocket; ohne
-                // explizite Zuweisung nehmen wir also den Parent als Socket an.
-                weaponSocket = transform.parent;
-            }
-            if (weaponSocket != null)
-            {
-                socketBaseLocalRotation = weaponSocket.localRotation;
+                cachedWeaponSocket = candidate;
+                weaponSocket = candidate;
+                socketBaseLocalPosition = candidate.localPosition;
+                socketBaseLocalRotation = candidate.localRotation;
             }
         }
 
@@ -869,6 +1045,10 @@ namespace WAD.Weapons
             if (weaponSocket == null) ResolveWeaponSocket();
             if (weaponSocket == null) return;
 
+            // Preserve the active clip's pose instead of moving the socket while
+            // reload/fire/inspect animation owns the weapon hierarchy.
+            if (AnimatorScriptedActive()) return;
+
             float targetAmount = isCanted ? 1f : 0f;
             // Exponential-Glaettung ist frameunabhaengig und kreiselfrei (kein Overshoot).
             float step = 1f - Mathf.Exp(-cantedAimSmooth * Time.deltaTime);
@@ -884,8 +1064,8 @@ namespace WAD.Weapons
             // Kimme/Korn zur Seite kippt. Eine Rollung um +Z (= model up / Kameraziel-
             // achse bei identity) wuerde stattdessen die Nase hoch/runter kippen.
             Quaternion cantRotation = Quaternion.AngleAxis(currentCantAmount * cantedAimAngleDegrees, Vector3.up);
-            // Base * roll: body-festes Rollen um die eigene Laufachse auf die Hang-Pose.
-            weaponSocket.localRotation = socketBaseLocalRotation * cantRotation;
+            // Compose canted roll and wall/corner pitch-yaw in the socket only.
+            weaponSocket.localRotation = socketBaseLocalRotation * cantRotation * wallSocketRotation;
         }
 
         #endregion
@@ -1063,15 +1243,16 @@ namespace WAD.Weapons
 
             if (playerCamera == null || transform.parent == null) return;
 
-            Transform aimPoint = attachments != null ? attachments.GetOpticAimPoint() : null;
+            Transform opticAimPoint = attachments != null ? attachments.GetOpticAimPoint() : null;
+            Transform aimPoint = opticAimPoint;
             Transform opticCenterline = null;
 
-            if (aimPoint != null && autoCenterOpticLaterally)
+            if (opticAimPoint != null && autoCenterOpticLaterally)
             {
                 opticCenterline = attachments.GetOpticVisualRoot();
             }
 
-            if (aimPoint == null) aimPoint = defaultIronSightAimPoint;
+            if (aimPoint == null) aimPoint = ResolveSightAimPoint();
 
             if (IsAiming && aimPoint != null)
             {
@@ -1140,8 +1321,7 @@ namespace WAD.Weapons
             // Der echte Modell-Root ist ein Kind dieses Containers (der Root, der die
             // reale Mesh-Orientierung traegt). Fall dafuer nicht eindeutig, bleibt der
             // Container selbst.
-            Transform aimPoint = attachments != null ? attachments.GetOpticAimPoint() : null;
-            if (aimPoint == null) aimPoint = defaultIronSightAimPoint;
+            Transform aimPoint = ResolveSightAimPoint();
 
             if (aimPoint != null)
             {
@@ -1150,6 +1330,29 @@ namespace WAD.Weapons
             }
 
             return transform;
+        }
+
+        private Transform ResolveSightAimPoint()
+        {
+            Transform opticAimPoint = attachments != null ? attachments.GetOpticAimPoint() : null;
+            if (opticAimPoint != null) return opticAimPoint;
+            if (defaultIronSightAimPoint != null) return defaultIronSightAimPoint;
+
+            if (!searchedForIronSightAimPoint)
+            {
+                searchedForIronSightAimPoint = true;
+                Transform[] descendants = GetComponentsInChildren<Transform>(true);
+                foreach (Transform child in descendants)
+                {
+                    if (child != transform && child.name == "IronSightAimPoint")
+                    {
+                        cachedIronSightAimPoint = child;
+                        break;
+                    }
+                }
+            }
+
+            return cachedIronSightAimPoint;
         }
 
         private void HandleFireInput()
@@ -1254,6 +1457,7 @@ namespace WAD.Weapons
 
             loadedMagazine.TryConsumeRound();
             lastFireTime = Time.time;
+            fireAimCorrectionUntil = Time.time + fireAimCorrectionDuration;
 
             FireRaycast();
             ApplyRecoil();
@@ -1293,6 +1497,7 @@ namespace WAD.Weapons
 
             loadedMagazine.TryConsumeRound();
             lastFireTime = Time.time;
+            fireAimCorrectionUntil = Time.time + fireAimCorrectionDuration;
             FireRaycastAt(origin, targetPoint, spreadMultiplier, spreadDegreesOverride);
             ApplyRecoil(0.2f);
             NotifyAmmoChanged();

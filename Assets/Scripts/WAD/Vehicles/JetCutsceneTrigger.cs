@@ -9,7 +9,6 @@ namespace WAD.Vehicles
     /// Auf dasselbe Objekt wie JetController legen und eine Cutscene zuweisen.
     /// Es sind keine Code-Aenderungen noetig, um die Cutscene zu ersetzen.
     /// </summary>
-    [RequireComponent(typeof(JetController))]
     public class JetCutsceneTrigger : MonoBehaviour
     {
         [Header("Cutscenes")]
@@ -33,28 +32,48 @@ namespace WAD.Vehicles
 
         private static bool firstBoardingPlayedThisSession;
         private bool repairedCutscenePlayed;
+        private JetController jetController;
+        private WAD.Levels.BrokenJetRepair brokenJetRepair;
         private System.Action<WAD.Cutscenes.CutsceneSequence> cutsceneFinishedHandler;
         private bool controlHandlerSubscribed;
 
         private void Awake()
         {
-            if (repairSystem == null) repairSystem = GetComponent<JetRepairSystem>();
+            jetController = ResolveJetController();
+            Transform repairScope = transform.parent != null ? transform.parent : transform;
+            if (repairSystem == null) repairSystem = repairScope.GetComponentInChildren<JetRepairSystem>(true);
+
+            brokenJetRepair = GetComponent<WAD.Levels.BrokenJetRepair>();
+            if (brokenJetRepair == null && transform.parent != null)
+                brokenJetRepair = transform.parent.GetComponentInParent<WAD.Levels.BrokenJetRepair>();
         }
 
         private void OnEnable()
         {
-            var controller = GetComponent<JetController>();
-            if (controller != null) controller.OnPilotEntered += HandlePilotEntered;
+            if (jetController == null) jetController = ResolveJetController();
+            if (jetController != null) jetController.OnPilotEntered += HandlePilotEntered;
 
             if (repairSystem != null) repairSystem.OnRepaired += HandleRepaired;
+            if (brokenJetRepair != null) brokenJetRepair.OnRepaired += HandleRepaired;
         }
 
         private void OnDisable()
         {
-            var controller = GetComponent<JetController>();
-            if (controller != null) controller.OnPilotEntered -= HandlePilotEntered;
+            if (jetController != null) jetController.OnPilotEntered -= HandlePilotEntered;
 
             if (repairSystem != null) repairSystem.OnRepaired -= HandleRepaired;
+            if (brokenJetRepair != null) brokenJetRepair.OnRepaired -= HandleRepaired;
+        }
+
+        private JetController ResolveJetController()
+        {
+            if (transform.parent != null)
+            {
+                JetController parentController = transform.parent.GetComponentInParent<JetController>();
+                if (parentController != null) return parentController;
+            }
+
+            return GetComponent<JetController>();
         }
 
         private void HandlePilotEntered(JetController jet)
@@ -99,15 +118,13 @@ namespace WAD.Vehicles
             {
                 // Das Feld 'delayControlUntilCutsceneDone' verspricht, dass das Steuer
                 // erst NACH der Cutscene uebergeben wird - das war vorher tote Code.
-                var jet = GetComponent<JetController>();
-                if (jet != null) jet.controlLocked = true;
+                if (jetController != null) jetController.controlLocked = true;
 
                 if (cutsceneFinishedHandler == null)
                 {
                     cutsceneFinishedHandler = _ =>
                     {
-                        var j = GetComponent<JetController>();
-                        if (j != null) j.controlLocked = false;
+                        if (jetController != null) jetController.controlLocked = false;
                     };
                 }
                 // Nur einmal anhaengen: Der Pilot kann aussteigen und neu einsteigen -

@@ -4,7 +4,9 @@ using UnityEngine;
 using UnityEngine.AI;
 using WAD.Core;
 using WAD.Enemies;
+using WAD.Inventory;
 using WAD.Player;
+using WAD.Weapons;
 
 namespace WAD.Entities
 {
@@ -32,7 +34,7 @@ namespace WAD.Entities
     ///
     /// Alle Werte sind im Inspector einstellbar; kein Code noetig.
     /// </summary>
-    public class HelicopterExtractionController : MonoBehaviour
+    public class HelicopterExtractionController : MonoBehaviour, IInteractable
     {
         public enum ExtractionState
         {
@@ -42,6 +44,8 @@ namespace WAD.Entities
             Boarding,
             FlyingToExit,
             RopeDescent,
+            PostDropSupport,
+            FlyingAway,
             Done
         }
 
@@ -52,6 +56,9 @@ namespace WAD.Entities
         public float approachFlySpeed = 30f;
         [Tooltip("Hoehe, in der der Heli waehrend der Feuerunterstuetzung schwebt (ueber dem Boden).")]
         public float fireSupportAltitude = 45f;
+        [Min(1f)] public float fireSupportOrbitRadius = 45f;
+        [Min(0f)] public float fireSupportOrbitDegreesPerSecond = 14f;
+        [Min(0.1f)] public float fireSupportOrbitCatchupSpeed = 18f;
 
         [Header("Sitz-/Einstiegspunkt")]
         [Tooltip("Optional: ein Child-Transform am Heli, an dem der Spieler 'sitzt'. Leer = seatOffset relativ zum Heli-Root.")]
@@ -73,7 +80,9 @@ namespace WAD.Entities
         [Tooltip("Fallback-Richtung (nur wenn northExitPoint leer ist).")]
         public Vector3 flightDirection = Vector3.forward;
         [Tooltip("Fallback-Flugweite (nur wenn northExitPoint leer ist).")]
-        public float flightDistance = 350f;
+        public float flightDistance = 1500f;
+        [Tooltip("Der Absetzpunkt liegt seitlich/entlang der Flugrichtung in diesem Abstand zum Exit-Marker.")]
+        [Range(5f, 10f)] public float landingOffsetFromExit = 7f;
         [Tooltip("Fluggeschwindigkeit.")]
         public float flySpeed = 30f;
         [Tooltip("Kreuzfahrt-Hoehe fuer den langen Flug.")]
@@ -88,6 +97,10 @@ namespace WAD.Entities
         public float ropeHoverHeight = 30f;
         [Tooltip("Dauer des Abrutschens am Seil (Sekunden).")]
         public float slideDuration = 3f;
+        [Min(0f)] public float ropeInteractionRange = 3f;
+        [Min(0f)] public float postDropSupportSeconds = 30f;
+        [Min(10f)] public float flyAwayDistance = 500f;
+        [Min(1f)] public float flyAwayClimbSpeed = 12f;
         [Tooltip("Optional: visuelles Seil-Objekt (Child). Wird beim Rope-Descent eingeblendet.")]
         public GameObject ropeVisual;
         [Tooltip("Seil-Pivot: Punkt am Heli, an dem das Seil haengt (z.B. Rueckentuer). Das Seil wird von hier automatisch bis zum echten Boden gestreckt. Wenn leer, wird der Seil-Pivot selbst als Anschlagpunkt verwendet.")]
@@ -133,6 +146,13 @@ namespace WAD.Entities
         private bool hasTriggeredTakeoff;
         private bool sliding;
         private float slideTimer;
+        private float orbitAngle;
+        private bool insurgentSpawnCompleted;
+        private Vector3 slideStartPosition;
+        private Vector3 flyAwayStartPosition;
+        private PlayerWeaponHolder seatedWeaponHolder;
+        private WeaponController seatedWeapon;
+        private bool seatedWeaponWasEquipped;
 
         // Seil-Dehnung (autostretchRope): intern gecachter Basis-Zustand, damit ein
         // Elternteil/öffentlicher localScale des Seils nicht beim Messen verfaelscht wird.
@@ -150,6 +170,12 @@ namespace WAD.Entities
 
         public ExtractionState State => state;
         public bool IsSeated => isSeated;
+        public string InteractionPrompt => state switch
+        {
+            ExtractionState.Boarding when !isSeated => "F - In den Helikopter einsteigen",
+            ExtractionState.RopeDescent when !sliding => "F - Am Seil abseilen",
+            _ => string.Empty
+        };
 
         private void Start()
         {
@@ -204,6 +230,21 @@ namespace WAD.Entities
                 case ExtractionState.Boarding: TickBoarding(); break;
                 case ExtractionState.FlyingToExit: TickFlyingToExit(); break;
                 case ExtractionState.RopeDescent: TickRopeDescent(); break;
+                case ExtractionState.PostDropSupport: TickPostDropSupport(); break;
+                case ExtractionState.FlyingAway: TickFlyingAway(); break;
+            }
+        }
+
+        public void Interact(PlayerInteraction interactor)
+        {
+            if (interactor == null) return;
+            if (state == ExtractionState.Boarding && !isSeated && PlayerNearSeat())
+            {
+                BecomeSeated();
+            }
+            else if (state == ExtractionState.RopeDescent && !sliding && PlayerNearRope())
+            {
+                BeginRopeSlide();
             }
         }
 
@@ -232,6 +273,22 @@ namespace WAD.Entities
 
         private void TickFireSupportHold()
         {
+            if (player != null)
+            {
+                orbitAngle = (orbitAngle + fireSupportOrbitDegreesPerSecond * Time.deltaTime) % 360f;
+                Vector3 center = ComputeHoverPosition(player.position);
+                float angle = orbitAngle * Mathf.Deg2Rad;
+                Vector3 orbitOffset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * fireSupportOrbitRadius;
+                Vector3 target = center + orbitOffset;
+                transform.position = Vector3.MoveTowards(transform.position, target,
+                    fireSupportOrbitCatchupSpeed * Time.deltaTime);
+
+                Vector3 lookDirection = center - transform.position;
+                if (lookDirection.sqrMagnitude > 0.01f)
+                    transform.rotation = Quaternion.Slerp(transform.rotation,
+                        Quaternion.LookRotation(lookDirection), 1f - Mathf.Exp(-2f * Time.deltaTime));
+            }
+
             // Schwebt und gibt Feuerunterstuetzung. Landet NICHT, bis die ganze
             // Insurgenten-Gruppe besiegt ist. Falls keine Gruppe gesetzt ist,
             // darf er sofort weiter (robust).
@@ -246,9 +303,9 @@ namespace WAD.Entities
             // Ohne aktives Lande-Gate immer erlaubt (kein Insurgenten-Kampf konfiguriert).
             if (!landingGateEnabled) return true;
 
-            // Gate AEIN, aber Gruppe noch nicht erzeugt/leer -> weiter warten, damit
-            // der Heli nicht landet, bevor die Gruppe gespawnt ist.
-            if (insurgentGroup == null || insurgentGroup.Count == 0) return false;
+            if (!insurgentSpawnCompleted) return false;
+
+            if (insurgentGroup == null) return true;
 
             // Referenzen auf zugruende gerichtete Gegner bereinigen; solange noch
             // ein lebender dabei ist, ist das Gate geschlossen. (Zerstoerte Go entfernt,
@@ -336,11 +393,20 @@ namespace WAD.Entities
             if (playerController == null) playerController = player.GetComponent<CharacterController>();
             if (playerController != null) playerController.enabled = false;
 
+            seatedWeaponHolder = player.GetComponentInChildren<PlayerWeaponHolder>(true);
+            seatedWeapon = seatedWeaponHolder != null ? seatedWeaponHolder.GetActiveWeapon() : null;
+            seatedWeaponWasEquipped = seatedWeapon != null && seatedWeapon.isEquipped;
+            if (seatedWeaponWasEquipped) seatedWeapon.SetEquipped(false);
+            if (seatedWeaponHolder != null) seatedWeaponHolder.enabled = false;
+
             isSeated = true;
 
             // Beim Einsteigen geht der Flug los (Exit-Ziel frisch relativ zur
             // Einstiegsposition setzen, falls kein northExitPoint gesetzt ist).
             exitPoint = ComputeExitPoint();
+            Vector3 landingDirection = flightDirection.normalized;
+            if (landingDirection.sqrMagnitude < 0.001f) landingDirection = Vector3.forward;
+            exitPoint = ProjectToGround(exitPoint + landingDirection * landingOffsetFromExit);
             state = ExtractionState.FlyingToExit;
             BeginFlightAnim();
         }
@@ -351,6 +417,11 @@ namespace WAD.Entities
             isSeated = false;
             if (movementController != null) movementController.enabled = true;
             if (playerController != null) playerController.enabled = true;
+            if (seatedWeaponHolder != null) seatedWeaponHolder.enabled = true;
+            if (seatedWeaponWasEquipped && seatedWeapon != null) seatedWeapon.SetEquipped(true);
+            seatedWeapon = null;
+            seatedWeaponHolder = null;
+            seatedWeaponWasEquipped = false;
         }
 
         /// <summary> Laesst den (gesessenen) Spieler jede Frame der Sitz-Stelle folgen - ohne Parenting. </summary>
@@ -434,14 +505,57 @@ namespace WAD.Entities
 
         private void ExcitingRope()
         {
-            // Seil herunterhaengen + Abrutsch-Zustand starten.
+            // Seil herunterhaengen. Der Abstieg beginnt erst nach Interaktion.
+            if (ropeVisual == null)
+            {
+                ropeVisual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                ropeVisual.name = "HelicopterRope";
+                ropeVisual.transform.SetParent(transform, false);
+                ropeVisual.transform.localPosition = Vector3.zero;
+                ropeVisual.transform.localScale = new Vector3(0.05f, 2f, 0.05f);
+            }
+
             if (ropeVisual != null)
             {
                 ropeVisual.SetActive(true);
+                Collider ropeCollider = ropeVisual.GetComponent<Collider>();
+                if (ropeCollider == null) ropeCollider = ropeVisual.AddComponent<CapsuleCollider>();
+                ropeCollider.isTrigger = true;
                 AutostretchRope();
             }
+
+            sliding = false;
+            slideTimer = 0f;
+        }
+
+        private bool PlayerNearRope()
+        {
+            if (player == null) return false;
+
+            // The pilot remains at the helicopter seat when the drop-off is reached.
+            // Requiring the player to be at the rope anchor would leave them up to
+            // 30 m away from it and make the prompt unreachable.
+            if (isSeated) return PlayerNearSeat();
+
+            Vector3 ropePosition = ropeAttachPoint != null
+                ? ropeAttachPoint.position
+                : ropeVisual != null ? ropeVisual.transform.position : exitPoint;
+            float range = Mathf.Max(ropeInteractionRange, seatRadius);
+            return (player.position - ropePosition).sqrMagnitude <= range * range;
+        }
+
+        private void BeginRopeSlide()
+        {
+            if (player == null) return;
+
             sliding = true;
             slideTimer = 0f;
+            slideStartPosition = player.position;
+
+            // Move the player onto the rope line immediately; direct movement is
+            // intentionally used while the CharacterController is disabled.
+            Vector3 ropeTop = ropeAttachPoint != null ? ropeAttachPoint.position : exitPoint;
+            player.position = new Vector3(ropeTop.x, player.position.y, ropeTop.z);
         }
 
         // Dehnt das Seil so, dass es vom Seil-Pivot (ropeAttachPoint; wenn leer der
@@ -500,7 +614,18 @@ namespace WAD.Entities
         {
             if (!sliding)
             {
-                // Warten, bis der Spieler (z.B. nach erneutem F) rutschen kann.
+                // Direct seat interaction: no camera raycast/range is required,
+                // because the seated player is much farther than normal interaction range
+                // from the rope visual below the helicopter.
+                if (isSeated && PlayerNearRope() && Input.GetKeyDown(KeyCode.F))
+                    BeginRopeSlide();
+
+                if (ropeVisual != null)
+                {
+                    ropeVisual.SetActive(true);
+                    AutostretchRope();
+                }
+
                 return;
             }
 
@@ -516,12 +641,12 @@ namespace WAD.Entities
             // durch ein Loch/ueber einer Kante ins Leere rutscht.
             slideTimer += Time.deltaTime;
             float t = Mathf.Clamp01(slideTimer / Mathf.Max(0.1f, slideDuration));
-            float seatY = SeatWorldPosition().y;
             float groundY = RealGroundY(exitPoint);
 
             if (player != null)
             {
-                Vector3 dropPos = new Vector3(exitPoint.x, Mathf.Lerp(seatY, groundY, t), exitPoint.z);
+                Vector3 dropPos = new Vector3(exitPoint.x,
+                    Mathf.Lerp(slideStartPosition.y, groundY, t), exitPoint.z);
                 player.position = dropPos;
                 SetGroundContact(player.position);
             }
@@ -531,9 +656,32 @@ namespace WAD.Entities
                 // Boden erreicht: aussteigen lassen und Exit freigeben.
                 ExitSeat();
                 if (ropeVisual != null) ropeVisual.SetActive(false);
-                state = ExtractionState.Done;
-                exitCondition?.MarkUsed();
+                state = ExtractionState.PostDropSupport;
+                stateTimer = postDropSupportSeconds;
             }
+        }
+
+        private void TickPostDropSupport()
+        {
+            stateTimer -= Time.deltaTime;
+            if (stateTimer > 0f) return;
+
+            flyAwayStartPosition = transform.position;
+            state = ExtractionState.FlyingAway;
+            BeginFlightAnim();
+        }
+
+        private void TickFlyingAway()
+        {
+            Vector3 direction = flightDirection.normalized;
+            if (direction.sqrMagnitude < 0.001f) direction = Vector3.forward;
+            transform.position += (direction * flySpeed + Vector3.up * flyAwayClimbSpeed) * Time.deltaTime;
+
+            if ((transform.position - flyAwayStartPosition).sqrMagnitude < flyAwayDistance * flyAwayDistance) return;
+
+            state = ExtractionState.Done;
+            exitCondition?.MarkUsed();
+            Destroy(gameObject, 2f);
         }
 
         #endregion
@@ -699,6 +847,8 @@ namespace WAD.Entities
             Transform playerTrans, float spawnDistance, float spread, float delay,
             HelicopterFireSupport fireSupport)
         {
+            landingGateEnabled = true;
+            insurgentSpawnCompleted = false;
             StartCoroutine(SpawnInsurgentGroupRoutine(prefab, count, center, playerTrans,
                 spawnDistance, spread, delay, fireSupport));
         }
@@ -707,7 +857,12 @@ namespace WAD.Entities
             Transform playerTrans, float spawnDistance, float spread, float delay,
             HelicopterFireSupport fireSupport)
         {
-            if (prefab == null || count <= 0) yield break;
+            if (prefab == null || count <= 0)
+            {
+                insurgentGroup.Clear();
+                insurgentSpawnCompleted = true;
+                yield break;
+            }
             if (delay > 0f) yield return new WaitForSeconds(delay);
 
             // Defensive: der NavMesh-Puffer darf nie fehlen, sonst wirft jede
@@ -739,8 +894,41 @@ namespace WAD.Entities
             {
                 Vector3 offset = Random.insideUnitSphere * spread;
                 offset.y = 0f;
-                Vector3 rawPos = center + Vector3.forward * spawnDistance + offset;
-                Vector3 spawnPos = FindNavMeshSpawnPosition(rawPos, center, playerPos, spawnDistance, spread, playerHasOpenSky);
+                // Muss-Mindestabstand zum Spieler: die Gruppe soll erkennbar WEIT weg
+                // erscheinen (Spawn-Ring), nicht direkt an der Flare-Position loslegen.
+                // spawnDistance wird deshalb nie unterschritten, nur bei Bedarf minimal
+                // grosszuegig nach aussen erweitert.
+                float effectiveDistance = Mathf.Max(1f, spawnDistance);
+                Vector3 rawPos = center + Vector3.forward * effectiveDistance + offset;
+
+                // NavMesh/Reachability-Fallback darf den Spawn NIE auf den Spieler
+                // zurueckziehen. MinDist ist eine untere Harte-Grenze zum Spieler.
+                float minRing = effectiveDistance * 0.85f;
+                Vector3 spawnPos = FindNavMeshSpawnPosition(rawPos, center, playerPos,
+                    effectiveDistance, spread, playerHasOpenSky);
+
+                // A non-finite or off-mesh fallback means this sample could not be
+                // resolved safely. Skip this instance instead of spawning an agent
+                // into a broken position.
+                if (!float.IsFinite(spawnPos.x) || !float.IsFinite(spawnPos.y) || !float.IsFinite(spawnPos.z))
+                    continue;
+
+                // Letzte Verteidigung: auch wenn der Fallback eine Position liefert,
+                // zu nah am Spieler (Halbkreis/Spielfehler) wird die Distanz hart nach
+                // aussen gedraengt - hier steht der Player niemals IN der Gruppe.
+                if (playerPos.y > -9000f)
+                {
+                    Vector3 fromPlayer = spawnPos - playerPos;
+                    fromPlayer.y = 0f;
+                    float pr = fromPlayer.magnitude;
+                    if (pr < minRing && pr > 0.0001f)
+                    {
+                        spawnPos = playerPos + fromPlayer * (minRing / pr);
+                        // XZ ist jetzt der richtige Ring; Y per NavMesh auf den Boden.
+                        if (NavMesh.SamplePosition(spawnPos, out NavMeshHit groundHit, 20f, NavMesh.AllAreas))
+                            spawnPos = groundHit.position;
+                    }
+                }
 
                 var instance = Object.Instantiate(prefab, spawnPos, Quaternion.identity);
                 if (instance == null) continue;
@@ -755,6 +943,7 @@ namespace WAD.Entities
 
             insurgentGroup = group;
             landingGateEnabled = true;
+            insurgentSpawnCompleted = true;
             if (fireSupport != null) fireSupport.targetOverride = group;
         }
 
@@ -775,13 +964,22 @@ namespace WAD.Entities
             if (AcceptSpawnCandidate(candidate, playerPos, spread, playerHasOpenSky))
                 return candidate;
 
-            // Spirale: mehrere Radien von der vollen Spawn-Distanz nach innen.
-            float[] radii = { spawnDistance, spawnDistance * 0.75f, spawnDistance * 0.5f, spawnDistance * 0.3f };
+            // Spirale: AUSSEN auf/knapp ausserhalb des Spawn-Rings suchen. Die Gruppe
+            // soll erkennbar WEIT vom Spieler stehen (Spawn-Ring), und nie nach innen
+            // auf den Spieler zusammenziehen. Deshalb: kleinster Radius ist die volle
+            // Spawn-Distanz, immer Richtung AUSSEN erweitert. (Alt: Radien sanken auf
+            // 0.3x = ~30 m -> die Gruppe erschien direkt "an der Flare-Position".)
+            float[] radii = {
+                spawnDistance,
+                spawnDistance * 1.15f,
+                spawnDistance * 1.3f,
+                spawnDistance * 1.5f
+            };
             foreach (float r in radii)
             {
                 if (r <= 0f) continue;
                 Vector3 basePos = spawnCenter + Vector3.forward * r;
-                for (int t = 0; t < 4; t++)
+                for (int t = 0; t < 5; t++)
                 {
                     Vector3 offset = Random.insideUnitSphere * spread;
                     offset.y = 0f;
@@ -791,8 +989,27 @@ namespace WAD.Entities
                 }
             }
 
-            Debug.LogWarning("[HelicopterExtractionController] Kein gueltiger Insurgenten-Spawn (NavMesh + freie Luft + Weg zum Spieler) in der Nahe - Gegner an Rohe-Pos gespawnt. NavMesh-Abdeckung in dieser Zone pruefen.");
-            return rawPos;
+            // Last-resort: still never return an off-mesh position. Search a larger
+            // ring and keep the closest NavMesh point, otherwise keep the current
+            // spawn center. This prevents agents being trapped or falling to origin.
+            if (NavMesh.SamplePosition(rawPos, out NavMeshHit fallbackHit, Mathf.Max(20f, spread * 4f), NavMesh.AllAreas))
+            {
+                Debug.LogWarning("[HelicopterExtractionController] Kein freier Insurgenten-Spawnpfad gefunden - naechsten NavMesh-Punkt verwendet.");
+                return fallbackHit.position;
+            }
+
+            if (NavMesh.SamplePosition(playerPos, out NavMeshHit playerNavHit, 50f, NavMesh.AllAreas))
+            {
+                Vector3 away = playerNavHit.position - playerPos;
+                away.y = 0f;
+                if (away.sqrMagnitude < 1f) away = Vector3.forward;
+                Vector3 playerFallback = playerNavHit.position + away.normalized * Mathf.Max(10f, spawnDistance * 0.5f);
+                if (NavMesh.SamplePosition(playerFallback, out NavMeshHit ringHit, 50f, NavMesh.AllAreas))
+                    return ringHit.position;
+            }
+
+            Debug.LogError("[HelicopterExtractionController] Kein NavMesh im Insurgenten-Spawnbereich - Gruppe wird nicht gespawnt.");
+            return Vector3.negativeInfinity;
         }
 
         /// <summary> True, wenn die Position gangbar, unter freiem Himmel und zum
@@ -830,13 +1047,20 @@ namespace WAD.Entities
 
         private void OnGUI()
         {
-            // Erst im Boarding-Zustand und wenn der Spieler noch nicht sitzt eine
-            // klare Aufforderung anzeigen.
-            if (state != ExtractionState.Boarding) return;
-            if (isSeated) return;
-            if (!PlayerNearSeat()) return;
+            if (state == ExtractionState.Boarding && !isSeated && PlayerNearSeat())
+            {
+                DrawInteractionPrompt("Druecke [F] um in den Helikopter einzusteigen");
+                return;
+            }
+
+            if (state != ExtractionState.RopeDescent || sliding || !isSeated) return;
             if (player == null) return;
 
+            DrawInteractionPrompt("Druecke [F] um am Seil abseilen");
+        }
+
+        private static void DrawInteractionPrompt(string message)
+        {
             GUIStyle style = new GUIStyle(GUI.skin.label)
             {
                 fontSize = 22,
@@ -847,7 +1071,7 @@ namespace WAD.Entities
 
             float w = 500f;
             GUI.Label(new Rect((Screen.width - w) * 0.5f, Screen.height * 0.55f, w, 40f),
-                      "Druecke [F] um am Helikopter einzusteigen", style);
+                      message, style);
         }
 
 #if UNITY_EDITOR

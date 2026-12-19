@@ -449,6 +449,35 @@ MonoBehaviour:
   maxRecoilAccumulated: 8
   modelRoot: {fileID: 0}
   modelRotationOffsetEuler: {x: 0, y: 0, z: 0}
+  weaponSocket: {fileID: 0}
+  cantedAimAngleDegrees: 45
+  cantedSuppressesMuzzleAlignment: 0
+  cantedAimSmooth: 12
+  cantedAimKey: 98
+  boltCycleKey: 120
+  useWallReaction: 1
+  useCornerPeek: 1
+  wallProbeDistance: 1.3
+  wallProbeRadius: 0.22
+  wallLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  tuckThreshold: 0.45
+  tuckDownAmount: 0.22
+  tuckSideAmount: 0.16
+  tuckPitchAmount: 0.65
+  cornerProbeAngle: 32
+  peekSideAmount: 0.28
+  wallClearanceDistance: 0.8
+  maxWallPullback: 0.65
+  muzzleWallRadius: 0.035
+  muzzleWallPullback: 0.45
+  peekTiltAmount: 0.9
+  suppressMuzzleAlignWhenReacting: 1
+  wallReactionSmooth: 10
+  keepAimPointAlignedDuringFire: 1
+  fireAimCorrectionDuration: 0.25
+  maxFireAimCorrection: 0.35
   proceduralScaleDuringScriptedClip: 0.5
   applyProceduralOnTopOfScriptedClip: 1
   defaultIronSightAimPoint: {fileID: 9016824148861381940}
@@ -458,6 +487,17 @@ MonoBehaviour:
   sightForwardAxis: {x: 0, y: 1, z: 0}
   sightUpAxis: {x: 0, y: 0, z: 1}
   hipFOV: 60
+  safeNearClipPlane: 0.01
+  hipNearClipPlane: 0.3
+  enableMuzzleAlignment: 1
+  muzzleAlignDistance: 30
+  muzzleAlignMaxAngle: 0
+  muzzleForwardLocalAxis: {x: 0, y: 1, z: 0}
+  enableMuzzleAccuracySelfTest: 0
+  aimTargetLayers:
+    serializedVersion: 2
+    m_Bits: 3009
+  muzzleAlignStrength: 1
   dryFireCooldown: 0.25
 --- !u!114 &6925589779168489409
 MonoBehaviour:
