@@ -458,6 +458,20 @@ MonoBehaviour:
   leftArmPointName: ArmPoint_Left
   rightArmBoneName: R_wrist
   leftArmBoneName: L_wrist
+  useProceduralHandIK: 1
+  holdingIKWeight: 1
+  manualAnimationIKWeight: 0
+  ikBlendSpeed: 14
+  rightArmRootName: R_arm
+  rightArmMidName: R_elbow
+  leftArmRootName: L_arm
+  leftArmMidName: L_elbow
+  curlFingersOnWeaponContact: 1
+  fingerBones: []
+  fingerProbeDistance: 0.025
+  fingerContactDistance: 0.035
+  fingerCurlDegrees: 55
+  fingerCurlAxis: {x: 1, y: 0, z: 0}
   rightHandLocalPosition: {x: 0.307, y: 1.159, z: 0.278}
   rightHandLocalEuler: {x: -89.783, y: 0, z: -7.031}
   leftHandLocalPosition: {x: -0.267, y: 1.204, z: 0.921}
@@ -479,7 +493,7 @@ MonoBehaviour:
   lowerWhileReloading: 0
   reloadPosition: {x: 0, y: -0.06, z: -0.02}
   reloadEuler: {x: -10, y: 0, z: 0}
-  animationProfile: {fileID: 0}
+  animationProfile: {fileID: 11400000, guid: e4b7f2c0a4314e6eb87d3f51c6a00129, type: 2}
 --- !u!1 &1129923444180768639
 GameObject:
   m_ObjectHideFlags: 0

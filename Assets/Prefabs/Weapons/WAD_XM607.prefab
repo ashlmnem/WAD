@@ -533,10 +533,10 @@ MonoBehaviour:
     currentRounds: 20
   hittableLayers:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 7167
   audioSource: {fileID: 0}
   animator: {fileID: 0}
-  animationProfile: {fileID: 0}
+  animationProfile: {fileID: 11400000, guid: e4b7f2c0a4314e6eb87d3f51c6a00129, type: 2}
   fireHipAnimTrigger: Fire_Hip
   fireADSAnimTrigger: Fire_ADS
   emptyReloadAnimTrigger: Reload_Empty
@@ -552,7 +552,7 @@ MonoBehaviour:
   modelRoot: {fileID: 5348290688732449234}
   modelRotationOffsetEuler: {x: 0, y: 0, z: 0}
   weaponSocket: {fileID: 0}
-  cantedAimAngleDegrees: 45
+  cantedAimAngleDegrees: 25.2
   cantedSuppressesMuzzleAlignment: 1
   cantedAimSmooth: 12
   cantedAimKey: 98
@@ -563,7 +563,7 @@ MonoBehaviour:
   wallProbeRadius: 0.22
   wallLayers:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 3009
   tuckThreshold: 0.45
   tuckDownAmount: 0.22
   tuckSideAmount: 0.16
