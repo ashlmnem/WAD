@@ -23,6 +23,7 @@ MonoBehaviour:
   - {fileID: 2079788440668907725, guid: 8a042aea0e43a6d4fbb27aed6d8f57d8, type: 3}
   - {fileID: 3586572246480813559, guid: 753b27f8a44f7494d9e3feef3f54a92b, type: 3}
   - {fileID: 4480855825399069343, guid: c78349c7d754e4b48a652a9f50e05499, type: 3}
+  - {fileID: 3586572246480813559, guid: 8c942b47d8ecd294ea1bdcae7913e4ca, type: 3}
   exits:
   - {fileID: 11400000, guid: 4b438b39e44f9d3439ee0aa9ac9c58b6, type: 2}
   - {fileID: 11400000, guid: 9c454aa9bc4cbfb4fa847bd37d4b3716, type: 2}

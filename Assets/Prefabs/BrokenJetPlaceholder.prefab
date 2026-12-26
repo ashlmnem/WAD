@@ -548,7 +548,9 @@ MonoBehaviour:
     m_Bits: 1
   placePlayerOnExit: 1
   exitOffsetDistance: 4
-  keepEngineRunningAfterExit: 0
+  keepEngineRunningAfterExit: 1
+  startingFuelReserve: 120
+  controlLocked: 0
   interactExitKey: 102
   throttleUpKey: 119
   throttleDownKey: 115
@@ -960,6 +962,8 @@ MonoBehaviour:
   placePlayerOnExit: 1
   exitOffsetDistance: 4
   keepEngineRunningAfterExit: 0
+  startingFuelReserve: 120
+  controlLocked: 0
   interactExitKey: 102
   throttleUpKey: 119
   throttleDownKey: 115

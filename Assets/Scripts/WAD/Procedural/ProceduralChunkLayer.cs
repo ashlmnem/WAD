@@ -13,6 +13,7 @@ namespace WAD.Procedural
         BuildingBlock,
         Crossroad,
         SmallBase,
-        StraightRoad
+        StraightRoad,
+        Sanctuary
     }
 }

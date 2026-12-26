@@ -76,6 +76,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: -2255064876758756955}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: db88d3a81321cde4c9b9861d28a4eeb7,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -5939519927443314339}
   m_SourcePrefab: {fileID: 100100000, guid: db88d3a81321cde4c9b9861d28a4eeb7, type: 3}
 --- !u!1 &6197828799294313805 stripped
 GameObject:
@@ -104,3 +108,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.35060227, y: 0.81227016, z: 1.0067725}
   m_Center: {x: -0.002124846, y: -0.012575729, z: 0.020202814}
+--- !u!114 &-5939519927443314339
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6197828799294313805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9734abb268cb80647a2c14fd74b18a3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WAD.Inventory.ChestController
+  chestType: 0
+  sharedHideoutId: HideoutChest
+  startingInventory: []
+  capacityKg: 100
+  openRange: 3
+  uiPosition: {x: 20, y: 20}
+  uiSize: {x: 520, y: 420}

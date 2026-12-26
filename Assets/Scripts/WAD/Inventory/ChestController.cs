@@ -44,6 +44,9 @@ namespace WAD.Inventory
         private readonly List<InventoryStack> stacks = new List<InventoryStack>();
         private readonly Dictionary<string, IInventoryItem> resolvedItems = new Dictionary<string, IInventoryItem>();
         private bool isOpen;
+        private bool controlLocked;
+        private CursorLockMode previousCursorLock;
+        private bool previousCursorVisible;
         private InventoryManager playerInventory;
 
         public IReadOnlyList<InventoryStack> Stacks => stacks;
@@ -80,6 +83,14 @@ namespace WAD.Inventory
                 if (entry?.Item == null || entry.quantity <= 0) continue;
                 AddItem(entry.Item, entry.quantity);
             }
+        }
+
+        private void Update()
+        {
+            if (!isOpen) return;
+
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.F))
+                CloseChest();
         }
 
         private void OnGUI()
@@ -125,15 +136,51 @@ namespace WAD.Inventory
             }
 
             Rect close = new Rect(area.x + area.width - 90f, area.y + area.height - 32f, 78f, 24f);
-            if (GUI.Button(close, "Close") || Input.GetKeyDown(KeyCode.Escape))
-                isOpen = false;
+            if (GUI.Button(close, "Close"))
+                CloseChest();
         }
 
         public void Interact(PlayerInteraction interactor)
         {
             if (interactor == null) return;
             playerInventory = interactor.inventory;
-            isOpen = !isOpen;
+
+            if (isOpen) CloseChest();
+            else OpenChest();
+        }
+
+        private void OpenChest()
+        {
+            if (isOpen) return;
+
+            isOpen = true;
+            controlLocked = true;
+            WAD.Player.PlayerControlGate.Push();
+
+            previousCursorLock = Cursor.lockState;
+            previousCursorVisible = Cursor.visible;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+
+        private void CloseChest()
+        {
+            if (!isOpen) return;
+
+            isOpen = false;
+            if (controlLocked)
+            {
+                controlLocked = false;
+                WAD.Player.PlayerControlGate.Pop();
+            }
+
+            Cursor.lockState = previousCursorLock;
+            Cursor.visible = previousCursorVisible;
+        }
+
+        private void OnDisable()
+        {
+            if (controlLocked) CloseChest();
         }
 
         public bool AddItem(IInventoryItem item, int amount = 1)
@@ -267,6 +314,10 @@ namespace WAD.Inventory
             if (!PlayerPrefs.HasKey(key))
             {
                 CloneStartingInventory();
+                if (stacks.Count > 0)
+                {
+                    SaveHideoutInventory();
+                }
                 return;
             }
 
@@ -278,7 +329,19 @@ namespace WAD.Inventory
             {
                 sharedHideoutInventories.TryGetValue(key, out save);
             }
-            if (save == null) { CloneStartingInventory(); return; }
+            if (save == null)
+            {
+                CloneStartingInventory();
+                if (stacks.Count > 0) SaveHideoutInventory();
+                return;
+            }
+
+            if (save.entries.Count == 0 && startingInventory.Count > 0)
+            {
+                CloneStartingInventory();
+                SaveHideoutInventory();
+                return;
+            }
 
             sharedHideoutInventories[key] = save;
             ResolveItems();
