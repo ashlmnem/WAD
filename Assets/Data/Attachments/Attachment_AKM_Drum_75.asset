@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Attachment_AKM_Drum_75
   m_EditorClassIdentifier: 
   attachmentId: akm_drum_75
-  displayName: AKM Trommelmagazin 75
+  displayName: AKM 75-Round Drum Magazine
   icon: {fileID: 0}
   category: 5
   visualPrefab: {fileID: 0}

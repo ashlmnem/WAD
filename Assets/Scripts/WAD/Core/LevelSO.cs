@@ -10,14 +10,14 @@ namespace WAD.Core
     [CreateAssetMenu(fileName = "Level_", menuName = "WAD/Level")]
     public class LevelSO : ScriptableObject
     {
-        [Header("Identifikation")]
+        [Header("Identification")]
         public int levelIndex;
         public string levelName;          // e.g. "The Storm"
         public string subtitle;           // e.g. "Straight into the storm, brothers"
         [TextArea(3, 6)]
         public string flavorText;
 
-        [Header("Szene")]
+        [Header("Scene")]
         public string sceneName;          // Unity scene name to load
 
         [Header("Environment")]
@@ -27,7 +27,7 @@ namespace WAD.Core
         [Header("Exits")]
         public List<ExitCondition> exits = new List<ExitCondition>();
 
-        [Header("Loot-Pool")]
+        [Header("Loot Pool")]
         public EntitySO[] possibleEntities;
     }
 }

@@ -64,7 +64,7 @@ namespace WAD.ShootingRange
             if (statsText == null) return;
 
             float accuracy = shotsFired > 0 ? (100f * hits / shotsFired) : 0f;
-            statsText.text = $"Schüsse: {shotsFired}   Treffer: {hits}   Genauigkeit: {accuracy:F0}%";
+            statsText.text = $"Shots: {shotsFired}   Hits: {hits}   Accuracy: {accuracy:F0}%";
         }
 
         /// <summary> For a "Reset" button in the range UI. </summary>

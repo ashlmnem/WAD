@@ -18,17 +18,17 @@ namespace WAD.Enemies
     [RequireComponent(typeof(LimbHealthSystem))]
     public class EnemyController : MonoBehaviour
     {
-        [Header("Wahrnehmung")]
+        [Header("Perception")]
         public float sightRange = 25f;
         public float attackRange = 15f;
-        [Tooltip("Bewaffnete Gegner greifen/schiessen bis zu dieser Distanz an (melee bleibt bei attackRange). 0 = nutzt weaponLoadout.longRangeDistance, sonst 80.")]
+        [Tooltip("Armed enemies engage/shoot up to this distance (melee remains limited by attackRange). 0 uses weaponLoadout.longRangeDistance, otherwise 80.")]
         [Min(0f)] public float shootRange = 0f;
-        [Tooltip("Wie lange der Gegner die letzte bekannte Spielerposition noch verfolgt, bevor er aufgibt")]
+        [Tooltip("How long the enemy continues pursuing the player's last known position before giving up")]
         [Min(0.5f)] public float loseTargetSeconds = 10f;
         public LayerMask playerLayer;
         public LayerMask obstructionLayers;
 
-        [Header("Geraeusch-Wahrnehmung")]
+        [Header("Noise Perception")]
         [Min(0f)] public float hearingRange = 160f;
         [Min(0f)] public float investigateDuration = 8f;
         [Min(0f)] public float investigateSearchRadius = 7f;
@@ -40,7 +40,7 @@ namespace WAD.Enemies
         public float patrolWaitSeconds = 3f;
         private float patrolWaitTimer;
 
-        [Header("Angriff")]
+        [Header("Attack")]
         public float damagePerHit = 15f;
         public float attackCooldown = 1.2f;
         private float lastAttackTime = -999f;
@@ -50,21 +50,21 @@ namespace WAD.Enemies
         private float strafeDuration;
         private Vector3 strafeDirection;
 
-        [Header("Erweiterte KI (Punkt 9)")]
+        [Header("Advanced AI")]
         public bool useCoverAI = true;
         public WAD.Procedural.LootTableSO deathLootTable;
         public WeaponSO droppedWeapon;
         [Range(0f, 1f)] public float droppedWeaponChance = 0.5f;
         public GameObject corpseLootPrefab;
 
-        [Header("Gruppen-Anforderung (z.B. Death Insurgency)")]
+        [Header("Group Requirement (for example, Death Insurgency)")]
         public bool requireGroupToAttack = false;
         public int minGroupSize = 2;
         public float groupCheckRadius = 15f;
         public LayerMask sameTypeLayer;
 
-        [Header("Limb-Effekte")]
-        [Tooltip("Geschwindigkeits-Multiplikator, wenn ein Bein zerstoert ist")]
+        [Header("Limb Effects")]
+        [Tooltip("Speed multiplier when one leg is destroyed")]
         [Range(0.1f, 1f)] public float legDestroyedSpeedMultiplier = 0.4f;
 
         private NavMeshAgent agent;
@@ -116,7 +116,7 @@ namespace WAD.Enemies
             }
         }
 
-        [Header("Wander-Fallback (falls keine Patrol Points gesetzt sind)")]
+        [Header("Wander Fallback (if no patrol points are set)")]
         public float wanderRadius = 15f;
         public float wanderWaitSeconds = 4f;
         private float wanderWaitTimer;

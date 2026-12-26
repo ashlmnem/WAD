@@ -21,15 +21,15 @@ namespace WAD.Inventory
     /// </summary>
     public class InventoryManager : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public TarkovMovementController movementController;
         public PlayerWeaponHolder weaponHolder;
         public PlayerHealth playerHealth;
 
-        [Header("Kapazität")]
+        [Header("Capacity")]
         public float backpackCapacityKg = 25f;
 
-        [Header("Aktueller Inhalt")]
+        [Header("Current Contents")]
         public List<InventoryStack> stacks = new List<InventoryStack>();
 
         public event System.Action OnInventoryChanged;
@@ -168,7 +168,7 @@ namespace WAD.Inventory
             {
                 if (entitySO.equipablePrefab == null || weaponHolder == null)
                 {
-                    Debug.LogWarning($"[InventoryManager] '{entitySO.displayName}' hat kein 'Equipable Prefab' zugewiesen oder es fehlt eine WeaponHolder-Referenz - kann nicht ausgeruestet werden.");
+                    Debug.LogWarning($"[InventoryManager] '{entitySO.displayName}' has no 'Equipable Prefab' assigned or is missing a WeaponHolder reference - cannot be equipped.");
                     return false;
                 }
 
@@ -176,7 +176,7 @@ namespace WAD.Inventory
                 var controller = instance.GetComponent<WeaponController>();
                 if (controller == null)
                 {
-                    Debug.LogWarning($"[InventoryManager] 'Equipable Prefab' von '{entitySO.displayName}' hat kein WeaponController-Skript drauf.");
+                    Debug.LogWarning($"[InventoryManager] The 'Equipable Prefab' for '{entitySO.displayName}' has no WeaponController script.");
                     Object.Destroy(instance);
                     return false;
                 }

@@ -19,45 +19,45 @@ namespace WAD.Taskmaster
     /// </summary>
     public class TaskmasterUI : MonoBehaviour
     {
-        [Header("Fenster")]
+        [Header("Window")]
         public GameObject panelRoot;
-        [Tooltip("Button, der das Fenster schliesst")]
+        [Tooltip("Button that closes the window")]
         public Button closeButton;
-        [Tooltip("Alternativ/zusaetzlich: Taste zum Schliessen")]
+        [Tooltip("Alternative/additional key for closing")]
         public KeyCode closeKey = KeyCode.Escape;
 
-        [Header("Aufgabenliste (scrollbar)")]
-        [Tooltip("Parent mit LayoutGroup/ContentSizeFitter INNERHALB der ScrollView")]
+        [Header("Quest List (scrollable)")]
+        [Tooltip("Parent with LayoutGroup/ContentSizeFitter inside the ScrollView")]
         public Transform questListContent;
-        [Tooltip("Prefab mit QuestListEntryUI - wird pro Aufgabe erzeugt")]
+        [Tooltip("Prefab with QuestListEntryUI - created once per quest")]
         public GameObject questEntryPrefab;
-        [Tooltip("Optionaler Text, wenn keine Aufgaben verfuegbar sind")]
+        [Tooltip("Optional text when no quests are available")]
         public GameObject emptyListLabel;
 
-        [Header("Detailansicht")]
+        [Header("Detail View")]
         public Text titleText;
         public Text descriptionText;
         public Text requirementsText;
         public Text rewardsText;
-        [Tooltip("Zeile, in der der Taskmaster spricht")]
+        [Tooltip("Line in which the Taskmaster speaks")]
         public Text dialogueText;
 
         [Header("Buttons")]
         public Button turnInButton;
         public Button acceptButton;
-        [Tooltip("Beschriftung des Abgeben-Buttons")]
+        [Tooltip("Label of the turn-in button")]
         public Text turnInButtonLabel;
 
-        [Header("Spieler-Referenzen")]
+        [Header("Player References")]
         public InventoryManager inventory;
         public PlayerWeaponHolder weaponHolder;
 
-        [Header("Verhalten")]
-        [Tooltip("Beim Oeffnen den ersten Eintrag automatisch auswaehlen")]
+        [Header("Behavior")]
+        [Tooltip("Automatically select the first entry when opening")]
         public bool autoSelectFirst = true;
-        [Tooltip("Mauszeiger beim Oeffnen freigeben")]
+        [Tooltip("Release the mouse cursor when opening")]
         public bool manageCursor = true;
-        [Tooltip("Spieler-Eingaben waehrend des Dialogs blockieren (Waffe/Aiming)")]
+        [Tooltip("Block player input during dialogue (weapon/aiming)")]
         public bool blockPlayerInput = true;
 
         private TaskmasterController currentTaskmaster;
@@ -146,7 +146,7 @@ namespace WAD.Taskmaster
             var canvas = FindAnyObjectByType<Canvas>();
             if (canvas == null)
             {
-                Debug.LogWarning("[TaskmasterUI] Kein Canvas gefunden - Dialog kann nicht angezeigt werden.");
+                Debug.LogWarning("[TaskmasterUI] No canvas found - dialogue cannot be displayed.");
                 return;
             }
 
@@ -198,9 +198,9 @@ namespace WAD.Taskmaster
             questEntryPrefab.SetActive(false); // instantiated/activated once per entry
 
             // ---- Right column: details ----
-            descriptionText = UiMakeText(panelRect, "Beschreibung", font, 17, TextAnchor.UpperLeft,
+            descriptionText = UiMakeText(panelRect, "Description", font, 17, TextAnchor.UpperLeft,
                 new Vector2(0.42f, 0.55f), new Vector2(0.98f, 0.86f));
-            requirementsText = UiMakeText(panelRect, "Anforderungen", font, 15, TextAnchor.UpperLeft,
+            requirementsText = UiMakeText(panelRect, "Requirements", font, 15, TextAnchor.UpperLeft,
                 new Vector2(0.42f, 0.30f), new Vector2(0.98f, 0.53f));
             rewardsText = UiMakeText(panelRect, "Belohnungen", font, 15, TextAnchor.UpperLeft,
                 new Vector2(0.42f, 0.10f), new Vector2(0.98f, 0.28f));
@@ -209,9 +209,9 @@ namespace WAD.Taskmaster
             dialogueText.color = new Color(0.8f, 0.8f, 0.9f);
 
             // ---- Buttons (bottom left) ----
-            acceptButton = UiMakeButton(panelRect, "Annehmen", font, new Vector2(0.015f, 0.005f), new Vector2(0.19f, 0.09f));
-            turnInButton = UiMakeButton(panelRect, "Abgeben", font, new Vector2(0.21f, 0.005f), new Vector2(0.19f, 0.09f));
-            closeButton = UiMakeButton(panelRect, "Schliessen (E)", font, new Vector2(0.40f, 0.005f), new Vector2(0.19f, 0.09f));
+            acceptButton = UiMakeButton(panelRect, "Accept", font, new Vector2(0.015f, 0.005f), new Vector2(0.19f, 0.09f));
+            turnInButton = UiMakeButton(panelRect, "Turn In", font, new Vector2(0.21f, 0.005f), new Vector2(0.19f, 0.09f));
+            closeButton = UiMakeButton(panelRect, "Close (E)", font, new Vector2(0.40f, 0.005f), new Vector2(0.19f, 0.09f));
 
             // Wire the buttons (Start() may have run before construction).
             closeButton.onClick.RemoveAllListeners();
@@ -458,14 +458,14 @@ namespace WAD.Taskmaster
 
         private static string StatusLabel(QuestStatus status, bool unlocked)
         {
-            if (!unlocked) return "gesperrt";
+            if (!unlocked) return "locked";
 
             switch (status)
             {
-                case QuestStatus.Completed: return "erledigt";
-                case QuestStatus.ReadyToTurnIn: return "abgabebereit";
-                case QuestStatus.Active: return "laeuft";
-                default: return "verfuegbar";
+                case QuestStatus.Completed: return "completed";
+                case QuestStatus.ReadyToTurnIn: return "ready to turn in";
+                case QuestStatus.Active: return "in progress";
+                default: return "available";
             }
         }
 
@@ -516,7 +516,7 @@ namespace WAD.Taskmaster
         {
             if (currentTaskmaster == null || currentQuest == null)
             {
-                if (titleText != null) titleText.text = "Keine Aufgabe ausgewaehlt";
+                if (titleText != null) titleText.text = "No quest selected";
                 if (descriptionText != null) descriptionText.text = "";
                 if (requirementsText != null) requirementsText.text = "";
                 if (rewardsText != null) rewardsText.text = "";
@@ -534,28 +534,28 @@ namespace WAD.Taskmaster
             if (titleText != null)
             {
                 titleText.text = unlocked
-                    ? currentQuest.title + (completed ? "  (erledigt)" : "")
-                    : currentQuest.title + "  (gesperrt)";
+                    ? currentQuest.title + (completed ? "  (completed)" : "")
+                    : currentQuest.title + "  (locked)";
             }
 
             if (descriptionText != null)
             {
                 descriptionText.text = unlocked
                     ? currentQuest.description
-                    : "Voraussetzungen nicht erfuellt.";
+                    : "Prerequisites not met.";
             }
 
             string dialogueLine;
-            if (!unlocked) dialogueLine = "Dafuer bist du noch nicht bereit.";
+            if (!unlocked) dialogueLine = "You are not ready for that yet.";
             else if (completed) dialogueLine = currentQuest.completionLine;
             else if (canTurnIn) dialogueLine = string.IsNullOrEmpty(currentQuest.completionLine)
-                ? "Gut gemacht. Gib es her."
+                ? "Well done. Hand it over."
                 : currentQuest.completionLine;
             else if (status == QuestStatus.Active) dialogueLine = string.IsNullOrEmpty(currentQuest.inProgressLine)
-                ? "Mach weiter."
+                ? "Keep going."
                 : currentQuest.inProgressLine;
             else dialogueLine = string.IsNullOrEmpty(currentQuest.offerLine)
-                ? "Ich habe Arbeit fuer dich."
+                ? "I have work for you."
                 : currentQuest.offerLine;
 
             if (dialogueText != null)
@@ -564,7 +564,7 @@ namespace WAD.Taskmaster
             }
             else if (descriptionText != null && !string.IsNullOrEmpty(dialogueLine))
             {
-                string description = unlocked ? currentQuest.description : "Voraussetzungen nicht erfuellt.";
+                string description = unlocked ? currentQuest.description : "Prerequisites not met.";
                 descriptionText.text = $"{description}\n\n{dialogueLine}";
             }
 
@@ -599,16 +599,16 @@ namespace WAD.Taskmaster
                 if (currentQuest.requiredKills > 0)
                 {
                     int kills = WAD.Core.RunStateManager.Instance != null ? WAD.Core.RunStateManager.Instance.killsThisRun : 0;
-                    reqs += $"{(kills >= currentQuest.requiredKills ? "[x]" : "[ ]")} Gegner getoetet: {kills}/{currentQuest.requiredKills}\n";
+                    reqs += $"{(kills >= currentQuest.requiredKills ? "[x]" : "[ ]")} Enemies killed: {kills}/{currentQuest.requiredKills}\n";
                 }
 
                 if (!string.IsNullOrEmpty(currentQuest.requiredFlag))
                 {
                     bool hasFlag = WAD.Core.RunStateManager.Instance != null && WAD.Core.RunStateManager.Instance.HasFlag(currentQuest.requiredFlag);
-                    reqs += $"{(hasFlag ? "[x]" : "[ ]")} Bedingung: {currentQuest.requiredFlag}\n";
+                    reqs += $"{(hasFlag ? "[x]" : "[ ]")} Condition: {currentQuest.requiredFlag}\n";
                 }
 
-                if (string.IsNullOrEmpty(reqs)) reqs = "Keine Anforderungen.";
+                if (string.IsNullOrEmpty(reqs)) reqs = "No requirements.";
                 requirementsText.text = reqs;
             }
 
@@ -631,11 +631,11 @@ namespace WAD.Taskmaster
                         }
                     }
                 }
-                if (currentQuest.weaponReward != null) rewards += $"Waffe: {currentQuest.weaponReward.displayName}\n";
+                if (currentQuest.weaponReward != null) rewards += $"Weapon: {currentQuest.weaponReward.displayName}\n";
                 if (currentQuest.attachmentReward != null) rewards += $"Attachment: {currentQuest.attachmentReward.displayName}\n";
-                if (currentQuest.fuelReward > 0f) rewards += $"Treibstoff: +{currentQuest.fuelReward}\n";
+                if (currentQuest.fuelReward > 0f) rewards += $"Fuel: +{currentQuest.fuelReward}\n";
 
-                if (string.IsNullOrEmpty(rewards)) rewards = "Keine Belohnung.";
+                if (string.IsNullOrEmpty(rewards)) rewards = "No reward.";
                 rewardsText.text = rewards;
             }
 
@@ -648,7 +648,7 @@ namespace WAD.Taskmaster
                 turnInButton.gameObject.SetActive(showAction);
                 if (turnInButtonLabel != null)
                 {
-                    turnInButtonLabel.text = canTurnIn ? "Abgeben" : canAccept ? "Annehmen" : "";
+                    turnInButtonLabel.text = canTurnIn ? "Turn In" : canAccept ? "Accept" : "";
                 }
             }
             else if (turnInButton != null)
@@ -659,7 +659,7 @@ namespace WAD.Taskmaster
 
             if (!sharedActionButton && turnInButtonLabel != null)
             {
-                turnInButtonLabel.text = canTurnIn ? "Abgeben" : "Anforderungen fehlen";
+                turnInButtonLabel.text = canTurnIn ? "Turn In" : "Requirements missing";
             }
 
             if (acceptButton != null && !sharedActionButton)

@@ -12,15 +12,15 @@ namespace WAD.Inventory
     [RequireComponent(typeof(Collider))]
     public class WorldMagazinePickup : MonoBehaviour, IInteractable
     {
-        [Header("Magazin-Typ")]
+        [Header("Magazine Type")]
         public MagazineTypeSO magazineType;
-        [Tooltip("-1 = voll. Sonst exakte Anzahl Patronen in diesem gefundenen Magazin.")]
+        [Tooltip("-1 = full. Otherwise, the exact number of rounds in this found magazine.")]
         public int currentRounds = -1;
 
         /// <summary> Raised shortly before destruction when the magazine is picked up. </summary>
         public event System.Action<WorldMagazinePickup> PickedUp;
 
-        public string InteractionPrompt => $"F - Magazin ({magazineType?.displayName}) aufheben";
+        public string InteractionPrompt => $"F - Pick up magazine ({magazineType?.displayName})";
 
         public void Interact(PlayerInteraction interactor)
         {

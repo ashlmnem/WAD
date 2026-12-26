@@ -11,20 +11,20 @@ namespace WAD.Cutscenes
     /// </summary>
     public class CutsceneSubtitleUI : MonoBehaviour
     {
-        [Header("Referenzen")]
-        [Tooltip("Panel, das ein-/ausgeblendet wird (leer = dieses Objekt)")]
+        [Header("References")]
+        [Tooltip("Panel that is shown or hidden (empty = this object)")]
         public GameObject panelRoot;
-        [Tooltip("TextMeshPro-Element (bevorzugt)")]
+        [Tooltip("TextMeshPro element (preferred)")]
         public TMP_Text tmpText;
-        [Tooltip("Klassisches UI-Text-Element (Alternative zu TMP)")]
+        [Tooltip("Classic UI text element (alternative to TMP)")]
         public Text legacyText;
 
-        [Header("Darstellung")]
-        [Tooltip("Ein-/Ausblendzeit in Sekunden")]
+        [Header("Appearance")]
+        [Tooltip("Fade time in seconds")]
         public float fadeDuration = 0.25f;
-        [Tooltip("Zusanzeige-Dauer fuer Buchstaben-Einblendung (0 = sofort)")]
+        [Tooltip("Per-character typewriter delay (0 = immediate)")]
         public float typewriterSpeed = 45f;
-        [Tooltip("Zeilenabstand der Untertitelbox zum unteren Rand in Pixeln")]
+        [Tooltip("Distance between the subtitle box and the bottom in pixels")]
         public float bottomMargin = 120f;
 
         private CanvasGroup canvasGroup;

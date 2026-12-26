@@ -28,52 +28,52 @@ namespace WAD.Taskmaster
     [CreateAssetMenu(fileName = "Quest_", menuName = "WAD/Taskmaster Quest")]
     public class TaskmasterQuestSO : ScriptableObject
     {
-        [Header("Identifikation")]
-        [Tooltip("EINDEUTIGE ID! Leer lassen fuehrt dazu, dass Aufgaben sich gegenseitig ueberschreiben.")]
+        [Header("Identification")]
+        [Tooltip("UNIQUE ID! Leaving this empty causes quests to overwrite each other.")]
         public string questId;
         public string title;
         [TextArea(2, 5)] public string description;
 
-        [Header("Dialog")]
+        [Header("Dialogue")]
         [TextArea(2, 5)]
-        [Tooltip("Was der Taskmaster sagt, wenn er diese Aufgabe anbietet")]
+        [Tooltip("What the Taskmaster says when offering this quest")]
         public string offerLine;
         [TextArea(2, 5)]
-        [Tooltip("Was der Taskmaster sagt, wenn der Spieler die Aufgabe abgibt")]
+        [Tooltip("What the Taskmaster says when the player turns in the quest")]
         public string completionLine;
         [TextArea(2, 5)]
-        [Tooltip("Was der Taskmaster sagt, solange die Anforderungen fehlen")]
+        [Tooltip("What the Taskmaster says while requirements are missing")]
         public string inProgressLine;
 
-        [Header("Anforderungen (was der Spieler abgeben muss)")]
+        [Header("Requirements (what the player must turn in)")]
         public List<ItemRequirement> requirements = new List<ItemRequirement>();
 
-        [Header("Zusatz-Anforderungen (optional)")]
-        [Tooltip("So viele Gegner muss der Spieler fuer diese Aufgabe toeten (0 = keine Anforderung)")]
+        [Header("Additional Requirements (optional)")]
+        [Tooltip("How many enemies the player must kill for this quest (0 = no requirement)")]
         public int requiredKills = 0;
-        [Tooltip("Dieses RunState-Flag muss gesetzt sein (leer = keine Anforderung)")]
+        [Tooltip("This RunState flag must be set (empty = no requirement)")]
         public string requiredFlag = "";
 
-        [Header("Voraussetzungen")]
-        [Tooltip("Diese Aufgaben muessen zuerst abgeschlossen sein, bevor diese hier erscheint")]
+        [Header("Prerequisites")]
+        [Tooltip("These quests must first be completed before this one appears")]
         public List<TaskmasterQuestSO> prerequisiteQuests = new List<TaskmasterQuestSO>();
-        [Tooltip("Mindest-Level-Index im Run (0 = immer verfuegbar)")]
+        [Tooltip("Minimum level index in the run (0 = always available)")]
         public int requiredLevelIndex = 0;
 
-        [Header("Belohnung: Items/Entities")]
+        [Header("Reward: Items/Entities")]
         public List<ItemRequirement> itemRewards = new List<ItemRequirement>();
 
-        [Header("Belohnung: Waffe/Attachment (optional)")]
+        [Header("Reward: Weapon/Attachment (optional)")]
         public WeaponSO weaponReward;
         public AttachmentSO attachmentReward;
 
-        [Header("Belohnung: Kampfjet-Treibstoff (Punkt 2)")]
+        [Header("Reward: Combat Jet Fuel")]
         public float fuelReward = 0f;
 
-        [Header("Sonstiges")]
-        [Tooltip("Kann mehrfach abgegeben werden")]
+        [Header("Miscellaneous")]
+        [Tooltip("Can be turned in more than once")]
         public bool repeatable = false;
-        [Tooltip("Kurztext fuer die Aufgabenliste im UI")]
+        [Tooltip("Short text for the quest list in the UI")]
         public string listSummary;
 
         public bool HasValidId => !string.IsNullOrEmpty(questId);

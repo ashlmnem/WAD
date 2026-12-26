@@ -15,12 +15,12 @@ namespace WAD.Cutscenes
     [RequireComponent(typeof(Collider))]
     public class CutsceneTrigger : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public PlayableDirector director;
         public TarkovMovementController movementController;
         public FirstPersonCameraLook cameraLook;
 
-        [Header("Einstellungen")]
+        [Header("Settings")]
         public bool triggerOnlyOnce = true;
         public bool lockPlayerDuringCutscene = true;
 

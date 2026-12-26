@@ -16,7 +16,7 @@ namespace WAD.Weapons
     [CreateAssetMenu(fileName = "Weapon_", menuName = "WAD/Weapon")]
     public class WeaponSO : ScriptableObject
     {
-        [Header("Identifikation")]
+        [Header("Identification")]
         public string weaponId;
         public string displayName;
         public GameObject viewmodelPrefab;
@@ -28,7 +28,7 @@ namespace WAD.Weapons
         public float boltActionCycleTime = 1.2f;
 
         [Header("Compatible Magazines")]
-        [Tooltip("Liste aller Magazin-Typen, die diese Waffe laden kann - der erste Eintrag ist der Standard beim Erstausruesten. Mehrere Waffen koennen denselben MagazineTypeSO in ihrer Liste haben (z.B. Staccato-9 + M27 teilen sich das gleiche Magazin).")]
+        [Tooltip("List of every magazine type this weapon can load - the first entry is the default when initially equipped. Multiple weapons can use the same MagazineTypeSO (for example, Staccato-9 + M27 share the same magazine).")]
         public List<MagazineTypeSO> compatibleMagazineTypes = new List<MagazineTypeSO>();
         public MagazineTypeSO DefaultMagazineType => compatibleMagazineTypes.Count > 0 ? compatibleMagazineTypes[0] : null;
 
@@ -79,8 +79,8 @@ namespace WAD.Weapons
         [Header("Animation")]
         public WeaponAnimationProfile animationProfile;
 
-        [Header("Hand-Pose (Punkt 1)")]
-        [Tooltip("Basis-Hand-Pose dieser Waffe: pro-Bone Position/Rotation je Waffe. Wird von einem montierten Anbauteil-Pose ueberschrieben, falls vorhanden.")]
+        [Header("Hand Pose (Point 1)")]
+        [Tooltip("Base hand pose for this weapon: per-bone position/rotation for each weapon. Replaced by a mounted attachment pose when one is available.")]
         public WeaponHandPose weaponBasePose;
 
         [Header("VFX & Sound")]

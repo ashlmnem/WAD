@@ -25,14 +25,14 @@ namespace WAD.Player
     /// </summary>
     public class FirstPersonArmsRig : MonoBehaviour
     {
-        [Header("Quellen")]
-        [Tooltip("Waffenhalter, dessen aktive Waffe gehalten wird. Leer = automatisch gesucht.")]
+        [Header("Sources")]
+        [Tooltip("Weapon holder whose active weapon is held. Empty = search automatically.")]
         public PlayerWeaponHolder weaponHolder;
-        [Tooltip("Optionales separates Arm-Prefab (Weg B). Leer = Arme sind Teil des Waffenmodells.")]
+        [Tooltip("Optional separate arm prefab (approach B). Empty = arms are part of the weapon model.")]
         public GameObject armsPrefab;
-        [Tooltip("Erzeugt einen einfachen, austauschbaren Blockout, bis ein echtes Arm-Prefab zugewiesen wird.")]
+        [Tooltip("Creates a simple, replaceable blockout until a real arm prefab is assigned.")]
         public bool createPlaceholderWhenNoPrefab = true;
-        [Tooltip("Elternobjekt fuer das Arm-Prefab. Leer = dieses Transform.")]
+        [Tooltip("Parent object for the arm prefab. Empty = this transform.")]
         public Transform armsParent;
 
         [Header("Arm-Blockout")]
@@ -45,13 +45,13 @@ namespace WAD.Player
         public Color sleeveColor = new Color(0.23f, 0.26f, 0.19f, 1f);
         public Color gloveColor = new Color(0.18f, 0.17f, 0.13f, 1f);
 
-        [Header("Referenzen (bei Weg A im Waffen-Prefab zuweisen)")]
-        [Tooltip("Transform im Waffen-Prefab, an dem die rechte Hand sitzt")]
+        [Header("References (assign for approach A on the weapon prefab)")]
+        [Tooltip("Transform in the weapon prefab where the right hand is attached")]
         public Transform rightHandSlot;
-        [Tooltip("Transform im Waffen-Prefab, an dem die linke Hand sitzt")]
+        [Tooltip("Transform in the weapon prefab where the left hand is attached")]
         public Transform leftHandSlot;
 
-        [Header("Arm-Punkte an der Waffe")]
+        [Header("Arm Points on the Weapon")]
         public string rightArmPointName = "ArmPoint_Right";
         public string leftArmPointName = "ArmPoint_Left";
         public string rightArmBoneName = "R_armModel";
@@ -81,23 +81,23 @@ namespace WAD.Player
         public Vector3 leftHandLocalPosition = Vector3.zero;
         public Vector3 leftHandLocalEuler = Vector3.zero;
 
-        [Header("Wippen (Gehen)")]
-        [Tooltip("Waffen-Wippen beim Gehen - Amplitude in Metern")]
+        [Header("Bobbing (Walking)")]
+        [Tooltip("Weapon bobbing while walking - amplitude in meters")]
         public Vector3 walkBobPosition = new Vector3(0.012f, 0.018f, 0f);
-        [Tooltip("Frequenz des Wippens pro Achse")]
+        [Tooltip("Bobbing frequency per axis")]
         public Vector3 walkBobFrequency = new Vector3(0.9f, 1.8f, 0f);
-        [Tooltip("Zusaetzliches Kippen beim Gehen in Grad")]
+        [Tooltip("Additional tilt while walking in degrees")]
         public Vector3 walkBobRotation = new Vector3(0.6f, 0.8f, 1.2f);
-        [Tooltip("Wipp-Geschwindigkeit, ab der die volle Amplitude erreicht ist (m/s)")]
+        [Tooltip("Bobbing speed at which full amplitude is reached (m/s)")]
         public float speedForFullBob = 4.5f;
 
-        [Header("Schwanken (Mausbewegung)")]
-        [Tooltip("Wie stark die Waffe der Mausdrehung nachlaeuft")]
+        [Header("Sway (Mouse Movement)")]
+        [Tooltip("How strongly the weapon follows mouse rotation")]
         public float swayAmount = 0.02f;
         public float swayRotationAmount = 2.5f;
-        [Tooltip("Wie schnell das Schwanken zurueckfedert")]
+        [Tooltip("How quickly sway returns to rest")]
         public float swayRecovery = 6f;
-        [Tooltip("Maximaler Schwank-Weg in Metern")]
+        [Tooltip("Maximum sway travel in meters")]
         public float swayMaxDistance = 0.05f;
 
         [Header("Idle-Atmung")]
@@ -105,17 +105,17 @@ namespace WAD.Player
         public float idleBreathSpeed = 0.6f;
 
         [Header("Sprint")]
-        [Tooltip("Waffe beim Sprinten absenken/kippen")]
+        [Tooltip("Lower/tilt the weapon while sprinting")]
         public Vector3 sprintPosition = new Vector3(0.02f, -0.05f, -0.03f);
         public Vector3 sprintEuler = new Vector3(-12f, 18f, 8f);
         public float sprintTransitionSpeed = 6f;
 
-        [Header("Zielen (ADS)")]
-        [Tooltip("Beim Zielen werden Wippen/Schwanken beruhigt")]
+        [Header("Aiming (ADS)")]
+        [Tooltip("Bobbing and sway are reduced while aiming")]
         [Range(0f, 1f)] public float adsDampening = 0.7f;
 
-        [Header("Verhalten")]
-        [Tooltip("Waffe waehrend des Nachladens absenken")]
+        [Header("Behavior")]
+        [Tooltip("Lower the weapon while reloading")]
         public bool lowerWhileReloading = false;
         public Vector3 reloadPosition = new Vector3(0f, -0.06f, -0.02f);
         public Vector3 reloadEuler = new Vector3(-10f, 0f, 0f);
@@ -413,7 +413,7 @@ namespace WAD.Player
                 if (root == null && mid != null) root = mid.parent;
                 if (root == null || mid == null || !mid.IsChildOf(root) || !tip.IsChildOf(mid))
                 {
-                    Debug.LogWarning($"[FirstPersonArmsRig:{name}] Keine gueltige Zwei-Knochen-Kette fuer '{tip.name}' gefunden. Root/Mid-Namen im Inspector pruefen.", this);
+                    Debug.LogWarning($"[FirstPersonArmsRig:{name}] No valid two-bone chain found for '{tip.name}'. Check the Root/Mid names in the Inspector.", this);
                     return null;
                 }
 

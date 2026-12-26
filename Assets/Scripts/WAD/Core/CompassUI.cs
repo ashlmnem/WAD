@@ -6,7 +6,7 @@ namespace WAD.UI
     public class CompassMarker
     {
         public RectTransform rectTransform;
-        [Tooltip("0=Norden, 90=Osten, 180=Sueden, 270=Westen")]
+        [Tooltip("0=North, 90=East, 180=South, 270=West")]
         public float degrees;
     }
 
@@ -17,14 +17,14 @@ namespace WAD.UI
     /// </summary>
     public class CompassUI : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public Transform playerCameraOrRoot; // Camera or Player root, depending on what determines the viewing direction
 
-        [Header("Marker (N/E/S/W, ggf. auch NE/SE/SW/NW)")]
+        [Header("Markers (N/E/S/W, optionally NE/SE/SW/NW)")]
         public CompassMarker[] markers;
 
-        [Header("Darstellung")]
-        [Tooltip("Wie viele Grad Blickfeld ueber die volle Breite des Kompass-Containers abgebildet werden")]
+        [Header("Display")]
+        [Tooltip("How many degrees of field of view are represented across the full compass-container width")]
         public float visibleDegreesRange = 180f;
         public float containerWidthPixels = 500f;
 

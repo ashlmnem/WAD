@@ -1,85 +1,46 @@
-# Prozedurale Waffen-Animation & der WeaponSocket
+# Procedural Weapon Animation and the Weapon Socket
 
-Diese Datei erklärt, wie die prozeduralen Animationen (Idle-Sway, ADS-Pose,
-Wand-/Ecken-Reaktion, Canted Aiming) und die scripted Animationen (Reload /
-Inspect / Fire-Clips im Animator) auf der Waffe verteilt sind — und wie man
-sie vollständig auf den **WeaponSocket** verlagert, damit beide Ebenen sauber
-parallel laufen können, ohne sich zu überschreiben.
+Procedural weapon animation, scripted clips, and canted aiming are composed across the weapon hierarchy.
 
----
+## Hierarchy
 
-## Die Hierarchie
-
-```
-Player/Camera (Arms-Rig)
-└─ WeaponSocket          <- KEIN Skript beschreibt diese Ebene (ausser Canted Aiming)
-   └─ WeaponRoot (WeaponController.transform)   <- hier laufen Waffe+Animator
-      ├─ Modell-Mesh (modelRoot / visualRoot)
-      ├─ Mündung / MuzzlePoint
-      ├─ Laser (LaserAttachmentController)
-      └─ Hand-Slots / Arm-Bones (FirstPersonArmsRig)
+```text
+Player/Camera (arms rig)
+└─ WeaponSocket
+   └─ WeaponRoot (WeaponController.transform)
+      ├─ Model mesh
+      ├─ MuzzlePoint
+      ├─ Laser attachment
+      └─ Hand slots/arm bones
 ```
 
-- `PlayerWeaponHolder.PickUpWeapon` hängt die Waffe unter den **WeaponSocket**.
-- `WeaponController` (Gateway) schreibt aktuell die **prozedurale** Ebene auf den
-  `WeaponRoot`.
-- Der **Animator** (Reload/Fire/Inspect-Clips) schreibt ebenfalls den WeaponRoot.
-- `FirstPersonArmsRig` bewegt nur Hand-Slots/Arm-Bones (Kinder des WeaponRoot),
-  NICHT das Waffen-Mesh selbst.
+`PlayerWeaponHolder.PickUpWeapon` attaches the weapon below `WeaponSocket`. `WeaponController` applies procedural motion to `WeaponRoot`, while the Animator applies reload, fire, and inspect clips to the same transform.
 
-## Wie sie heute schon parallel laufen (Ziel von "Both run in parallel")
+## Parallel animation
 
-In `WeaponController.LateUpdate` gibt es zwei Fälle:
+When no scripted clip is active, `WeaponController.LateUpdate` applies the absolute base/ADS pose plus sway.
 
-1. **Kein Scripted-Clip aktiv** → Root wird absolut auf `Basis-/ADS-Pose + Sway`
-   gesetzt.
-2. **Scripted-Clip aktiv** (`AnimatorScriptedActive`, z.B. Reload) → die Root wird
-   NICHT mit einem Absolutwert überschrieben. Stattdessen wird nur die
-   **Sway-Differenz** zum letzten Frame additiv auf den vom Animator geschriebenen
-   Wert gelegt (`transform.localPosition += swayPos - lastAppliedSwayPosition;`).
-   Dadurch bleibt der Clip vollständig erhalten und der Sway liegt parallel darüber.
+When a scripted clip is active, it applies only the sway delta additively to the pose currently written by the Animator:
 
-Das erreicht bereits den Kern-Wunsch: Scripted- und prozedurale Animation können
-gleichzeitig laufen, ohne zu kämpfen.
+```csharp
+transform.localPosition += swayPos - lastAppliedSwayPosition;
+```
 
-## Was das Canted Aiming (Taste B) beiträgt
+This preserves the scripted clip while keeping procedural sway active.
 
-Beim canted Aiming wird **nur der WeaponSocket** rotiert
-(`ApplyCantedAimToSocket` → `weaponSocket.localRotation`), nicht die Waffe selbst.
-Weil die gesamte Waffe (Modell + Animator) ein Kind des Sockets ist, dreht sich
-das Gehäuse 45° seitlich, während sich der Reload-/Fire-Clip relativ zum
-rotierenden Socket weiter unversehrt abspielt. Die Rotation läuft um die lokale
-Vorwärtsachse (+Z), lässt also Pitch/FOV unangetastet, und der Laser wird für das
-seitliche Zielen/Feuern automatisch eingeschaltet.
+## Canted aiming
 
-## Warum die volle "Alles auf den WeaponSocket"-Refactor ein eigener Pass ist
+Canted aiming rotates only `WeaponSocket`, not `WeaponRoot`. The complete weapon model and Animator hierarchy remain a child of the socket.
 
-Eine vollständige Verlagerung der prozeduralen Ebene (Basis-/ADS-Rest,
-Idle-Sway, Wand-/Ecken-Reaktion) vom WeaponRoot auf den WeaponSocket berührt
-mehrere eng gekoppelte Methoden: `CaptureBasePose`, alle drei `LateUpdate`-Pfade,
-`ApplyWallReaction`, `ApplyMuzzleAlignment` und jetzt auch die Canted-Komposition.
-Die kritische Annahme dabei ist die **positionsübersetzende** Verschiebung: der
-`baseLocalPosition` des WeaponRoot ist relativ zum Socket, müsste aber relativ
-zur Kamera auf den Socket gelegt werden. Das gilt korrekt nur, wenn der Socket im
-Prefab auf dem Ursprung liegt (üblich, aber Szenen-abhängig und mit dem Auge
-schwer zu verifizieren).
+The socket rotation uses the local forward axis (+Z), allowing pitch/FOV to remain unchanged. The laser can be enabled for canted aiming and firing.
 
-Da die Ziel-Wirkung (paralleles Scripted+Prozedural) mit Punkt 2 bereits erreicht
-ist und die schwer zu testende Umstellung grosse Rückfall-Risiken birgt
-(insbesondere nach der Stabilisierung von Mündungs-Korrektur, Eck-Reaktion und
-Canted Aiming), wird sie als eigener, fokussierter Pass mit In-Editor-Sichtprüfung
-empfohlen statt als Risiko in dieser Welle. Das Fundament dafür ist gelegt:
-`weaponSocket` wird aufgelöst und `socketBaseLocalRotation` gefangen — derselbe
-Socket, den das Canted Aiming bereits bewegt.
+## Future socket-wide refactor
 
-## Empfohlener Umsetzungsplan (Folge-Pass)
+A complete move of the procedural pose, idle sway, and wall reaction from `WeaponRoot` to `WeaponSocket` requires a dedicated pass:
 
-1. `ResolveWeaponSocket()` weiternutzen; zusätzlich `socketBaseLocalPosition`
-   einfangen.
-2. In `LateUpdate` die prozedurale Ebene auf eine `Transform proceduralTarget`
-   lenken, die = `weaponSocket` (wenn gesetzt) sonst `transform` (Fallback).
-3. `ApplyWallReaction` und `ComputeADSTarget` auf `proceduralTarget` umstellen.
-4. Canted-Rotation in die Socket-Pose einschreiben:
-   `socket.localRotation = socketBaseRot * rootTargetRot * swayRot * cantRot`.
-5. Pro Waffe in der Szene prüfen, dass `weaponSocket` am Ursprung liegt, und nach
-   dem Umstellen mit ADS + Reload + Fire + Canted visuell verifizieren.
+1. Resolve `WeaponSocket` and capture `socketBaseLocalPosition`.
+2. Route procedural targets to `WeaponSocket` when available, otherwise to `transform`.
+3. Update wall reaction and ADS target calculation to use the procedural target.
+4. Compose socket rotation as:
+   `socketBaseRot * rootTargetRot * swayRot * cantRot`.
+5. Verify ADS, reload, fire, wall reaction, and canted aiming in the Editor.

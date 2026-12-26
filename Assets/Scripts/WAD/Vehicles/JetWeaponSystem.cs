@@ -11,50 +11,50 @@ namespace WAD.Vehicles
     [System.Serializable]
     public class JetWeaponSlot
     {
-        [Header("Identifikation")]
-        public string slotName = "MG Links";
+        [Header("Identification")]
+        public string slotName = "Left MG";
         public bool enabled = true;
 
-        [Header("Munition")]
+        [Header("Ammunition")]
         public AmmoTypeSO ammoType;
         public int magazineSize = 200;
         public int spareMagazines = 3;
         public float reloadSeconds = 4f;
 
-        [Header("Feuerverhalten")]
+        [Header("Fire Behavior")]
         public float roundsPerMinute = 900f;
-        [Tooltip("Streuung in Grad")]
+        [Tooltip("Spread in degrees")]
         public float spreadDegrees = 0.4f;
         public float maxRange = 1200f;
         public float damageMultiplier = 1f;
-        [Tooltip("Gleichzeitig abgefeuerte Geschosse (Schrotflinte / Salve)")]
+        [Tooltip("Projectiles fired simultaneously (shotgun/burst)")]
         public int pelletsPerShot = 2;
 
-        [Header("Raketen-Modus")]
-        [Tooltip("Als Rakete statt als MG behandeln")]
+        [Header("Rocket Mode")]
+        [Tooltip("Treat as a rocket instead of a machine gun")]
         public bool isRocket = false;
         public GameObject rocketPrefab;
         public float rocketSpeed = 120f;
         public float explosionRadius = 8f;
         public float explosionDamage = 250f;
-        [Tooltip("Zielverfolgung 0 = gerade, 1 = perfekte Verfolgung")]
+        [Tooltip("Target tracking: 0 = straight, 1 = perfect tracking")]
         [Range(0f, 1f)] public float homingStrength = 0.5f;
 
-        [Header("Referenzen")]
-        [Tooltip("Muendungspunkt(e). Mehrere Punkte = abwechselndes Feuern.")]
+        [Header("References")]
+        [Tooltip("Muzzle point(s). Multiple points fire alternately.")]
         public Transform[] muzzlePoints;
-        [Tooltip("Alternativ ein Container, dessen Kinder als Muendungen benutzt werden")]
+        [Tooltip("Alternatively, a container whose children are used as muzzle points")]
         public Transform muzzleContainer;
 
-        [Header("Feedback-Aktionen")]
-        [Tooltip("Welche Aktion wird pro Schuss ausgeloest (ActionFeedbackPlayer auf dem Jet)")]
+        [Header("Feedback Actions")]
+        [Tooltip("Which action is triggered per shot (ActionFeedbackPlayer on the jet)")]
         public ActionId fireAction = ActionId.FireHip;
         public ActionId reloadAction = ActionId.ReloadStartEmpty;
         public ActionId emptyAction = ActionId.DryFire;
-        [Tooltip("Eigene Aktion fuer Raketen (nur bei Is Rocket benutzt)")]
+        [Tooltip("Custom action for rockets (used only when Is Rocket is enabled)")]
         public ActionId rocketFireAction = ActionId.JetRocketFire;
 
-        [Header("Tasten")]
+        [Header("Keys")]
         public KeyCode fireKey = KeyCode.Mouse0;
 
         // Runtime
@@ -106,20 +106,20 @@ namespace WAD.Vehicles
     [RequireComponent(typeof(ActionFeedbackPlayer))]
     public class JetWeaponSystem : MonoBehaviour
     {
-        [Header("Waffenplaetze")]
+        [Header("Weapon Mounts")]
         public JetWeaponSlot[] weaponSlots = System.Array.Empty<JetWeaponSlot>();
 
         [Header("Layer")]
         public LayerMask hittableLayers = ~0;
 
-        [Header("Zielhilfe")]
-        [Tooltip("Kamera fuer die Zielrichtung. Leer = Camera.main.")]
+        [Header("Aim Assist")]
+        [Tooltip("Camera used for aiming. Empty = Camera.main.")]
         public Camera aimCamera;
-        [Tooltip("Geschosse aus der Kamera heraus ausrichten (ueblicher Shooter-Trick)")]
+        [Tooltip("Aim projectiles from the camera (common shooter technique)")]
         public bool convergeFromCamera = true;
 
-        [Header("Feedback beim Abfeuern")]
-        [Tooltip("Prefab, das an der Muendung erzeugt wird (Muendungsfeuer)")]
+        [Header("Firing Feedback")]
+        [Tooltip("Prefab spawned at the muzzle (muzzle flash)")]
         public GameObject muzzleFlashPrefab;
         public float muzzleFlashLifetime = 0.1f;
 

@@ -23,27 +23,27 @@ namespace WAD.Enemies
         [Min(0)] public int maxAttachments = 2;
 
         [Header("AI Accuracy")]
-        [Tooltip("Basis-Streu-Multiplikator (niedriger = genauer).")]
+        [Tooltip("Base spread multiplier (lower is more accurate).")]
         [Min(0f)] public float spreadMultiplier = 1f;
-        [Tooltip("Effektive Streuung in Grad auf einen Treffer. Klein = sehr gezielter Treffer.")]
+        [Tooltip("Effective spread in degrees for a hit. Smaller values produce more accurate hits.")]
         [Min(0.01f)] public float hitSpreadDegrees = 0.6f;
-        [Tooltip("Streuung in Grad bei einem Fehlschuss (ungenaues Feuer). Liegt ueber der Treffer-Streuung.")]
+        [Tooltip("Spread in degrees for a miss (inaccurate fire). This is greater than hit spread.")]
         [Min(0.01f)] public float missSpreadDegrees = 4f;
-        [Tooltip("Trefferwahrscheinlichkeit je Schuss im Kernbereich (0..1). Nach oben gedeckelt, damit der Kampf gewinnbar bleibt.")]
+        [Tooltip("Hit probability per shot in the core range (0..1). Capped to keep the fight winnable.")]
         [Range(0f, 1f)] public float baseHitChance = 0.55f;
-        [Tooltip("Entfernung (m), ab der die Trefferwahrscheinlichkeit abfaellt.")]
+        [Tooltip("Distance in meters at which hit probability begins to fall off.")]
         public float effectiveRange = 80f;
-        [Tooltip("Wie schnell die Trefferwahrscheinlichkeit jenseits der Reichweite abfällt (0..1 je 10 m).")]
+        [Tooltip("How quickly hit probability falls beyond effective range (0..1 per 10 m).")]
         [Range(0f, 1f)] public float hitChanceFalloff = 0.04f;
-        [Tooltip("Lange Reichweite (m), aus der ein bewaffneter Gegner noch schiesst. 0 = nutzt die Skill-Reichweite des Gegners.")]
+        [Tooltip("Maximum range in meters at which an armed enemy may shoot. 0 uses the enemy's skill range.")]
         public float longRangeDistance = 0f;
 
-        [Header("Feuerdisziplin")]
-        [Tooltip("Reaktionsverzoegerung nach dem ersten Sichtkontakt (min/max Sekunden).")]
+        [Header("Fire Discipline")]
+        [Tooltip("Reaction delay after the first visual contact (minimum/maximum seconds).")]
         public Vector2 reactionDelaySeconds = new Vector2(0.35f, 0.8f);
-        [Tooltip("Dauer eines kontrollierten Feuerstosses (min/max Sekunden).")]
+        [Tooltip("Duration of a controlled burst (minimum/maximum seconds).")]
         public Vector2 burstDurationSeconds = new Vector2(0.3f, 0.55f);
-        [Tooltip("Pause zwischen Feuerstoessen (min/max Sekunden).")]
+        [Tooltip("Pause between bursts (minimum/maximum seconds).")]
         public Vector2 burstPauseSeconds = new Vector2(0.7f, 1.3f);
 
         private WeaponController weapon;

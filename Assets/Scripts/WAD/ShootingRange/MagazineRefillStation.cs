@@ -12,7 +12,7 @@ namespace WAD.ShootingRange
     [RequireComponent(typeof(Collider))]
     public class MagazineRefillStation : MonoBehaviour, IInteractable
     {
-        public string interactionPrompt = "F - Magazine auffüllen";
+        public string interactionPrompt = "F - Refill magazines";
         public string InteractionPrompt => interactionPrompt;
 
         public void Interact(PlayerInteraction interactor)
@@ -45,7 +45,7 @@ namespace WAD.ShootingRange
 
             if (refilledAny)
             {
-                Debug.Log("[MagazineRefillStation] Alle Magazine aufgefüllt.");
+                Debug.Log("[MagazineRefillStation] All magazines refilled.");
             }
 
             return refilledAny;

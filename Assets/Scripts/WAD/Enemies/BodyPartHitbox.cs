@@ -13,10 +13,10 @@ namespace WAD.Combat
     public class BodyPartHitbox : MonoBehaviour, IDamageable
     {
         public LimbType limbType;
-        [Tooltip("Kopf z.B. 3x, Torso 1x, Arme/Beine 0.7x - stellt Headshot-Bonus etc. ein")]
+        [Tooltip("Head 3x, torso 1x, arms/legs 0.7x, for example - configures the headshot bonus and related modifiers")]
         public float damageMultiplier = 1f;
 
-        [Tooltip("Falls leer, wird automatisch im Parent gesucht")]
+        [Tooltip("If empty, it is searched for automatically in the parent")]
         public LimbHealthSystem limbHealthSystem;
 
         private void Awake()

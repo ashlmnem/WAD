@@ -32,8 +32,8 @@ namespace WAD.Radio
         {
             get
             {
-                if (loadedCassette != null) return "F - Cassette entnehmen";
-                return "F - Cassette einlegen / " + toggleKey + " - Radio ein-/ausschalten";
+                if (loadedCassette != null) return "F - Remove cassette";
+                return "F - Insert cassette / " + toggleKey + " - Turn radio on/off";
             }
         }
 

@@ -19,30 +19,30 @@ namespace WAD.Cutscenes
     /// </summary>
     public class CutscenePlayer : MonoBehaviour
     {
-        [Header("Referenzen")]
-        [Tooltip("Kamera, die gefuehrt wird. Leer = Camera.main.")]
+        [Header("References")]
+        [Tooltip("Camera to control. Empty = Camera.main.")]
         public Camera targetCamera;
-        [Tooltip("Untertitel-Anzeige (kann leer bleiben)")]
+        [Tooltip("Subtitle display (may be left empty)")]
         public CutsceneSubtitleUI subtitleUI;
-        [Tooltip("Found-Footage-Steuerung des Levels (kann leer bleiben)")]
+        [Tooltip("Found-footage controller for the level (may be left empty)")]
         public FoundFootageController footageController;
 
-        [Header("Quellen fuer Automatik")]
-        [Tooltip("Spieler-Interaktion (wird waehrend der Cutscene stillgelegt)")]
+        [Header("Automatic Sources")]
+        [Tooltip("Player interaction (disabled during the cutscene)")]
         public PlayerInteraction playerInteraction;
-        [Tooltip("Waffenhalter (Waffe wird waehrend der Cutscene ausgeblendet)")]
+        [Tooltip("Weapon holder (weapon is hidden during the cutscene)")]
         public PlayerWeaponHolder weaponHolder;
 
         [Header("Audio")]
-        [Tooltip("AudioSource fuer 2D-Cutscene-Sounds. Leer = automatisch ergaenzen.")]
+        [Tooltip("AudioSource for 2D cutscene sounds. Empty = filled automatically.")]
         public AudioSource audioSource;
 
-        [Header("Verhalten")]
-        [Tooltip("Zeitskalierung des Spiels waehrend Cutscenes auf 0 halten, wenn kein eigener Wert gesetzt ist")]
+        [Header("Behavior")]
+        [Tooltip("Keep the game's time scale at 0 during cutscenes unless a custom value is set")]
         public bool freezeWorldByDefault = false;
-        [Tooltip("Beim Start der Szene automatisch eine Intro-Cutscene abspielen")]
+        [Tooltip("Automatically play an intro cutscene when the scene starts")]
         public CutsceneSequence introCutscene;
-        [Tooltip("Verzoegerung, bevor die Intro-Cutscene startet")]
+        [Tooltip("Delay before the intro cutscene starts")]
         public float introDelay = 0.5f;
 
         private bool isPlaying;
@@ -95,12 +95,12 @@ namespace WAD.Cutscenes
         {
             if (sequence == null)
             {
-                Debug.LogWarning($"[CutscenePlayer:{name}] Keine Cutscene uebergeben.");
+                Debug.LogWarning($"[CutscenePlayer:{name}] No cutscene was provided.");
                 return;
             }
             if (sequence.steps == null || sequence.steps.Length == 0)
             {
-                Debug.LogWarning($"[CutscenePlayer:{name}] Cutscene '{sequence.displayName}' hat keine Schritte.");
+                Debug.LogWarning($"[CutscenePlayer:{name}] Cutscene '{sequence.displayName}' has no steps.");
                 return;
             }
 
@@ -150,7 +150,7 @@ namespace WAD.Cutscenes
                 }
                 else
                 {
-                    Debug.LogError($"[CutscenePlayer] Szene '{sequence.loadSceneAfter}' ist nicht ladbar (Build Settings pruefen).");
+                    Debug.LogError($"[CutscenePlayer] Scene '{sequence.loadSceneAfter}' cannot be loaded (check Build Settings).");
                 }
             }
         }

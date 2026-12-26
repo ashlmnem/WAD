@@ -78,7 +78,7 @@ namespace WAD.Combat
         private void Die()
         {
             IsDead = true;
-            Debug.Log($"[LimbHealthSystem:{gameObject.name}] TOD ausgeloest.");
+            Debug.Log($"[LimbHealthSystem:{gameObject.name}] Death triggered.");
             OnDied?.Invoke();
         }
 

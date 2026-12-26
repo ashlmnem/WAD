@@ -19,24 +19,24 @@ namespace WAD.Inventory
         public Transform contentParent;
         public GameObject rowPrefab;
 
-        [Header("Manuelle Verdrahtung (optional)")]
-        [Tooltip("Wenn 6 Text-Elemente zugewiesen sind (Kopf, Brustkorb, linker Arm, rechter Arm, linkes Bein, rechtes Bein), werden DIESE an ihrer Stelle im Editor verwendet und NICHT prozedural positioniert. Leer = automatisch erzeugte Zeilen.")]
+        [Header("Manual Wiring (optional)")]
+        [Tooltip("If 6 text elements are assigned (head, thorax, left arm, right arm, left leg, right leg), these are used in their existing Editor positions instead of being positioned procedurally. Empty = generated lines.")]
         public List<Text> manualLimbTexts = new List<Text>();
-        [Tooltip("Optional eigene Text-Elemente fuer die Magazin-Anzeige. Leer = prozedural, passend zur Anzahl der Waffen/Magazine.")]
+        [Tooltip("Optional custom text elements for the magazine display. Empty = generated procedurally to match the number of weapons/magazines.")]
         public List<Text> manualMagazineTexts = new List<Text>();
 
-        [Header("Schrift")]
+        [Header("Font")]
         public Font overrideFont;
-        [Tooltip("Leer = Unity-Builtin (LegacyRuntime).")]
+        [Tooltip("Empty = Unity Built-in (LegacyRuntime).")]
         public int labelFontSize = 16;
         public TextAnchor labelAlignment = TextAnchor.UpperLeft;
 
-        [Header("Layout (nur bei automatisch erzeugten Zeilen)")]
+        [Header("Layout (generated lines only)")]
         public float rowHeight = 26f;
         public float firstRowTopOffset = -14f;
         public float rowSpacing = 28f;
 
-        [Header("Farben")]
+        [Header("Colors")]
         public Color healthyColor = Color.white;
         public Color warnColor = new Color(1f, 0.8f, 0.2f);
         public Color lowColor = new Color(1f, 0.4f, 0.2f);
@@ -44,21 +44,21 @@ namespace WAD.Inventory
         public float warnThreshold = 0.5f;
         public float lowThreshold = 0.25f;
 
-        [Header("Beschriftung")]
-        public string destroyedSuffix = " (zerstört)";
-        [Tooltip("Label-Format. {name} und {percent} werden ersetzt. Beispiel: \"{name}: {percent}%\"")]
+        [Header("Labels")]
+        public string destroyedSuffix = " (destroyed)";
+        [Tooltip("Label format. {name} and {percent} are replaced. Example: \"{name}: {percent}%\"")]
         public string labelFormat = "{name}: {percent}%";
-        [Tooltip("Optional eigene Namen pro Koerperteil, in Reihenfolge Head..Rechtes Bein. Leer = deutscher Standard.")]
+        [Tooltip("Optional custom names for each body part, ordered from Head to Right Leg. Empty = default English names.")]
         public string[] limbCustomNames = new string[0];
 
-        [Header("Magazine-Anzeige")]
-        [Tooltip("Zusaetzlich die Magazine der ausgeruesteten Waffen anzeigen (Kaliber + geladene Patronen).")]
+        [Header("Magazine Display")]
+        [Tooltip("Additionally show magazines for equipped weapons (caliber and loaded rounds).")]
         public bool showMagazines = true;
-        [Tooltip("Magazin-Zeilen-Format. {weapon}, {caliber}, {current}, {capacity} werden ersetzt.")]
+        [Tooltip("Magazine line format. {weapon}, {caliber}, {current}, and {capacity} are replaced.")]
         public string magazineLabelFormat = "{weapon} ({caliber}): {current}/{capacity}";
-        [Tooltip("Optional: der PlayerWeaponHolder des Spielers (wird sonst automatisch gefunden).")]
+        [Tooltip("Optional PlayerWeaponHolder (otherwise found automatically).")]
         public WAD.Weapons.PlayerWeaponHolder weaponHolder;
-        [Tooltip("Optional: der InventoryManager (wird sonst automatisch gefunden).")]
+        [Tooltip("Optional InventoryManager (otherwise found automatically).")]
         public InventoryManager inventoryManager;
 
         private const string RowName = "LimbRow";
@@ -234,7 +234,7 @@ namespace WAD.Inventory
                 if (string.IsNullOrEmpty(wname)) wname = weapon.gameObject.name;
 
                 if (weapon.loadedMagazine != null)
-                    labels.Add(FormatMagazine(wname, weapon.loadedMagazine, "Geladen"));
+                    labels.Add(FormatMagazine(wname, weapon.loadedMagazine, "Loaded"));
                 if (weapon.reserveMagazines != null)
                     for (int i = 0; i < weapon.reserveMagazines.Count; i++)
                         labels.Add(FormatMagazine(wname, weapon.reserveMagazines[i], $"Reserve {i + 1}"));
@@ -389,7 +389,7 @@ namespace WAD.Inventory
             if (limbSystem == null) limbSystem = FindFirstObjectByType<LimbHealthSystem>();
         }
 
-        [ContextMenu("Zeilen neu aufbauen")]
+        [ContextMenu("Rebuild Rows")]
         public void RebuildUI()
         {
             built = false;

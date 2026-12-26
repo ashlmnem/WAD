@@ -15,10 +15,10 @@ namespace WAD.Core
     {
         public static RunStateManager Instance { get; private set; }
 
-        [Header("Run-Fortschritt")]
+        [Header("Run Progress")]
         public int currentLevelIndex = 1;
         public int levelsSurvivedThisRun = 0;
-        [Tooltip("Wie viele Gegner der Spieler in diesem Run bereits getoetet hat (fuer Taskmaster-Aufgaben)")]
+        [Tooltip("How many enemies the player has killed in this run (for Taskmaster quests)")]
         public int killsThisRun = 0;
 
         /// <summary> Called when an enemy dies (see EnemyController). </summary>
@@ -27,23 +27,23 @@ namespace WAD.Core
             killsThisRun++;
         }
 
-        [Header("Story-Flags (levelübergreifende Bedingungen)")]
+        [Header("Story Flags (cross-level conditions)")]
         // Example: Level 2 -> affects Level 5 exits 3/4
         public HashSet<string> flags = new HashSet<string>();
 
-        [Header("Inventar (nur das, was NACH Extraktion gesichert wird)")]
+        [Header("Inventory (only what is secured after extraction)")]
         public List<InventoryItem> carriedItems = new List<InventoryItem>();
 
-        [Header("Gesichertes Inventar")]
+        [Header("Secured Inventory")]
         public List<InventoryItem> stashItems = new List<InventoryItem>();
 
-        [Header("Kampfjet-Treibstoff (Punkt 2, ueber Taskmaster-Aufgaben verdient)")]
+        [Header("Combat Jet Fuel (earned through Taskmaster quests)")]
         public float jetFuel = 0f;
 
         public void AddFuel(float amount)
         {
             jetFuel += amount;
-            Debug.Log($"[RunState] Treibstoff erhalten: +{amount} (gesamt: {jetFuel})");
+            Debug.Log($"[RunState] Fuel received: +{amount} (total: {jetFuel})");
         }
 
         private void Awake()
@@ -61,7 +61,7 @@ namespace WAD.Core
         public void SetFlag(string flagId)
         {
             flags.Add(flagId);
-            Debug.Log($"[RunState] Flag gesetzt: {flagId}");
+            Debug.Log($"[RunState] Flag set: {flagId}");
         }
 
         public bool HasFlag(string flagId) => flags.Contains(flagId);
@@ -82,7 +82,7 @@ namespace WAD.Core
         /// </summary>
         public void OnDeath()
         {
-            Debug.Log("[RunState] Spieler gestorben - Run-Loot verloren.");
+            Debug.Log("[RunState] Player died - run loot lost.");
             carriedItems.Clear();
             flags.Clear();
             jetFuel = 0f;
@@ -98,7 +98,7 @@ namespace WAD.Core
         /// </summary>
         public void OnExtraction()
         {
-            Debug.Log("[RunState] Extraktion erfolgreich - Loot gesichert.");
+            Debug.Log("[RunState] Extraction successful - loot secured.");
             foreach (var item in carriedItems)
             {
                 if (item == null) continue;
@@ -131,7 +131,7 @@ namespace WAD.Core
             currentLevelIndex = 1;
             levelsSurvivedThisRun = 0;
             killsThisRun = 0;
-            Debug.Log("[RunState] Neuer Run gestartet.");
+            Debug.Log("[RunState] New run started.");
         }
 
         public void AdvanceToLevel(int levelIndex)

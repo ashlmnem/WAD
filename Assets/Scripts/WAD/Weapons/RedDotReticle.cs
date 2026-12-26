@@ -25,39 +25,39 @@ namespace WAD.Weapons.Attachments
             Collimated
         }
 
-        [Header("Referenzen")]
-        [Tooltip("Leer lassen fuer automatisches Suchen in der Elternhierarchie")]
+        [Header("References")]
+        [Tooltip("Leave empty to search the parent hierarchy automatically")]
         public WeaponController weaponController;
-        [Tooltip("Der sichtbare Punkt. Leer = Renderer auf diesem Objekt.")]
+        [Tooltip("The visible point. Empty = renderer is on this object.")]
         public Renderer dotRenderer;
-        [Tooltip("Transform des Punktes, falls er nicht auf demselben Objekt liegt.")]
+        [Tooltip("Point transform if it is not on the same object.")]
         public Transform dotTransform;
 
-        [Header("Sichtbarkeit")]
-        [Tooltip("Nur waehrend ADS anzeigen. Aus = Punkt ist immer sichtbar.")]
+        [Header("Visibility")]
+        [Tooltip("Show only while aiming down sights. Off = the point is always visible.")]
         public bool onlyVisibleWhileAiming = true;
-        [Tooltip("Ein-/Ausblendzeit in Sekunden (0 = hartes Umschalten)")]
+        [Tooltip("Fade-in/fade-out time in seconds (0 = instant switching)")]
         public float fadeDuration = 0.08f;
-        [Tooltip("Das komplette Punkt-Objekt deaktivieren statt nur den Renderer (spart Draw-Calls).")]
+        [Tooltip("Disable the complete point object instead of only the renderer (saves draw calls).")]
         public bool toggleGameObject = false;
 
-        [Header("Verhalten")]
+        [Header("Behavior")]
         public ReticleBehaviour behaviour = ReticleBehaviour.Fixed;
-        [Tooltip("Maximaler Radius, den der Punkt innerhalb der Optik wandern darf (Meter).")]
+        [Tooltip("Maximum radius within the optic the point may wander (meters).")]
         public float maxWanderRadius = 0.004f;
-        [Tooltip("Wie stark der Punkt der Zielachse folgt (0 = starr, 1 = voll).")]
+        [Tooltip("How strongly the point follows the aim axis (0 = rigid, 1 = full).")]
         [Range(0f, 1f)] public float followStrength = 0.6f;
 
-        [Header("Atmung (optional)")]
-        [Tooltip("Amplitude des Punkt-Schwankens in Metern (0 = aus).")]
+        [Header("Breathing (optional)")]
+        [Tooltip("Point sway amplitude in meters (0 = off).")]
         public float breathAmplitude = 0f;
         public float breathSpeed = 1.5f;
 
         [Header("Emission")]
-        [Tooltip("Material-Property fuer die Helligkeit. Leer = keine Anpassung.")]
+        [Tooltip("Material property for brightness. Empty = no adjustment.")]
         public string emissionProperty = "_EmissionColor";
         [ColorUsage(true, true)] public Color aimColor = new Color(1f, 0.15f, 0.05f, 1f);
-        [Tooltip("Multiplikator fuer HDR-Intensitaet im Zielmodus")]
+        [Tooltip("Multiplier for HDR intensity while aiming")]
         public float aimIntensity = 2f;
 
         private Camera playerCamera;

@@ -12,7 +12,7 @@ namespace WAD.Cutscenes
     {
         public PlayableDirector playable_director;
 
-        [Tooltip("Optional: nur Objekte mit diesem Tag loesen den Trigger aus. Leer = jedes Objekt.")]
+        [Tooltip("Optional: only objects with this tag trigger the exit. Empty = every object.")]
         public string requiredTag = "Player";
 
         private bool hasTriggered;
@@ -23,7 +23,7 @@ namespace WAD.Cutscenes
             if (!string.IsNullOrEmpty(requiredTag) && !other.CompareTag(requiredTag)) return;
             if (playable_director == null)
             {
-                Debug.LogWarning($"[{nameof(FirstLevelSecondExitTrigger)}:{gameObject.name}] 'Playable Director' ist nicht zugewiesen.");
+                Debug.LogWarning($"[{nameof(FirstLevelSecondExitTrigger)}:{gameObject.name}] 'Playable Director' is not assigned.");
                 return;
             }
 

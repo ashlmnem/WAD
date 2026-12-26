@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Attachment_AKM_Short_10
   m_EditorClassIdentifier: 
   attachmentId: akm_short_10
-  displayName: AKM Kurzmagazin 10
+  displayName: AKM 10-Round Short Magazine
   icon: {fileID: 0}
   category: 5
   visualPrefab: {fileID: 0}

@@ -9,7 +9,7 @@ namespace WAD.Menu
     [System.Serializable]
     public class AttachmentSlotUIBinding
     {
-        [Tooltip("Muss exakt der 'Rail Id' auf dem Waffen-Prefab entsprechen, z.B. 'UpperReceiverRail'")]
+        [Tooltip("Must exactly match the 'Rail Id' on the weapon prefab, for example 'UpperReceiverRail'")]
         public string railId;
         public AttachmentSO[] options;
         public Text label;
@@ -21,11 +21,11 @@ namespace WAD.Menu
     /// </summary>
     public class LoadoutMenuController : MonoBehaviour
     {
-        [Header("Verfuegbare Waffen")]
+        [Header("Available Weapons")]
         public WeaponSO[] availableWeapons;
         private int currentWeaponIndex;
 
-        [Header("3D-Vorschau")]
+        [Header("3D Preview")]
         public Transform previewPedestal;
         public LayerMask previewLayer;
         private GameObject currentPreviewInstance;
@@ -35,14 +35,14 @@ namespace WAD.Menu
         public Text weaponNameText;
         public Text weaponStatsText;
 
-        [Header("Attachment-Rail-UI (pro Rail ein Eintrag)")]
+        [Header("Attachment Rail UI (one entry per rail)")]
         public List<AttachmentSlotUIBinding> attachmentSlotBindings = new List<AttachmentSlotUIBinding>();
 
         private void Start()
         {
             if (availableWeapons == null || availableWeapons.Length == 0)
             {
-                Debug.LogWarning("[LoadoutMenu] 'Available Weapons' ist leer - das Loadout-Menue kann nichts anzeigen.");
+                Debug.LogWarning("[LoadoutMenu] 'Available Weapons' is empty - the loadout menu cannot display anything.");
                 return;
             }
 
@@ -71,7 +71,7 @@ namespace WAD.Menu
             WeaponSO weapon = availableWeapons[currentWeaponIndex];
             if (weapon == null)
             {
-                Debug.LogWarning($"[LoadoutMenu] Leerer Eintrag in 'Available Weapons' an Index {currentWeaponIndex}.");
+                Debug.LogWarning($"[LoadoutMenu] Empty entry in 'Available Weapons' at index {currentWeaponIndex}.");
                 return;
             }
 
@@ -84,21 +84,21 @@ namespace WAD.Menu
                 previewAttachmentManager = currentPreviewInstance.GetComponent<WeaponAttachmentManager>();
                 if (previewAttachmentManager == null)
                 {
-                    Debug.LogWarning($"[LoadoutMenu] {weapon.displayName}: Prefab hat keinen WeaponAttachmentManager mit konfigurierten Rail Mounts.");
+                    Debug.LogWarning($"[LoadoutMenu] {weapon.displayName}: Prefab has no WeaponAttachmentManager with configured rail mounts.");
                 }
 
                 SetLayerRecursively(currentPreviewInstance, LayerMaskToLayerIndex(previewLayer));
             }
             else if (prefabToShow == null)
             {
-                Debug.LogWarning($"[LoadoutMenu] {weapon.displayName}: weder World Model Prefab noch Viewmodel Prefab gesetzt - keine 3D-Vorschau möglich.");
+                Debug.LogWarning($"[LoadoutMenu] {weapon.displayName}: neither World Model Prefab nor Viewmodel Prefab is assigned - 3D preview unavailable.");
             }
 
             if (weaponNameText != null) weaponNameText.text = weapon.displayName;
             if (weaponStatsText != null)
             {
                 int magCapacity = weapon.DefaultMagazineType != null ? weapon.DefaultMagazineType.baseCapacity : 0;
-                weaponStatsText.text = $"RPM: {weapon.roundsPerMinute} Magazin: {magCapacity} Gewicht: {weapon.weightKg:F1}kg";
+                weaponStatsText.text = $"RPM: {weapon.roundsPerMinute} Magazine: {magCapacity} Weight: {weapon.weightKg:F1}kg";
             }
 
             if (WeaponLoadoutManager.Instance != null && previewAttachmentManager != null)
@@ -120,23 +120,23 @@ namespace WAD.Menu
             var binding = attachmentSlotBindings.Find(b => b.railId == railId);
             if (binding == null)
             {
-                Debug.LogWarning($"[LoadoutMenu] Kein Attachment Slot Binding fuer Rail '{railId}' gefunden - Eintrag im Inspector anlegen.");
+                Debug.LogWarning($"[LoadoutMenu] No Attachment Slot Binding found for rail '{railId}' - add an entry in the Inspector.");
                 return;
             }
             if (binding.options == null || binding.options.Length == 0)
             {
-                Debug.LogWarning($"[LoadoutMenu] Binding fuer Rail '{railId}' hat keine 'Options' zugewiesen.");
+                Debug.LogWarning($"[LoadoutMenu] Binding for rail '{railId}' has no 'Options' assigned.");
                 return;
             }
             if (WeaponLoadoutManager.Instance == null)
             {
-                Debug.LogWarning("[LoadoutMenu] WeaponLoadoutManager.Instance ist null - ist das Manager-Objekt als Root-Objekt in der Szene vorhanden?");
+                Debug.LogWarning("[LoadoutMenu] WeaponLoadoutManager.Instance is null - is the manager object present as a root object in the scene?");
                 return;
             }
 
             if (availableWeapons == null || currentWeaponIndex < 0 || currentWeaponIndex >= availableWeapons.Length)
             {
-                Debug.LogWarning("[LoadoutMenu] 'Available Weapons' ist leer oder die Auswahl ungueltig - Attachment-Wechsel nicht moeglich.");
+                Debug.LogWarning("[LoadoutMenu] 'Available Weapons' is empty or the selection is invalid - attachment changes are unavailable.");
                 return;
             }
 
@@ -202,13 +202,13 @@ namespace WAD.Menu
             if (WeaponLoadoutManager.Instance == null) return;
             if (availableWeapons == null || currentWeaponIndex < 0 || currentWeaponIndex >= availableWeapons.Length)
             {
-                Debug.LogWarning("[LoadoutMenu] 'Available Weapons' ist leer - keine Auswahl moeglich.");
+                Debug.LogWarning("[LoadoutMenu] 'Available Weapons' is empty - no selection is possible.");
                 return;
             }
 
             WeaponSO selected = availableWeapons[currentWeaponIndex];
             WeaponLoadoutManager.Instance.selectedWeapon = selected;
-            Debug.Log($"[LoadoutMenu] Ausgewaehlt: {selected.displayName}");
+            Debug.Log($"[LoadoutMenu] Selected: {selected.displayName}");
         }
     }
 }

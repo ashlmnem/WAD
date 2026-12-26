@@ -14,7 +14,7 @@ namespace WAD.Player
     /// (BodyPartHitbox colliders). EnemyController calls
     /// LimbHealthSystem.ApplyDamageToLimb(...) - NOT PlayerHealth.
     /// Previously, the two systems were completely disconnected: the player could
-    /// "die" (LimbHealthSystem.IsDead) without anything happening, and
+    /// be declared dead (LimbHealthSystem.IsDead) without anything happening, and
     /// PlayerHealth.Die() was never reached. This class takes the lead:
     /// LimbHealthSystem is the source of truth for HP, and PlayerHealth mirrors
     /// it and triggers the death sequence.
@@ -22,11 +22,11 @@ namespace WAD.Player
     [RequireComponent(typeof(PlayerDeathSequence))]
     public class PlayerHealth : MonoBehaviour, IDamageable
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public InventoryManager inventory;
         public TarkovMovementController movementController;
         public PlayerDeathSequence deathSequence;
-        [Tooltip("Wird automatisch gesucht, falls leer. Quelle der Wahrheit fuer die HP.")]
+        [Tooltip("Found automatically if empty. This is the source of truth for HP.")]
         public LimbHealthSystem limbHealthSystem;
 
         [Header("Fallback (nur ohne LimbHealthSystem)")]
@@ -133,7 +133,7 @@ namespace WAD.Player
             if (IsDead) return; // Both LimbHealthSystem and ApplyDamage can trigger this
             IsDead = true;
 
-            Debug.Log("[PlayerHealth] Spieler gestorben.");
+            Debug.Log("[PlayerHealth] Player died.");
             OnDied?.Invoke();
 
             if (movementController != null) movementController.enabled = false;

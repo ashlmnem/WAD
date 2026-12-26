@@ -14,20 +14,20 @@ namespace WAD.Levels.Level1
     [RequireComponent(typeof(ProceduralGridGenerator))]
     public class DesertStormIntensity : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public ProceduralGridGenerator gridGenerator;
         public ParticleSystem sandstormParticles;
         public AudioSource windAudioSource;
 
-        [Header("Distanz-Kurve")]
-        [Tooltip("X-Achse: Distanz vom Zentrum in Metern, Y-Achse: Intensitaet 0-1")]
+        [Header("Distance Curve")]
+        [Tooltip("X-axis: distance from the center in meters; Y-axis: intensity 0-1")]
         public AnimationCurve intensityByDistance = AnimationCurve.Linear(0f, 0f, 3000f, 1f);
 
         [Header("Fog")]
         public float minFogDensity = 0.01f;
         public float maxFogDensity = 0.15f;
 
-        [Header("Sichtweite (Kamera Far Clip als grober Ersatz fuer Renderdistanz)")]
+        [Header("Visibility (camera far clip as a rough substitute for render distance)")]
         public Camera playerCamera;
         public float maxViewDistanceClear = 500f;
         public float minViewDistanceStorm = 25f;
@@ -36,7 +36,7 @@ namespace WAD.Levels.Level1
         public float minWindVolume = 0.2f;
         public float maxWindVolume = 1f;
 
-        [Header("Update-Rate")]
+        [Header("Update Rate")]
         public float updateInterval = 0.25f;
         private float timer;
 

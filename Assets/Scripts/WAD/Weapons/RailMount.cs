@@ -6,7 +6,7 @@ namespace WAD.Weapons.Attachments
     [System.Serializable]
     public class RailMount
     {
-        [Tooltip("Frei waehlbarer Name zur Wiedererkennung, z.B. 'UpperReceiverRail', 'MagPoint'")]
+        [Tooltip("Freely selectable name for identification, for example 'UpperReceiverRail' or 'MagPoint'")]
         public string railId;
         public Transform mountTransform;
         public List<AttachmentCategory> acceptedCategories = new List<AttachmentCategory>();

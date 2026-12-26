@@ -15,20 +15,20 @@ namespace WAD.Menu
     {
         public PlayerWeaponHolder weaponHolder;
         public FirstPersonCameraLook cameraLook;
-        [Tooltip("Leeres Basis-Prefab mit WeaponController drauf, worauf weaponData gesetzt wird")]
+        [Tooltip("Empty base prefab with a WeaponController to which weaponData is applied")]
         public GameObject weaponControllerBasePrefab;
 
         private void Start()
         {
             if (weaponHolder == null)
             {
-                Debug.LogWarning("[LoadoutApplier] 'Weapon Holder' ist nicht zugewiesen - Loadout kann nicht angewendet werden.");
+                Debug.LogWarning("[LoadoutApplier] 'Weapon Holder' is not assigned - the loadout cannot be applied.");
                 return;
             }
 
             if (WeaponLoadoutManager.Instance == null || WeaponLoadoutManager.Instance.selectedWeapon == null)
             {
-                Debug.Log("[LoadoutApplier] Kein Loadout gewaehlt - Spieler startet ohne vorkonfigurierte Waffe.");
+                Debug.Log("[LoadoutApplier] No loadout selected - the player starts without a preconfigured weapon.");
                 return;
             }
 
@@ -46,8 +46,8 @@ namespace WAD.Menu
 
             if (sourcePrefab == null)
             {
-                Debug.LogWarning($"[LoadoutApplier] Weder 'Viewmodel Prefab' an '{weaponData.name}' noch " +
-                                 "'Weapon Controller Base Prefab' ist zugewiesen - Waffe kann nicht erzeugt werden.");
+                Debug.LogWarning($"[LoadoutApplier] Neither the 'Viewmodel Prefab' for '{weaponData.name}' nor " +
+                                 "a 'Weapon Controller Base Prefab' is assigned - the weapon cannot be created.");
                 return;
             }
 

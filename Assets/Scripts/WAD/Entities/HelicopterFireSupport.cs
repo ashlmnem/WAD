@@ -22,31 +22,31 @@ namespace WAD.Entities
         private AudioSource gunAudio;
         private float lastGunshotTime;
 
-        [Header("Schweben/Verhalten")]
-        [Tooltip("Schwebehoehe ueber dem Boden.")]
+        [Header("Hover/Behavior")]
+        [Tooltip("Hover height above the ground.")]
         public float hoverHeight = 45f;
-        [Tooltip("Session-Dauer, danach signed der Heli ab. 0 = bleibt dauerhaft.")]
+        [Tooltip("Session duration; afterward the helicopter departs. 0 = remains permanently.")]
         public float lifetime = 0f;
-        [Tooltip("Wie schnell er der Spielerposition nachschwebt (klein = stabil).")]
+        [Tooltip("How quickly it follows the player's position (small = stable).")]
         public float followLerp = 2.5f;
 
-        [Header("Feuerunterstuetzung")]
-        [Tooltip("Reichweite, innerhalb der Gegner beschossen werden.")]
+        [Header("Fire Support")]
+        [Tooltip("Range within which enemies are attacked.")]
         public float engagementRadius = 65f;
-        [Tooltip("Sekunden zwischen zwei Feuerstoessen.")]
+        [Tooltip("Seconds between two firing bursts.")]
         public float burstInterval = 1.6f;
-        [Tooltip("Laenge eines Feuerstosses in Sekunden.")]
+        [Tooltip("Duration of a firing burst in seconds.")]
         public float burstDuration = 0.4f;
-        [Tooltip("Schaden pro Einzeltreffer.")]
+        [Tooltip("Damage per individual hit.")]
         public float shotDamage = 5f;
-        [Tooltip("Schussrate innerhalb eines Stosses (Schuesse/Sek).")]
+        [Tooltip("Firing rate within a burst (shots/sec).")]
         public float shotsPerSecond = 12f;
-        [Tooltip("Reserve-Munition (bei 0 stoppt der Beschuss).")]
+        [Tooltip("Reserve ammunition (at 0, firing stops).")]
         public float totalAmmo = 250f;
-        [Tooltip("Welche Sphere-Kollisionen (Capsule/Collider) als Zielobjekte dienen.")]
+        [Tooltip("Which sphere collisions (Capsule/Collider) serve as target objects.")]
         public bool ignoreWalls = false;
 
-        [Header("Raketenunterstuetzung")]
+        [Header("Rocket Support")]
         public bool enableRocketSupport = true;
         public GameObject rocketPrefab;
         public Transform rocketMuzzle;
@@ -56,10 +56,10 @@ namespace WAD.Entities
         [Min(0f)] public float rocketExplosionRadius = 7f;
         [Min(0f)] public float rocketExplosionDamage = 90f;
         [Range(0f, 1f)] public float rocketHomingStrength = 0.65f;
-        [Tooltip("Bei einer aktiven Extraktion steht die Unterstuetzung unbegrenzt zur Verfuegung.")]
+        [Tooltip("During an active extraction, support ammunition is unlimited.")]
         public bool unlimitedAmmoDuringExtraction = true;
 
-        [Header("Passagier-Maschinengewehr")]
+        [Header("Passenger Machine Gun")]
         public Transform sideGunMuzzle;
         public Vector3 sideGunLocalOffset = new Vector3(3f, 1f, 0f);
         public KeyCode sideGunFireKey = KeyCode.Mouse0;
@@ -69,24 +69,24 @@ namespace WAD.Entities
         [Min(0)] public int sideGunAmmo = 500;
         public LayerMask sideGunLayers = ~0;
 
-        [Header("Trace-Impakt")]
-        [Tooltip("Kleines Prefab, das beim Treffer kurz auf dem Ziel erscheint (optional). Leer = kein Trace-Impakt.")]
+        [Header("Tracer Impact")]
+        [Tooltip("Small prefab briefly shown on the target when hit (optional). Empty = no tracer impact.")]
         public GameObject tracerImpactPrefab;
 
         [Header("Audio")]
-        [Tooltip("Schuss-Sound der Bordkanone. 3D abgespielt am Heli -> der Spieler hoert, aus welcher Richtung die Feuerunterstuetzung kommt.")]
+        [Tooltip("Gunshot sound for the onboard cannon. Played in 3D at the helicopter, so the player can hear which direction fire support is coming from.")]
         public AudioClip gunshotSound;
-        [Tooltip("Min. Sekunden zwischen zwei Schuss-Sounds (verhindert ueberladene Salven).")]
+        [Tooltip("Minimum seconds between gunshot sounds (prevents overlapping volleys).")]
         public float gunshotSoundInterval = 0.09f;
         [Range(0f, 1f)] public float gunshotVolume = 0.6f;
 
-        [Header("Referenzen")]
-        [Tooltip("Der Spieler. Leer = automatisch gesucht.")]
+        [Header("References")]
+        [Tooltip("The player. Empty = found automatically.")]
         public Transform player;
-        [Header("Zielvorgabe (Insurgency-Gruppe)")]
-        [Tooltip("Nur diese Gegner werden bevorzugt beschossen (zugewiesen vom Heli-Controller nach dem Raketen-Anruf). Leer = alle nahen Feinde.")]
+        [Header("Target Override (Insurgency Group)")]
+        [Tooltip("Only these enemies are preferred targets (assigned by the helicopter controller after the rocket call). Empty = all nearby enemies.")]
         public List<EnemyController> targetOverride = new List<EnemyController>();
-        [Tooltip("Reichweite fuer 'targetOverride' (meist groesser als engagementRadius, damit der Heli die angreifende Gruppe auch staendig/aus der Hoehe trifft).")]
+        [Tooltip("Range for 'targetOverride' (usually larger than engagementRadius so the helicopter can continuously engage the attacking group from altitude).")]
         public float overrideEngagementRadius = 220f;
 
         private Transform root;

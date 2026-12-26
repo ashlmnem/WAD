@@ -19,7 +19,7 @@ namespace WAD.Inventory
 
             if (weaponHolder.equippedWeapons.Count == 0)
             {
-                weaponListText.text = "Keine Waffen ausgerüstet";
+                weaponListText.text = "No weapons equipped";
                 return;
             }
 

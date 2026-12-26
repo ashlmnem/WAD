@@ -215,8 +215,8 @@ MonoBehaviour:
   magazineCatalog: {fileID: 0}
   catalogListContent: {fileID: 0}
   filterCatalogToWeapon: 1
-  noMagazineLabel: Kein Magazin geladen
-  noReserveLabel: Keine Reserve-Magazine
+  noMagazineLabel: No magazine loaded
+  noReserveLabel: No reserve magazines
   capacityUnknown: '-'
 --- !u!82 &106956131961202373
 AudioSource:

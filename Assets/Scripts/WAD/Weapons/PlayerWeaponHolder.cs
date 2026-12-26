@@ -13,7 +13,7 @@ namespace WAD.Weapons
     /// </summary>
     public class PlayerWeaponHolder : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public Transform weaponSocket;
         public TarkovMovementController movementController;
         public Camera playerCamera;
@@ -21,13 +21,13 @@ namespace WAD.Weapons
         [Header("Slot 3 - Cassette")]
         [Tooltip("Child transform under which the held cassette prefab is placed.")]
         public Transform cassetteSocket;
-        [Tooltip("Optional. Wird fuer Blindfeuer an die Waffe durchgereicht; falls leer, wird es gesucht.")]
+        [Tooltip("Optional. Passed to the weapon for blind fire; if empty, it is searched for.")]
         public PlayerLean playerLean;
 
         [Header("Slots")]
         public int maxWeaponSlots = 2;
 
-        [Header("Ausgeruestete Waffen")]
+        [Header("Equipped Weapons")]
         public List<WeaponController> equippedWeapons = new List<WeaponController>();
         private int activeWeaponIndex = -1;
         private int weaponIndexBeforeCassette = -1;
@@ -81,7 +81,7 @@ namespace WAD.Weapons
             var active = equippedWeapons[activeWeaponIndex];
             if (active == null)
             {
-                Debug.LogWarning($"[PlayerWeaponHolder] Leerer Eintrag in 'Equipped Weapons' an Index {index} - bitte im Inspector bereinigen.");
+                Debug.LogWarning($"[PlayerWeaponHolder] Empty entry in 'Equipped Weapons' at index {index} - please clean it up in the Inspector.");
                 return;
             }
             active.gameObject.SetActive(true);
@@ -211,7 +211,7 @@ namespace WAD.Weapons
             }
             else
             {
-                Debug.LogWarning($"[PlayerWeaponHolder:{name}] 'Weapon Socket' ist nicht zugewiesen - die Waffe bleibt an ihrer aktuellen Position.", this);
+                Debug.LogWarning($"[PlayerWeaponHolder:{name}] 'Weapon Socket' is not assigned - the weapon remains at its current position.", this);
             }
             weapon.gameObject.SetActive(false);
             weapon.SetEquipped(true); // from now on, it reacts to input once activated

@@ -6,9 +6,9 @@ namespace WAD.Procedural
     [System.Serializable]
     public class LootTableEntry
     {
-        [Tooltip("EntitySO, AmmoTypeSO oder ItemSO - alle implementieren IInventoryItem")]
+        [Tooltip("EntitySO, AmmoTypeSO, or ItemSO - all implement IInventoryItem")]
         public UnityEngine.Object itemAsset;
-        [Tooltip("Relatives Gewicht - hoeher = haeufiger")]
+        [Tooltip("Relative weight - higher is more common")]
         public float weight = 1f;
         public int minQuantity = 1;
         public int maxQuantity = 1;

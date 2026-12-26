@@ -11,13 +11,13 @@ namespace WAD.ShootingRange
     /// </summary>
     public class ShootingRangeTarget : MonoBehaviour, IDamageable
     {
-        [Header("Reaktion")]
+        [Header("Response")]
         public Transform visualPivot; // the tipping model (child object)
         public float fallDuration = 0.2f;
         public float resetAfterSeconds = 3f;
         public AudioClip hitSound;
 
-        [Header("Treffer-Statistik (fuer HUD/Auswertung)")]
+        [Header("Hit Statistics (for HUD/results)")]
         public int totalHits;
         public float lastHitDamage;
 
@@ -43,7 +43,7 @@ namespace WAD.ShootingRange
         {
             totalHits++;
             lastHitDamage = amount;
-            Debug.Log($"[ShootingRangeTarget:{gameObject.name}] Treffer registriert! Schaden: {amount}, isDown={isDown}, visualPivot={(visualPivot != null ? visualPivot.name : "NULL")}");
+            Debug.Log($"[ShootingRangeTarget:{gameObject.name}] Hit registered! Damage: {amount}, isDown={isDown}, visualPivot={(visualPivot != null ? visualPivot.name : "NULL")}");
             OnHit?.Invoke(this);
 
             if (audioSource != null && hitSound != null) audioSource.PlayOneShot(hitSound);

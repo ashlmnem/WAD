@@ -18,19 +18,19 @@ namespace WAD.Player
     [RequireComponent(typeof(AudioSource))]
     public class PlayerAudio : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public TarkovMovementController movementController;
         public PlayerHealth playerHealth;
         public CharacterController characterController;
-        [Tooltip("Zentrale Feedback-Station. Leer = automatisch auf diesem Objekt gesucht.")]
+        [Tooltip("Central feedback controller. Empty = searched for automatically on this object.")]
         public ActionFeedbackPlayer feedback;
 
-        [Header("Schritte")]
+        [Header("Steps")]
         public AudioClip[] footstepSoundsWalk;
         public AudioClip[] footstepSoundsSprint;
         public float walkStepInterval = 0.5f;
         public float sprintStepInterval = 0.32f;
-        [Header("AI-Hoerbarkeit")]
+        [Header("AI Audibility")]
         [Min(0f)] public float walkNoiseRadius = 22f;
         [Min(0f)] public float sprintNoiseRadius = 60f;
         [Min(0f)] public float crouchNoiseRadius = 10f;

@@ -16,50 +16,50 @@ namespace WAD.Weapons
     /// </summary>
     public class MagazineWorldSpawner : MonoBehaviour
     {
-        [Header("Quelle")]
+        [Header("Source")]
         [Tooltip("Procedural grid to wait for before searching for ground. Empty = find one in the scene.")]
         public ProceduralGridGenerator gridGenerator;
         [Min(0f)] public float worldReadyTimeout = 8f;
-        [Tooltip("Katalog aller Magazin-Typen. Leer = automatisch gesucht.")]
+        [Tooltip("Catalog of all magazine types. Empty = search automatically.")]
         public MagazineCatalogSO magazineCatalog;
-        [Tooltip("Alternativ: feste Liste von Magazin-Typen (überstimmt den Katalog)")]
+        [Tooltip("Alternative: fixed list of magazine types (overrides the catalog)")]
         public List<MagazineTypeSO> specificMagazineTypes = new List<MagazineTypeSO>();
 
-        [Header("Menge")]
-        [Tooltip("Wie viele Magazine im Level erscheinen")]
+        [Header("Count")]
+        [Tooltip("How many magazines appear in the level")]
         public Vector2Int spawnCountRange = new Vector2Int(4, 8);
         [Min(0)] public int maxSpawnCount = 64;
 
-        [Header("Platzierung")]
+        [Header("Placement")]
         public Transform spawnAreaCenter;
         public float spawnAreaRadius = 300f;
-        [Tooltip("Mindestabstand zum Spieler beim Start")]
+        [Tooltip("Minimum distance from the player at the start")]
         public float minDistanceFromPlayer = 20f;
-        [Tooltip("Mindestabstand zwischen zwei Magazinen")]
+        [Tooltip("Minimum distance between two magazines")]
         public float minDistanceBetweenMagazines = 8f;
-        [Tooltip("Maximale Steigung des Untergrunds (Grad)")]
+        [Tooltip("Maximum ground slope (degrees)")]
         public float maxGroundSlope = 30f;
-        [Tooltip("Damit das Magazin nicht im Boden versinkt")]
+        [Tooltip("Prevents the magazine from sinking into the ground")]
         public float heightAboveGround = 0.1f;
 
-        [Header("Bodensuche")]
+        [Header("Ground Search")]
         public LayerMask groundLayers = ~0;
         public float raycastStartHeight = 150f;
         public int placementAttempts = 40;
 
-        [Header("Kaliber-Filter (optional)")]
-        [Tooltip("Nur Magazine dieser Kaliber platzieren. Leer = alle.")]
+        [Header("Caliber Filter (optional)")]
+        [Tooltip("Place only magazines of these calibers. Empty = all.")]
         public List<AmmoTypeSO> allowedCalibers = new List<AmmoTypeSO>();
-        [Tooltip("Nur Magazine dieser Grobklassen platzieren. Leer = alle.")]
+        [Tooltip("Place only magazines of these broad classes. Empty = all.")]
         public List<MagazineClass> allowedClasses = new List<MagazineClass>();
 
-        [Header("Inhalt")]
-        [Tooltip("Magazine mit zufälligem Füllstand erzeugen (-1 = immer voll)")]
+        [Header("Contents")]
+        [Tooltip("Create magazines with random fill levels (-1 = always full)")]
         public bool randomRounds = false;
         [Range(0f, 1f)] public float minFillFraction = 0.3f;
 
-        [Header("Zufall")]
-        [Tooltip("Fester Seed für reproduzierbare Platzierung. 0 = zufällig.")]
+        [Header("Random")]
+        [Tooltip("Fixed seed for reproducible placement. 0 = random.")]
         public int randomSeed = 0;
         public bool parentToThis = true;
         public bool logPlacements = false;
@@ -111,15 +111,15 @@ namespace WAD.Weapons
             SpawnMagazines();
         }
 
-        [ContextMenu("Magazine jetzt spawnen")]
+        [ContextMenu("Spawn Magazines Now")]
         public void SpawnMagazines()
         {
             if (magazineCatalog == null) magazineCatalog = MagazineCatalogSO.Instance;
             if (specificMagazineTypes == null) specificMagazineTypes = new List<MagazineTypeSO>();
             if (magazineCatalog == null && specificMagazineTypes.Count == 0)
             {
-                Debug.LogWarning($"[MagazineWorldSpawner:{name}] Weder Katalog noch feste Magazin-Typen zugewiesen - es wird nichts erzeugt. " +
-                                 "Bitte 'Magazine Catalog' im Inspector setzen.");
+                Debug.LogWarning($"[MagazineWorldSpawner:{name}] Neither a catalog nor fixed magazine types are assigned - nothing will be created. " +
+                                 "Please set 'Magazine Catalog' in the Inspector.");
                 return;
             }
 
@@ -132,7 +132,7 @@ namespace WAD.Weapons
             var pool = BuildPool();
             if (pool.Count == 0)
             {
-                Debug.LogWarning($"[MagazineWorldSpawner:{name}] Der Magazin-Pool ist leer (Kaliber-/Klassenfilter zu streng?).");
+                Debug.LogWarning($"[MagazineWorldSpawner:{name}] The magazine pool is empty (are the caliber/class filters too strict?).");
                 return;
             }
 
@@ -157,7 +157,7 @@ namespace WAD.Weapons
                 spawned++;
             }
 
-            Debug.Log($"[MagazineWorldSpawner:{name}] {spawned} von {count} Magazinen platziert.");
+            Debug.Log($"[MagazineWorldSpawner:{name}] Placed {spawned} of {count} magazines.");
         }
 
         /// <summary> Builds the selection list from the catalog or fixed list, including filters. </summary>
@@ -223,7 +223,7 @@ namespace WAD.Weapons
                 pickup.currentRounds = -1; // full
             }
 
-            if (logPlacements) Debug.Log($"[MagazineWorldSpawner] '{type.displayName}' platziert bei {position}.");
+            if (logPlacements) Debug.Log($"[MagazineWorldSpawner] '{type.displayName}' placed at {position}.");
 
             return instance;
         }

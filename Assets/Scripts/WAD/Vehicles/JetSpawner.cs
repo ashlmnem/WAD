@@ -17,45 +17,45 @@ namespace WAD.Vehicles
     public class JetSpawner : MonoBehaviour
     {
         [Header("Jets")]
-        [Tooltip("Basis-Prefab(s) des reparierbaren Jets. Bei mehreren wird zufaellig gewaehlt.")]
+        [Tooltip("Base prefab(s) for the repairable jet. Multiple prefabs are chosen randomly.")]
         public GameObject[] jetPrefabs = System.Array.Empty<GameObject>();
 
-        [Tooltip("Wie viele Jets in diesem Level erscheinen (zufaellige Anzahl zwischen Min und Max)")]
+        [Tooltip("How many jets appear in this level (random number between Min and Max)")]
         public Vector2Int spawnCountRange = new Vector2Int(1, 2);
         [Tooltip("Procedural grid to wait for before searching for ground. Empty = find one in the scene.")]
         public ProceduralGridGenerator gridGenerator;
         [Min(0f)] public float worldReadyTimeout = 8f;
 
-        [Header("Platzierung")]
-        [Tooltip("Mittelpunkt der Zufallssuche. Leer = dieses Objekt.")]
+        [Header("Placement")]
+        [Tooltip("Center of the random search. Empty = this object.")]
         public Transform spawnAreaCenter;
-        [Tooltip("Radius um das Zentrum, in dem Jets platziert werden")]
+        [Tooltip("Radius around the center in which jets are placed")]
         public float spawnAreaRadius = 400f;
-        [Tooltip("Mindestabstand zum Spieler beim Start (Jets sollen gesucht werden)")]
+        [Tooltip("Minimum distance from the player at startup (jets should be discoverable)")]
         public float minDistanceFromPlayer = 80f;
-        [Tooltip("Mindestabstand zwischen zwei Jets")]
+        [Tooltip("Minimum distance between two jets")]
         public float minDistanceBetweenJets = 60f;
-        [Tooltip("Maximale Steigung, auf der ein Jet stehen darf (Grad)")]
+        [Tooltip("Maximum slope on which a jet may stand (degrees)")]
         public float maxGroundSlope = 12f;
 
-        [Header("Bodensuche")]
-        [Tooltip("Layer, auf denen der Boden gesucht wird")]
+        [Header("Ground Search")]
+        [Tooltip("Layers on which the ground is searched")]
         public LayerMask groundLayers = ~0;
-        [Tooltip("Aus wie grosser Hoehe nach unten gesucht wird")]
+        [Tooltip("Height from which the raycast searches downward")]
         public float raycastStartHeight = 200f;
-        [Tooltip("Hoehe des Jet-Wurzelpunkts ueber dem gefundenen Untergrund")]
+        [Tooltip("Height of the jet root point above the found ground")]
         public float heightAboveGround = 0.4f;
-        [Tooltip("Maximale Anzahl Versuche pro Jet")]
+        [Tooltip("Maximum number of attempts per jet")]
         public int placementAttempts = 60;
 
-        [Header("Zufall")]
-        [Tooltip("Fester Seed fuer reproduzierbare Platzierung. 0 = zufaellig.")]
+        [Header("Randomness")]
+        [Tooltip("Fixed seed for reproducible placement. 0 = random.")]
         public int randomSeed = 0;
-        [Tooltip("Sollen die Jets als Kinder dieses Objekts erzeugt werden?")]
+        [Tooltip("Should the jets be created as children of this object?")]
         public bool parentToThis = true;
 
-        [Header("Ersatzteile pro Jet")]
-        [Tooltip("Seed-Bereich fuer die zufaelligen Reparaturanforderungen der Jets")]
+        [Header("Spare Parts per Jet")]
+        [Tooltip("Seed range for the jets' random repair requirements")]
         public Vector2Int repairSeedRange = new Vector2Int(1, 999999);
 
         [Header("Debug")]
@@ -110,12 +110,12 @@ namespace WAD.Vehicles
         }
 
         /// <summary>Can also be triggered manually (for example, by a button or key).</summary>
-        [ContextMenu("Jets jetzt spawnen")]
+        [ContextMenu("Spawn Jets Now")]
         public void SpawnJets()
         {
             if (jetPrefabs == null || jetPrefabs.Length == 0)
             {
-                Debug.LogWarning($"[JetSpawner:{name}] Keine Jet-Prefabs zugewiesen - es wird nichts erzeugt.");
+                Debug.LogWarning($"[JetSpawner:{name}] No jet prefabs assigned - nothing will be created.");
                 return;
             }
 
@@ -154,16 +154,16 @@ namespace WAD.Vehicles
                     placedPositions.Add(position);
                     spawned++;
 
-                    if (logPlacements) Debug.Log($"[JetSpawner] Jet {i + 1}/{count} platziert bei {position}.");
+                    if (logPlacements) Debug.Log($"[JetSpawner] Jet {i + 1}/{count} placed at {position}.");
                 }
                 else if (logPlacements)
                 {
-                    Debug.LogWarning($"[JetSpawner] Kein gueltiger Platz fuer Jet {i + 1}/{count} gefunden " +
-                                     "(Radius erhoehen, Bodenlayer pruefen oder minDistanceFromPlayer senken).");
+                    Debug.LogWarning($"[JetSpawner] No valid placement found for jet {i + 1}/{count}. " +
+                                     "Increase the radius, check ground layers, or lower minDistanceFromPlayer.");
                 }
             }
 
-            Debug.Log($"[JetSpawner:{name}] {spawned} von {count} Jets erzeugt.");
+            Debug.Log($"[JetSpawner:{name}] Created {spawned} of {count} jets.");
         }
 
         private GameObject SelectValidPrefab(System.Random rng)

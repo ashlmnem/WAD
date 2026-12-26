@@ -12,11 +12,11 @@ namespace WAD.Audio
     {
         public static MusicManager Instance { get; private set; }
 
-        [Header("Audio-Quellen (im Inspector 2x AudioSource-Komponenten anlegen)")]
+        [Header("Audio Sources (add 2 AudioSource components in the Inspector)")]
         public AudioSource sourceA;
         public AudioSource sourceB;
 
-        [Header("Einstellungen")]
+        [Header("Settings")]
         public float crossfadeDuration = 2.5f;
         [Range(0f, 1f)] public float musicVolume = 0.6f;
 

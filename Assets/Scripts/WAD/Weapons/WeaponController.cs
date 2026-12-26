@@ -70,105 +70,105 @@ namespace WAD.Weapons
         public Vector3 modelRotationOffsetEuler = Vector3.zero;
 
         [Header("Canted Aiming - Key B")]
-        [Tooltip("WeaponSocket, der beim canted Aiming gekippt wird. Leer = automatisch der Parent der Waffe (wird von PlayerWeaponHolder gesetzt).")]
+        [Tooltip("WeaponSocket tilted during canted aiming. Empty = automatically use the weapon parent (set by PlayerWeaponHolder).")]
         public Transform weaponSocket;
-        [Tooltip("Seitlicher Kippwinkel in Grad, um den die Waffe beim canted Aiming rotiert wird. 45 = klassische canted-Ausrichtung fuer eine Waffe mit Seitenlaser/Marke.")]
+        [Tooltip("Sideways tilt angle in degrees used for canted aiming. 45 = classic canted alignment for a weapon with a side laser/marker.")]
         [Range(0f, 90f)] public float cantedAimAngleDegrees = 45f;
-        [Tooltip("Während des canted Aiming deaktiviert, wird die Barrel-to-Crosshair-Korrektur (Hipfire-Adjustment) AUS und es wird entlang der echten (gekippten) Laufachse geschossen, damit Kugeln dem Laser folgen. Standard AUS (false), damit die Hipfire-Zielpräzision auch im canted Modus auf das Fadenkreuz konvergiert; da eine reine Rollung um die Laufachse die Schussrichtung nicht aendert, bleibt die Korrektur dort sinnvoll.")]
+        [Tooltip("While canted aiming is active, the barrel-to-crosshair correction (hip-fire adjustment) is disabled and shots follow the actual tilted barrel axis so bullets follow the laser. Default OFF (false) keeps hip-fire aim precision converging on the reticle in canted mode; since pure roll around the barrel axis does not change shot direction, the correction remains useful there.")]
         public bool cantedSuppressesMuzzleAlignment = false;
-        [Tooltip("Geschwindigkeit, mit der die Waffe in die canted-Ausrichtung kippt (groesser = steifer).")]
+        [Tooltip("Speed at which the weapon tilts into canted alignment (higher = stiffer).")]
         public float cantedAimSmooth = 12f;
-        [Tooltip("Taste, die das canted Aiming umschaltet.")]
+        [Tooltip("Key that toggles canted aiming.")]
         public KeyCode cantedAimKey = KeyCode.B;
-        [Tooltip("Taste fuer das Nachladen der Kammer bei Bolzen-Nachladewaffen (war B, jetzt X, damit B fuer canted Aiming frei ist).")]
+        [Tooltip("Key for chamber loading on bolt-action weapons (previously B, now X so B is available for canted aiming).")]
         public KeyCode boltCycleKey = KeyCode.X;
 
         [Header("Wall/Corner Reaction (Weapon Tuck + Corner Peek)")]
-        [Tooltip("Sobald ein Wand-Collider in den Halte-Vorraum der Waffe ragt, wird die Waffe in die untere Ecke (rechts/unten) gezogen und der Lauf dorthin abgesenkt, statt hochgehoben und zum Himmel gedreht zu werden. Behebt, dass der Lauf bei sehr naher Wand zur Kamera/Gesicht zeigt oder durch die Wand scheint.")]
+        [Tooltip("When a wall collider enters the weapon's handling area, pulls the weapon into the lower corner (right/down) and lowers the barrel instead of raising it toward the sky. Prevents the barrel from pointing at the camera/face or through a very close wall.")]
         public bool useWallReaction = true;
-        [Tooltip("Soll die Ecke-Peek-Funktion aktiv sein? Beim Nahekommen eines Ecke/Wandkante ragt der Lauf automatisch um die Kante herum (seitlich verschoben + angestellt), sodass das blinde Schiessen um die Ecke moeglich ist.")]
+        [Tooltip("Enable the corner-peek function? Near a corner or wall edge, the barrel automatically reaches around it (shifted sideways and tilted), allowing blind fire around the corner.")]
         public bool useCornerPeek = true;
-        [Tooltip("Wie weit (m) von der Kamera nach vorne auf eine Wand geprueft wird. Je groesser, desto frueher reagiert die Waffe.")]
+        [Tooltip("Distance (m) in front of the camera checked for a wall. Larger values make the weapon react earlier.")]
         [Min(0.3f)] public float wallProbeDistance = 1.3f;
-        [Tooltip("Radius (m) der Sonden-Collider, damit auch sich seitlich ueberlappende Wandflaechen (Treppen, Kisten) erfasst werden.")]
+        [Tooltip("Radius (m) of probe colliders so sideways-overlapping wall surfaces (stairs, crates) are detected.")]
         [Min(0.05f)] public float wallProbeRadius = 0.22f;
-        [Tooltip("Layer, die als Wand gelten (Standard = alle ausser Ignore-Raycast = eigener Layer 2).")]
+        [Tooltip("Layers treated as walls (default = all except Ignore Raycast = custom layer 2).")]
         public LayerMask wallLayers = ~0;
-        [Tooltip("Ab welcher Vorwaerts-Reaktionsstaerke (0..1) die Waffe in die untere Ecke gezogen wird. 0 = schon bei kleinstem Wandkontakt.")]
+        [Tooltip("Forward reaction strength (0..1) at which the weapon is pulled into the lower corner. 0 = even with the slightest wall contact.")]
         [Range(0f, 1f)] public float tuckThreshold = 0.45f;
-        [Tooltip("Wie weit die Waffe beim Ecke-Tuck nach unten in die untere Ecke gefahren wird (m).")]
+        [Tooltip("How far the weapon moves down into the lower corner during corner tuck (m).")]
         [Min(0f)] public float tuckDownAmount = 0.22f;
-        [Tooltip("Wie weit die Waffe beim Ecke-Tuck seitlich in die Ecke geschoben wird (m).")]
+        [Tooltip("How far the weapon moves sideways into the corner during corner tuck (m).")]
         [Min(0f)] public float tuckSideAmount = 0.16f;
-        [Tooltip("Masse, wie stark der Lauf beim Ecke-Tuck nach unten/schraeg geneigt wird (0..1).")]
+        [Tooltip("Measure of how strongly the barrel is tilted down/diagonally during corner tuck (0..1).")]
         [Range(0f, 1f)] public float tuckPitchAmount = 0.65f;
-        [Tooltip("Seitlicher Winkel (Grad) vom Blick nach links/vorn bzw. rechts/vorn, unter dem die Ecke-Sonden auslaufen. Bestimmt, ab wann eine Kante seitlich als 'Ecke' gilt.")]
+        [Tooltip("Side angle (degrees) from the forward view toward left/front or right/front used for corner probes. Determines when a side edge counts as a 'corner'.")]
         [Range(10f, 60f)] public float cornerProbeAngle = 32f;
-        [Tooltip("Wie weit die Waffe beim Corner-Peek seitlich um die Kante herumgeschoben wird (m).")]
+        [Tooltip("How far the weapon shifts sideways around the edge during corner peek (m).")]
         [Min(0f)] public float peekSideAmount = 0.28f;
-        [Tooltip("Gewuenster Mindestabstand der Waffe von einer frontal erkannten Wand.")]
+        [Tooltip("Desired minimum distance of the weapon from a wall detected directly ahead.")]
         [Min(0f)] public float wallClearanceDistance = 0.8f;
-        [Tooltip("Maximale Rueckwaertsbewegung des WeaponSockets zur Wandvermeidung.")]
+        [Tooltip("Maximum backward movement of the WeaponSocket for wall avoidance.")]
         [Min(0f)] public float maxWallPullback = 0.65f;
-        [Tooltip("Abstand um MuzzlePoint, in dem ein echter Wand-Collider als Kontakt gilt.")]
+        [Tooltip("Distance around MuzzlePoint within which a real wall collider counts as contact.")]
         [Min(0.005f)] public float muzzleWallRadius = 0.035f;
-        [Tooltip("Zusatzlicher Socket-Abstand, wenn MuzzlePoint direkt in Geometrie steckt.")]
+        [Tooltip("Additional socket offset when MuzzlePoint is directly inside geometry.")]
         [Min(0f)] public float muzzleWallPullback = 0.45f;
-        [Tooltip("Wie stark der Lauf beim Corner-Peek in die Umgebungskante (seitlich) angestellt wird (0..1).")]
+        [Tooltip("How strongly the barrel is angled toward the surrounding edge sideways during corner peek (0..1).")]
         [Range(0f, 1f)] public float peekTiltAmount = 0.9f;
-        [Tooltip("Waehrend einer aktiven Wand-/Ecken-Reaktion wird die Barrel-to-Crosshair-Korrektur DEAKTIVIERT, damit der Lauf um die Ecke (und nicht zur Bildmitte) zeigen bleibt.")]
+        [Tooltip("During an active wall/corner reaction, the barrel-to-crosshair correction is DISABLED so the barrel remains pointed around the corner rather than at the screen center.")]
         public bool suppressMuzzleAlignWhenReacting = true;
-        [Tooltip("Wie schnell die Waffe beim Nahekommen/Entfernen reagiert (je groesser desto steifer).")]
+        [Tooltip("How quickly the weapon reacts as the player approaches/leaves (higher = stiffer).")]
         public float wallReactionSmooth = 10f;
 
         [Header("Firing Aim Correction")]
-        [Tooltip("Hae lt den aktiven Optik- oder Eisenzielpunkt waehrend eines Schussclips auf der Kameramittellinie.")]
+        [Tooltip("Keeps the active optic or iron-sight aim point on the camera centerline during a firing clip.")]
         public bool keepAimPointAlignedDuringFire = true;
         [Min(0f)] public float fireAimCorrectionDuration = 0.25f;
         [Min(0f)] public float maxFireAimCorrection = 0.35f;
 
         [Header("Animation Composition (Scripted + Procedural Simultaneously)")]
-        [Tooltip("Wie stark der prozedurale Waffen-Offset (Idle/Wippen aus dem Profile) gedämpft wird, solange ein Scripted-Clip läuft (Nachladen, Inspect etc.). 1 = volle Stärke, 0 = pausiert. Beide laufen weiterhin GLEICHZEITIG, der Offset liegt einfach über dem Clip.")]
+        [Tooltip("How strongly the procedural weapon offset (idle/bobbing from the profile) is damped while a scripted clip is running (reload, inspect, etc.). 1 = full strength, 0 = paused. Both still run simultaneously; the offset simply overlays the clip.")]
         [Range(0f, 1f)]
         public float proceduralScaleDuringScriptedClip = 0.5f;
-        [Tooltip("Prozeduraler Offset während eines aktiven Scripted-Clips vollständig AUF den Clip legen (empfohlen) oder komplett überspringen.")]
+        [Tooltip("Apply the procedural offset completely to the clip during an active scripted clip (recommended), or skip it entirely.")]
         public bool applyProceduralOnTopOfScriptedClip = true;
 
         [Header("ADS Alignment (XM607-Style)")]
-        [Tooltip("Standard-Zielpunkt (Kimme/Korn), falls keine Optik mit eigenem 'ADS_AimPoint' montiert ist - Kind-Transform am Waffen-Root. WICHTIG: bei JEDER Waffe zuweisen, nicht nur bei Waffen mit Optik!")]
+        [Tooltip("Default aim point (rear/front sight) when no optic with its own 'ADS_AimPoint' is mounted - child transform on the weapon root. IMPORTANT: assign it to every weapon, not only weapons with optics!")]
         public Transform defaultIronSightAimPoint;
         public float adsPositionLerpSpeed = 10f;
-        [Tooltip("Richtet beim Zielen die Optik seitlich exakt an der Bildmitte aus: der seitliche Anteil des 'ADS_AimPoint' wird verworfen und durch die Mittellinie des Optik-Modells ersetzt. Behebt, dass die Waffe seitlich versetzt wirkt, wenn der Aim Point im Optik-Prefab um Millimeter neben der Mitte sitzt. Nur aktivieren, wenn der Optik-Montagepunkt der Waffe auf ihrer Mittellinie liegt.")]
+        [Tooltip("Aligns the optic exactly to the screen center sideways while aiming: the sideways component of 'ADS_AimPoint' is discarded and replaced by the optic model's centerline. Prevents the weapon from appearing offset when the aim point is a few millimeters away from the center in the optic prefab. Enable only if the weapon optic mount is on the weapon centerline.")]
         public bool autoCenterOpticLaterally = true;
-        [Tooltip("Dreht die Waffe beim Zielen exakt in Blickrichtung der Kamera (Visierachse = Kamera-Vorwaerts, Oben = Kamera-Oben). Mesh-Frame der Waffen: +Y vor, +Z oben.")]
+        [Tooltip("Rotates the weapon exactly toward the camera viewing direction while aiming (sight axis = camera forward, up = camera up). Weapon mesh frame: +Y forward, +Z up.")]
         public bool alignRotationOnADS = true;
-        [Tooltip("Achse des Modells (im Modell-Root-Raum), die beim Zielen nach VORN zeigen soll (= Visierlinie/Laufrichtung). Mesh-Frame der Waffen: +Y.")]
+        [Tooltip("Model axis (in model-root space) that should point forward while aiming (= sight line/barrel direction). Weapon mesh frame: +Y.")]
         public Vector3 sightForwardAxis = Vector3.up;
-        [Tooltip("Achse des Modells (im Modell-Root-Raum), die beim Zielen nach OBEN zeigen soll. Mesh-Frame der Waffen: +Z.")]
+        [Tooltip("Model axis (in model-root space) that should point upward while aiming. Weapon mesh frame: +Z.")]
         public Vector3 sightUpAxis = Vector3.forward;
-        [Tooltip("Sichtfeld (FOV) der Kamera, wenn NICHT gezielt wird. Vorher fest auf 60 verdrahtet.")]
+        [Tooltip("Camera field of view (FOV) when NOT aiming. Previously fixed at 60.")]
         public float hipFOV = 60f;
 
         [Header("Camera Near Clip (prevents weapon clipping while aiming)")]
-        [Tooltip("Kleinstzulaessige Near-Clipping-Plane der Kamera beim Zielen. Wenn die Optik/der Lauf beim ADS naeher als diese Distanz an die Linse reicht, wurde er am Near-Clip abgeschnitten. Ein kleiner Wert (z.B. 0.005-0.02) haelt die Waffe sichtbar, ohne sie durch die Near-Plane zu clippen.")]
+        [Tooltip("Minimum allowed camera near-clipping plane while aiming. If the optic/barrel comes closer to the lens than this distance during ADS, it was clipped by the near plane. A small value (for example, 0.005-0.02) keeps the weapon visible without clipping through the near plane.")]
         [Min(0.001f)] public float safeNearClipPlane = 0.01f;
-        [Tooltip("Near-Clipping-Plane, auf die zurueckgesetzt wird, wenn nicht mehr gezielt wird (Basiswert der Kamera).")]
+        [Tooltip("Near-clipping plane restored when aiming ends (camera base value).")]
         [Min(0.001f)] public float hipNearClipPlane = 0.3f;
 
         [Header("Muzzle/Aim Precision (Barrel-to-Crosshair)")]
-        [Tooltip("Aktiviert das System: Die Kamera definiert jeden Frame einen Zielpunkt (dort, wo die Bildmitte hinzeigt), und die Waffe wird so um einen Haltepunkt gedreht, dass die Mündung (MuzzlePoint, Laufachse) EXAKT auf diesen Punkt zielt. Schüsse kommen dann aus dem Lauf, treffen aber genau die Bildmitte statt daneben zu parasallaxen.")]
+        [Tooltip("Enables the system: the camera defines a target point every frame (where the screen center is aimed), and the weapon rotates around a hold point so the muzzle (MuzzlePoint, barrel axis) points exactly at that point. Shots originate from the barrel and hit the screen center instead of being offset by parallax.")]
         public bool enableMuzzleAlignment = true;
-        [Tooltip("Distanz, bis zu der der Zielpunkt gesucht wird. Trifft die Bildmitte eine Wand/etwas innerhalb dieser Reichweite, wird der Trefferpunkt genommen; sonst der Punkt in dieser Entfernung entlang des Blickstrahls.")]
+        [Tooltip("Distance used to search for the target point. If the screen center hits a wall or another surface within this range, that hit point is used; otherwise, the point at this distance along the view ray is used.")]
         [Min(2f)] public float muzzleAlignDistance = 30f;
-        [Tooltip("Maximaler Drehwinkel (Grad), den die Waffe aus ihrer Ruhepose auf den Zielpunkt nachführen darf. 0 = unbegrenzt.")]
+        [Tooltip("Maximum rotation angle (degrees) the weapon may apply from its rest pose toward the target point. 0 = unlimited.")]
         [Min(0f)] public float muzzleAlignMaxAngle = 0f;
-        [Tooltip("Laufrichtung-Fallback: lokale Achse des MuzzlePoint, wenn kein Modell-Root aufloesbar ist. Die primäre Quelle ist die Visierlinie des Modell-Roots (sightForwardAxis, Konvention +Y).")]
+        [Tooltip("Barrel-direction fallback: local axis of MuzzlePoint if no model root can be resolved. The primary source is the model-root sight line (sightForwardAxis, convention +Y).")]
         public Vector3 muzzleForwardLocalAxis = Vector3.up;
-        [Tooltip("Verdrahtet einen automatischen Selbsttest: der prüft über mehrere Frames, ob der Bildmittelpunkt-Strahl und der Laufstrahl (aus dem MuzzlePoint) am selben Punkt enden, und loggt den Winkelfehler. NUR zum Debuggen - im Build aus.")]
+        [Tooltip("Enables an automatic self-test that checks over several frames whether the screen-center ray and barrel ray from MuzzlePoint end at the same point, then logs the angular error. Debug only - disable in builds.")]
         public bool enableMuzzleAccuracySelfTest = false;
-        [Tooltip("Layer, die für den Bildmittelpunkt-Zielstrahl gelten (Standard = alles).")]
+        [Tooltip("Layers used by the screen-center aim ray (default = everything).")]
         public LayerMask aimTargetLayers = ~0;
-        [Tooltip("Stärke der Mündungs-Korrektur insgesamt (0..1). 1 = Lauf exakt auf den Zielpunkt, <1 = nur teilweise ausgerichtet.")]
+        [Tooltip("Overall muzzle-correction strength (0..1). 1 = barrel exactly at the target point, <1 = partially aligned.")]
         [Range(0f, 1f)] public float muzzleAlignStrength = 1f;
 
         // --- State ---
@@ -447,7 +447,7 @@ namespace WAD.Weapons
             {
                 if (!loggedMissingWeaponData)
                 {
-                    Debug.LogWarning($"[WeaponController:{gameObject.name}] 'Weapon Data' ist nicht zugewiesen.");
+                    Debug.LogWarning($"[WeaponController:{gameObject.name}] 'Weapon Data' is not assigned.");
                     loggedMissingWeaponData = true;
                 }
                 return;
@@ -932,7 +932,7 @@ namespace WAD.Weapons
             float fullAxisAngle = Vector3.Angle(barrel, desiredDir);
             if (fullAxisAngle > 120f) return;
 
-            // Rotierter Winkel begrenzen? 0 = unbegrenzt erlaubt.
+            // Limit the rotated angle? 0 = unlimited.
             float angle = Vector3.Angle(barrel, desiredDir);
             if (muzzleAlignMaxAngle > 0f && angle > muzzleAlignMaxAngle)
             {
@@ -952,14 +952,14 @@ namespace WAD.Weapons
             // (residual parallax = 0, no floating residual error from pivoting around another hold point).
             Transform parent = transform.parent;
             Vector3 pivotWorld = mz;
-            // Aktuelle Welt-Pose des Roots.
+            // Current world pose of the root.
             Vector3 rootWorldPos = transform.position;
             Quaternion rootWorldRot = transform.rotation;
 
             // strength: damp it visibly through the 0..1 configuration (default 1 = exact).
             Quaternion delta = Quaternion.Slerp(Quaternion.identity, desiredDelta, muzzleAlignStrength);
 
-            // Neue Welt-Rotation um den Pivot:
+            // New world rotation around the pivot:
             Vector3 newPos = pivotWorld + delta * (rootWorldPos - pivotWorld);
             Quaternion newRot = delta * rootWorldRot;
 
@@ -976,7 +976,7 @@ namespace WAD.Weapons
             }
         }
 
-        #region Canted Aiming (Seitlich gekippte Waffe via WeaponSocket)
+        #region Canted Aiming (Sideways-Tilted Weapon via WeaponSocket)
 
         private void ResolveWeaponSocket()
         {
@@ -1069,7 +1069,7 @@ namespace WAD.Weapons
 
             for (int f = 0; f < frames; f++)
             {
-                yield return null; // warte einen Frame (Pose ist fertig komponiert)
+                yield return null; // wait one frame (pose composition is complete)
 
                 if (muzzlePoint == null || playerCamera == null)
                 {
@@ -1092,12 +1092,12 @@ namespace WAD.Weapons
 
                 // Log only every 20 frames to avoid console spam.
                 if (f % 20 == 0)
-                    lastLog = $"[SelbstTest] Frame {f}: Winkelfehler {err:F4}° (daneben am Ziel: {miss * 100f:F2} cm)";
+                    lastLog = $"[SelfTest] Frame {f}: Angular error {err:F4}° (offset at target: {miss * 100f:F2} cm)";
             }
 
-            UnityEngine.Debug.Log($"[MuzzleAlign-SelfTest] FERTIG. Schlimmster Winkelfehler {worstErrorDeg:F5}°; " +
-                                  $"schlimmste Abweichung am Ziel {crosshairMissMeters * 100f:F2} cm.\n" +
-                                  $"IDEAL: < ~0,05° bzw. < 1 cm auf 30 m.\nLetzte Zeile: {lastLog}");
+            UnityEngine.Debug.Log($"[MuzzleAlign-SelfTest] COMPLETE. Worst angular error {worstErrorDeg:F5}°; " +
+                                  $"Worst offset at target {crosshairMissMeters * 100f:F2} cm.\n" +
+                                  $"IDEAL: < ~0.05° or < 1 cm at 30 m.\nLast line: {lastLog}");
             enableMuzzleAccuracySelfTest = false;
         }
 
@@ -1434,7 +1434,7 @@ namespace WAD.Weapons
 
             if (loadedMagazine.ammoType == null)
             {
-                Debug.LogWarning($"[WeaponController:{gameObject.name}] Geladenes Magazin hat keinen 'Ammo Type' zugewiesen.");
+                Debug.LogWarning($"[WeaponController:{gameObject.name}] The loaded magazine has no 'Ammo Type' assigned.");
                 PlayDryFireSound();
                 return;
             }

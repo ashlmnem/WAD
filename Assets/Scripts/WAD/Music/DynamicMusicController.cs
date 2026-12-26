@@ -17,7 +17,7 @@ namespace WAD.Levels
     /// </summary>
     public class DynamicMusicController : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public PlayerHealth playerHealth;
 
         [Header("Tracks")]
@@ -25,9 +25,9 @@ namespace WAD.Levels
         public AudioClip combatTrack;
         public AudioClip lowHealthTrack;
 
-        [Header("Einstellungen")]
+        [Header("Settings")]
         [Range(0f, 1f)] public float lowHealthThreshold = 0.25f;
-        [Tooltip("Wie lange NACH dem letzten Kampfkontakt noch Combat-Musik weiterlaeuft, bevor zurueck zu Idle gewechselt wird")]
+        [Tooltip("How long combat music continues after the last combat contact before returning to idle")]
         public float combatCooldownSeconds = 6f;
         public float checkInterval = 0.5f;
 

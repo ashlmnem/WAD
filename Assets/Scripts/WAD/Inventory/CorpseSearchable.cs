@@ -19,7 +19,7 @@ namespace WAD.Inventory
         [Tooltip("Existing enemy weapon instance. Preserves its randomized attachments and magazine state.")]
         public WeaponController droppedWeaponInstance;
 
-        [Tooltip("Falls du ein fertiges Waffen-Weltmodell-Prefab hast (mit WeaponController drauf)")]
+        [Tooltip("If you have a complete world-model weapon prefab (with WeaponController attached)")]
         public GameObject droppedWeaponWorldPrefab;
 
         private readonly List<(IInventoryItem item, int quantity)> rolledLoot = new List<(IInventoryItem, int)>();
@@ -27,7 +27,7 @@ namespace WAD.Inventory
         private bool hasBeenSearched;
 
         public bool HasWeapon => weaponRolled;
-        public string InteractionPrompt => "F - Durchsuchen";
+        public string InteractionPrompt => "F - Search";
 
         public void Interact(PlayerInteraction interactor)
         {
@@ -144,7 +144,7 @@ namespace WAD.Inventory
                 }
             }
 
-            Debug.Log($"[CorpseSearchable] Durchsucht: {rolledLoot.Count} Item-Stacks{(weaponRolled ? " + Waffe" : "")}.");
+            Debug.Log($"[CorpseSearchable] Searched: {rolledLoot.Count} item stacks{(weaponRolled ? " + weapon" : "")}.");
 
             Destroy(gameObject);
         }

@@ -19,17 +19,17 @@ namespace WAD.Weapons.Casings
         [Header("Sound")]
         public AudioClip[] landSounds;
         [Range(0f, 1f)] public float landVolume = 0.5f;
-        [Tooltip("Mindest-Aufprallgeschwindigkeit, damit ueberhaupt ein Sound abgespielt wird (verhindert Sound bei sanftem Absetzen)")]
+        [Tooltip("Minimum impact velocity required to play a sound (prevents sound when gently settling)")]
         public float minImpactVelocity = 0.5f;
 
-        [Header("Interaktion mit dem Spieler")]
-        [Tooltip("Radius (in Metern, Weltgroesse) des winzigen Kolliders, mit dem eine zur Ruhe gekommene Huelse den Spieler beruehrt")]
+        [Header("Player Interaction")]
+        [Tooltip("Radius in meters (world size) of the tiny collider with which a settled casing touches the player")]
         public float playerContactRadius = 0.006f;
-        [Tooltip("Unterhalb dieser Geschwindigkeit (m/s) gilt die Huelse nach einem Bodenkontakt als 'zur Ruhe gekommen'")]
+        [Tooltip("Below this speed (m/s), the casing is considered 'settled' after ground contact")]
         public float settleSpeed = 0.35f;
-        [Tooltip("So lange (Sekunden) muss sie langsam sein, bevor der Spieler-Kontakt aktiviert wird")]
+        [Tooltip("How long it must remain slow before player contact is activated")]
         public float settleTime = 0.2f;
-        [Tooltip("Spaetestens nach dieser Zeit (Sekunden) wird der Spieler-Kontakt aktiviert, falls die Huelse nie richtig zur Ruhe kommt")]
+        [Tooltip("Player contact is activated after this time at the latest if the casing never properly settles")]
         public float maxFlightTime = 3f;
 
         private bool hasPlayedLandSound;

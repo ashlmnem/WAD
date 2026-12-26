@@ -15,26 +15,26 @@ namespace WAD.Enemies
     [RequireComponent(typeof(AudioSource))]
     public class EnemyAudio : MonoBehaviour
     {
-        [Header("Sounds (Altbestand - wird vom Feedback-System ueberstimmt, sobald dort eingetragen)")]
+        [Header("Sounds (legacy - overridden by the feedback system once configured there)")]
         public AudioClip[] idleSounds;
         public AudioClip[] spottedPlayerSounds; // for example, a "telepathic scream" per design
         public AudioClip[] damagedSounds;
         public AudioClip[] deathSounds;
 
-        [Header("Erweiterte Aktionen")]
+        [Header("Extended Actions")]
         public AudioClip[] attackSounds;
         public AudioClip[] suppressedSounds;
         public AudioClip[] alertedSounds;
         public AudioClip[] reloadSounds;
 
-        [Header("Idle-Timing")]
+        [Header("Idle Timing")]
         public float minIdleInterval = 6f;
         public float maxIdleInterval = 14f;
 
         [Header("Feedback")]
-        [Tooltip("Zentrale Feedback-Station. Leer = automatisch gesucht.")]
+        [Tooltip("Central feedback station. Empty = searched for automatically.")]
         public ActionFeedbackPlayer feedback;
-        [Tooltip("Kampf-Komponente (Kampf-State). Leer = automatisch gesucht.")]
+        [Tooltip("Combat component (combat state). Empty = searched for automatically.")]
         public EnemyCombatAI combatAI;
 
         private EnemyController enemy;

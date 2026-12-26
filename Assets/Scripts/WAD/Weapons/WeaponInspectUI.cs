@@ -9,7 +9,7 @@ namespace WAD.Weapons.UI
     /// <summary>
     /// Displays ammunition information ONLY while 'V' is held.
     ///
-    /// Zeigt:
+    /// Displays:
     ///  - loaded magazine (type, fill level, capacity)
     ///  - ALL reserve magazines individually with type name and fill level
     ///  - optionally the complete magazine catalog (all magazine types existing
@@ -21,7 +21,7 @@ namespace WAD.Weapons.UI
     /// </summary>
     public class WeaponInspectUI : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public PlayerWeaponHolder weaponHolder;
         public GameObject panelRoot;
         public Text weaponNameText;
@@ -30,25 +30,25 @@ namespace WAD.Weapons.UI
         public Text reserveMagazinesText;
         public KeyCode inspectKey = KeyCode.V;
 
-        [Header("Reserve-Magazin-Liste (scrollbar)")]
-        [Tooltip("Parent INNERHALB der ScrollView, mit VerticalLayoutGroup + ContentSizeFitter")]
+        [Header("Reserve Magazine List (scrollbar)")]
+        [Tooltip("Parent inside the ScrollView, with VerticalLayoutGroup and ContentSizeFitter")]
         public Transform reserveListContent;
-        [Tooltip("Optionales Zeilen-Prefab. Leer = Textzeilen werden automatisch erzeugt.")]
+        [Tooltip("Optional row prefab. Empty = text rows are generated automatically.")]
         public GameObject reserveEntryPrefab;
-        [Tooltip("Nur die Liste neu aufbauen, wenn sich die Waffe aendert (spart Arbeit)")]
+        [Tooltip("Rebuild the list only when the weapon changes (reduces work)")]
         public bool rebuildOnlyOnWeaponChange = true;
 
-        [Header("Magazin-Katalog (optional)")]
-        [Tooltip("Katalog aller Magazin-Typen im Spiel. Leer = Katalogbereich bleibt leer.")]
+        [Header("Magazine Catalog (optional)")]
+        [Tooltip("Catalog of all magazine types in the game. Empty = the catalog area stays empty.")]
         public MagazineCatalogSO magazineCatalog;
-        [Tooltip("Parent fuer die Katalog-Liste (eigene ScrollView)")]
+        [Tooltip("Parent for the catalog list (dedicated ScrollView)")]
         public Transform catalogListContent;
-        [Tooltip("Nur Magazin-Typen zeigen, die zur aktuellen Waffe passen")]
+        [Tooltip("Show only magazine types that fit the current weapon")]
         public bool filterCatalogToWeapon = true;
 
-        [Header("Textvorlagen")]
-        public string noMagazineLabel = "Kein Magazin geladen";
-        public string noReserveLabel = "Keine Reserve-Magazine";
+        [Header("Text Templates")]
+        public string noMagazineLabel = "No magazine loaded";
+        public string noReserveLabel = "No reserve magazines";
         public string capacityUnknown = "-";
 
         private readonly List<GameObject> spawnedRows = new List<GameObject>();
@@ -140,8 +140,8 @@ namespace WAD.Weapons.UI
 
             if (weaponNameText == null)
             {
-                Debug.LogWarning($"[WeaponInspectUI:{name}] Keine HUD-Texte gefunden - 'V' zeigt nichts an. " +
-                                 "Erwartet werden Text-Elemente namens Text_WeaponName/Text_AmmoType/Text_MagFill/Text_ReserveMags.");
+                Debug.LogWarning($"[WeaponInspectUI:{name}] No HUD text elements found - 'V' shows nothing. " +
+                             "Expected Text elements named Text_WeaponName/Text_AmmoType/Text_MagFill/Text_ReserveMags.");
             }
         }
 
@@ -221,7 +221,7 @@ namespace WAD.Weapons.UI
             }
             else if (active.loadedMagazine != null)
             {
-                if (ammoTypeText != null) ammoTypeText.text = "(Magazin-Typ fehlt!)";
+                if (ammoTypeText != null)                 ammoTypeText.text = "(Magazine type missing!)";
                 if (magazineFillText != null)
                     magazineFillText.text = $"{active.loadedMagazine.currentRounds} / {capacityUnknown}";
             }

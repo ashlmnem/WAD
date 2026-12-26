@@ -18,7 +18,7 @@ namespace WAD.Entities
     [RequireComponent(typeof(WeaponController))]
     public class Entity001srp : MonoBehaviour
     {
-        [Header("Daten")]
+        [Header("Data")]
         public EntitySO entityData;
         public EntityUseExit linkedExit;
 
@@ -27,26 +27,26 @@ namespace WAD.Entities
         public GameObject m27Prefab;
         public GameObject staccato9Prefab;
 
-        [Header("Helikopter")]
+        [Header("Helicopter")]
         public GameObject helicopterPrefab;
-        [Tooltip("Optional. Falls leer: Helikopter erscheint automatisch suedlich ueber dem Spieler.")]
+        [Tooltip("Optional. If empty: the helicopter automatically appears south above the player.")]
         public Transform helicopterSpawnPoint;
         public float fallbackSpawnHeightAboveGround = 40f;
-        [Tooltip("Abstand (Richtung Sueden/+Z), in dem der Heli als Fallback-Spawn erscheint.")]
+        [Tooltip("Distance (south/+Z direction) at which the helicopter appears as the fallback spawn.")]
         public float fallbackSpawnDistance = 90f;
-        [Tooltip("Optional: Referenz auf den Nord-Exit-Punkt (Szenen-Marker). Leer = der Heli fliegt eine vorgegebene Spanne nach 'Norden' (im Heli-Controller einstellbar).")]
+        [Tooltip("Optional: reference to the north exit point (scene marker). Empty = the helicopter flies a configured distance north (set in the helicopter controller).")]
         public Transform northExitPoint;
 
-        [Header("Death-Insurgency-Gruppe (Szenen-Gate)")]
-        [Tooltip("Prefab eines Death-Insurgency-Gegners, der nach dem Raketen-Schuss ~200m entfernt spawnt und den Spieler angreift. Leer = keine Gruppe (Heli landet sofort).")]
+        [Header("Death-Insurgency Group (Scene Gate)")]
+        [Tooltip("Prefab for a Death Insurgency enemy that spawns approximately 200 m away after the rocket shot and attacks the player. Empty = no group (the helicopter lands immediately).")]
         public GameObject insurgentPrefab;
-        [Tooltip("Wie viele Insurgenten in der angreifenden Gruppe spawnen.")]
+        [Tooltip("How many insurgents spawn in the attacking group.")]
         public int insurgentCount = 6;
-        [Tooltip("Abstand vom Spieler, in dem die Insurgenten-Gruppe erscheint.")]
+        [Tooltip("Distance from the player at which the insurgent group appears.")]
         public float insurgentSpawnDistance = 200f;
-        [Tooltip("Verzoegerung nach dem Raketen-Schuss, bis die Insurgenten (und damit der Kampf) erscheinen.")]
+        [Tooltip("Delay after the rocket shot until the insurgents (and therefore the fight) appear.")]
         public float insurgentSpawnDelay = 3f;
-        [Tooltip("Kleine zufaellige Streuung um den Spawn-Punkt je Gegner.")]
+        [Tooltip("Small random scatter around the spawn point for each enemy.")]
         public float insurgentSpawnSpread = 6f;
 
         // Assigned automatically by PlayerWeaponHolder.PickUpWeapon(); do not populate these in the Inspector.
@@ -70,11 +70,11 @@ namespace WAD.Entities
             // weapon remains permanently disconnected from OnFire.
             if (weaponController == null)
             {
-                Debug.LogWarning($"[Entity001srp:{gameObject.name}] Kein WeaponController auf demselben Objekt - Entity-Logik ist deaktiviert.");
+                Debug.LogWarning($"[Entity001srp:{gameObject.name}] No WeaponController on the same object - entity logic is disabled.");
                 return;
             }
 
-            weaponController.OnFired -= OnFire; // gegen Doppel-Abos bei mehrfachem Enable
+            weaponController.OnFired -= OnFire; // prevent duplicate subscriptions across repeated Enable calls
             weaponController.OnFired += OnFire;
         }
 
@@ -118,11 +118,11 @@ namespace WAD.Entities
                     // silently abort the flare sequence (otherwise the helicopter would land
                     // immediately and the enemy group would never spawn). Report the cause
                     // and continue wiring the controller.
-                    Debug.LogError($"[Entity001srp:{gameObject.name}] Instantiate(Heli) fehlgeschlagen: {ex}");
+                    Debug.LogError($"[Entity001srp:{gameObject.name}] Helicopter Instantiate failed: {ex}");
                 }
                 if (heli == null)
                 {
-                    Debug.LogWarning($"[Entity001srp:{gameObject.name}] Kein Heli instanziiert - Sequenz abgebrochen.");
+                    Debug.LogWarning($"[Entity001srp:{gameObject.name}] No helicopter instantiated - sequence aborted.");
                     return;
                 }
 
@@ -165,7 +165,7 @@ namespace WAD.Entities
             }
             else
             {
-                Debug.LogWarning($"[Entity001srp:{gameObject.name}] 'Helicopter Prefab' ist nicht zugewiesen.");
+                Debug.LogWarning($"[Entity001srp:{gameObject.name}] 'Helicopter Prefab' is not assigned.");
             }
 
             // IMPORTANT: MarkUsed() is no longer called here. The flight controller
@@ -200,13 +200,13 @@ namespace WAD.Entities
 
             if (resultPrefab == null)
             {
-                Debug.LogWarning($"[Entity001srp:{gameObject.name}] Result-Prefab ({(becomesM27 ? "M27 Prefab" : "Staccato9 Prefab")}) ist nicht zugewiesen - Waffe bleibt unveraendert.");
+                Debug.LogWarning($"[Entity001srp:{gameObject.name}] Result prefab ({(becomesM27 ? "M27 Prefab" : "Staccato9 Prefab")}) is not assigned - weapon remains unchanged.");
                 return;
             }
 
             if (weaponHolder == null)
             {
-                Debug.LogWarning($"[Entity001srp:{gameObject.name}] Keine Waffe ausgeruestet - AutoWireReferences() wurde nicht aufgerufen? Wurde die Waffe wirklich ueber PickUpWeapon() ausgeruestet?");
+                Debug.LogWarning($"[Entity001srp:{gameObject.name}] No weapon equipped - was AutoWireReferences() not called? Was the weapon really equipped through PickUpWeapon()?");
                 return;
             }
 
@@ -217,7 +217,7 @@ namespace WAD.Entities
             {
                 // If no replacement exists, the flare gun must NOT be destroyed,
                 // otherwise the player is left without a weapon.
-                Debug.LogError($"[Entity001srp:{gameObject.name}] Result-Prefab hat keinen WeaponController - Transformation abgebrochen.");
+                Debug.LogError($"[Entity001srp:{gameObject.name}] Result prefab has no WeaponController - transformation aborted.");
                 Destroy(instance);
                 return;
             }

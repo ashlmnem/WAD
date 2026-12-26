@@ -9,17 +9,17 @@ namespace WAD.Taskmaster
     /// </summary>
     public class QuestListEntryUI : MonoBehaviour
     {
-        [Header("Referenzen (im Prefab belegen)")]
+        [Header("References (configure in prefab)")]
         public Button button;
         public Text titleText;
-        [Tooltip("Optionales TextMeshPro-Element statt 'titleText'")]
+        [Tooltip("Optional TextMeshPro element instead of 'titleText'")]
         public TMPro.TMP_Text titleTextTMP;
-        [Tooltip("Optionales Statusfeld (z.B. 'verfuegbar', 'erledigt')")]
+        [Tooltip("Optional status field (for example, 'available' or 'completed')")]
         public Text statusText;
-        [Tooltip("Optionales Icon fuer den Status")]
+        [Tooltip("Optional icon for the status")]
         public Image statusIcon;
 
-        [Header("Status-Farben")]
+        [Header("Status Colors")]
         public Color availableColor = Color.white;
         public Color activeColor = new Color(1f, 0.85f, 0.4f);
         public Color readyColor = new Color(0.5f, 1f, 0.5f);
@@ -97,7 +97,7 @@ namespace WAD.Taskmaster
             quest = questData;
             onClick = clickHandler;
 
-            string label = quest != null ? quest.ListLabel : "(leer)";
+            string label = quest != null ? quest.ListLabel : "(empty)";
 
             if (titleText != null) titleText.text = label;
             if (titleTextTMP != null) titleTextTMP.text = label;

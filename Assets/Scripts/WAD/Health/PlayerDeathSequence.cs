@@ -11,13 +11,13 @@ namespace WAD.Player
     public class PlayerDeathSequence : MonoBehaviour
     {
         [Header("Camera")]
-        [Tooltip("Leer = Kamera des Spielers automatisch suchen")]
+        [Tooltip("Empty = find the player's camera automatically")]
         public Camera deathCamera;
         public float cameraFallDuration = 1.1f;
         public Vector3 cameraDeathRotation = new Vector3(55f, 0f, 18f);
         public Vector3 cameraDropOffset = new Vector3(0f, -0.25f, -0.12f);
 
-        [Header("Flash und Sound")]
+        [Header("Flash and Sound")]
         public AudioClip deathSound;
         [Range(0f, 1f)] public float deathSoundVolume = 1f;
         [Min(0f)] public float flashDelay = 0.1f;
@@ -25,7 +25,7 @@ namespace WAD.Player
         [Min(0f)] public float whiteHoldDuration = 0.2f;
         [Range(0f, 1f)] public float flashPeakAlpha = 1f;
 
-        [Header("Rueckkehr zum Hauptmenue")]
+        [Header("Return to Main Menu")]
         public string mainMenuSceneName = "MainMenu";
         [Min(0f)] public float menuLoadDelay = 0.25f;
 

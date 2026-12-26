@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: MagType_AKM_Drum_75rds
   m_EditorClassIdentifier: 
   magazineTypeId: akm_drum_75
-  displayName: AKM Trommelmagazin 75
+  displayName: AKM 75-Round Drum Magazine
   icon: {fileID: 0}
-  description: Schweres Trommelmagazin. Viel Munition, aber deutlich langsameres Nachladen und hoeheres Gewicht.
+  description: Heavy drum magazine. High ammunition capacity, but noticeably slower to reload and heavier.
   magazineClass: 3
   ammoType: {fileID: 11400000, guid: d41904a7c37dcb24d82aebbe05d09ada, type: 2}
   baseCapacity: 75

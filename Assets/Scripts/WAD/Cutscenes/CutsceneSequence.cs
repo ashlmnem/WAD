@@ -23,54 +23,54 @@ namespace WAD.Cutscenes
     [System.Serializable]
     public class CutsceneStep
     {
-        [Tooltip("Nur zur Uebersicht im Inspector")]
-        public string label = "Schritt";
+        [Tooltip("For overview in the Inspector only")]
+        public string label = "Step";
 
         [Header("Timing")]
         [Min(0.1f)] public float duration = 3f;
-        [Tooltip("Ueberblendung von vorherigem Schritt (Sekunden). 0 = harter Schnitt.")]
+        [Tooltip("Crossfade from the previous step (seconds). 0 = hard cut.")]
         public float blendFromPrevious = 0f;
-        [Tooltip("Praeziser Schnitt - Schritt startet mit einem Schnitt statt Ueberblendung")]
+        [Tooltip("Precise cut - the step starts with a cut instead of a crossfade")]
         public bool hardCut = false;
 
-        [Header("Kamera")]
+        [Header("Camera")]
         public CutsceneCameraMode cameraMode = CutsceneCameraMode.HoldPlayerView;
-        [Tooltip("Startpunkt (leer = aktuelles Kamera-Transform)")]
+        [Tooltip("Start point (empty = current camera transform)")]
         public Transform pointA;
-        [Tooltip("Endpunkt (bei Dolly) bzw. Blickziel (bei Pan)")]
+        [Tooltip("End point (for Dolly) or view target (for Pan)")]
         public Transform pointB;
-        [Tooltip("Zielobjekt bei 'FollowTarget'")]
+        [Tooltip("Target object for 'FollowTarget'")]
         public Transform followTarget;
-        [Tooltip("Versatz zum Follow-Ziel")]
+        [Tooltip("Offset from the follow target")]
         public Vector3 followOffset = new Vector3(0f, 2f, -5f);
-        [Tooltip("Zusaetzliche Blickrichtung, falls kein pointB gesetzt ist")]
+        [Tooltip("Additional view direction when no pointB is set")]
         public Vector3 lookDirection = Vector3.forward;
-        [Tooltip("Sichtfeld waehrend dieses Schritts (0 = unveraendert)")]
+        [Tooltip("Field of view during this step (0 = unchanged)")]
         public float fieldOfView = 0f;
-        [Tooltip("Handheld-Wackeln fuer diesen Schritt (Found-Footage Look)")]
+        [Tooltip("Handheld shake for this step (found-footage look)")]
         [Range(0f, 3f)] public float handheldShake = 0.4f;
 
-        [Header("Untertitel")]
+        [Header("Subtitles")]
         [TextArea(2, 4)] public string subtitleText;
-        [Tooltip("Wie lange der Untertitel steht (0 = volle Schrittdauer)")]
+        [Tooltip("How long the subtitle remains visible (0 = full step duration)")]
         public float subtitleDuration = 0f;
 
         [Header("Audio")]
         public AudioClip sound;
         [Range(0f, 1f)] public float soundVolume = 1f;
-        [Tooltip("Sound 3D an einer Position abspielen (leer = 2D)")]
+        [Tooltip("Play sound in 3D at a position (empty = 2D)")]
         public Transform soundPosition;
 
-        [Header("Zeit-Steuerung")]
-        [Tooltip("Spielzeit fuer diesen Schritt (Slow-Motion-Effekt). 1 = normal")]
+        [Header("Time Controls")]
+        [Tooltip("Game time for this step (slow-motion effect). 1 = normal")]
         [Range(0.05f, 3f)] public float timeScale = 1f;
 
-        [Header("Optik")]
-        [Tooltip("Optik-Profil, das in diesem Schritt aktiv wird (leer = Level-Standard)")]
+        [Header("Appearance")]
+        [Tooltip("Visual profile active during this step (empty = level default)")]
         public WAD.CameraFx.FoundFootageProfile footageOverride;
 
-        [Header("Ausloeser")]
-        [Tooltip("UnityEvent, das am Ende dieses Schritts ausgeloest wird")]
+        [Header("Triggers")]
+        [Tooltip("UnityEvent triggered at the end of this step")]
         public UnityEngine.Events.UnityEvent onStepEnd;
     }
 
@@ -81,30 +81,30 @@ namespace WAD.Cutscenes
     [CreateAssetMenu(fileName = "Cutscene_", menuName = "WAD/Cutscene Sequence")]
     public class CutsceneSequence : ScriptableObject
     {
-        [Header("Identifikation")]
+        [Header("Identification")]
         public string cutsceneId;
         public string displayName;
 
-        [Header("Hintergrund-Optik")]
-        [Tooltip("Found-Footage-Profil fuer diese Cutscene (leer = Level-Standard)")]
+        [Header("Background Appearance")]
+        [Tooltip("Found-footage profile for this cutscene (empty = level default)")]
         public WAD.CameraFx.FoundFootageProfile footageProfile;
 
-        [Header("Steuerung")]
-        [Tooltip("Spieler waehrend der Cutscene nicht steuern lassen")]
+        [Header("Controls")]
+        [Tooltip("Prevent player control during the cutscene")]
         public bool lockPlayerInput = true;
-        [Tooltip("Waffe waehrend der Cutscene ausblenden")]
+        [Tooltip("Hide the weapon during the cutscene")]
         public bool hideWeapon = true;
-        [Tooltip("Mauszeiger sichtbar machen")]
+        [Tooltip("Make the mouse cursor visible")]
         public bool showCursor = false;
-        [Tooltip("Cutscene darf per Tastendruck uebersprungen werden")]
+        [Tooltip("Allow the cutscene to be skipped by pressing a key")]
         public bool skippable = true;
         public KeyCode skipKey = KeyCode.Escape;
 
-        [Header("Schritte")]
+        [Header("Steps")]
         public CutsceneStep[] steps = System.Array.Empty<CutsceneStep>();
 
-        [Header("Nach dem Ende")]
-        [Tooltip("Am Ende automatisch eine Szene laden (leer = keine)")]
+        [Header("After Completion")]
+        [Tooltip("Automatically load a scene at the end (empty = none)")]
         public string loadSceneAfter = "";
 
         public float TotalDuration

@@ -18,24 +18,24 @@ namespace WAD.Procedural
     /// </summary>
     public class ProceduralGridGenerator : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public Transform player;
 
-        [Header("Grid Einstellungen")]
+        [Header("Grid Settings")]
         public float chunkSize = 50f;
         public int viewDistanceInChunks = 3;
         public float updateInterval = 0.5f;
 
         [Header("Performance")]
-        [Tooltip("Chunks bis zu diesem Abstand (in Chunks) zum Spieler werden sofort erzeugt, der Rest verteilt ueber mehrere Frames.")]
+        [Tooltip("Chunks within this distance (in chunks) of the player are generated immediately; the rest are spread across frames.")]
         public int immediateRadiusInChunks = 1;
-        [Tooltip("Maximale Anzahl nachgeladener Chunks pro Frame (jeder Chunk kostet ein NavMesh-Baking, solange keine gepoolte Instanz frei ist).")]
+        [Tooltip("Maximum number of chunks loaded per frame (each chunk requires NavMesh baking unless a pooled instance is available).")]
         [Min(1)] public int maxChunksPerFrame = 1;
 
         [Header("Seed")]
-        [Tooltip("Wird verwendet, wenn 'Randomize Seed On Start' aus ist (z.B. zum Debuggen eines bestimmten Levels).")]
+        [Tooltip("Used when 'Randomize Seed On Start' is disabled (for example, to debug a specific level).")]
         public int worldSeed = 12345;
-        [Tooltip("Jeder Start (= jeder Run) erzeugt eine neue Welt. Der gewuerfelte Seed steht im Log.")]
+        [Tooltip("Every start (that is, every run) generates a new world. The randomized seed is written to the log.")]
         public bool randomizeSeedOnStart = true;
 
         [Header("Chunk Prefabs")]
@@ -242,7 +242,7 @@ namespace WAD.Procedural
             GameObject prefab = chunkPrefabs[index].prefab;
             if (prefab == null)
             {
-                Debug.LogWarning($"[ProceduralGridGenerator] Chunk-Prefab an Index {index} ist nicht zugewiesen.");
+                Debug.LogWarning($"[ProceduralGridGenerator] Chunk prefab at index {index} is not assigned.");
                 return null;
             }
 
@@ -292,7 +292,7 @@ namespace WAD.Procedural
 
             if (layer == -1)
             {
-                Debug.LogWarning($"[ProceduralGridGenerator] Kein Layer fuer Chunk '{chunk.name}' gefunden.");
+                Debug.LogWarning($"[ProceduralGridGenerator] No layer found for chunk '{chunk.name}'.");
                 return;
             }
 

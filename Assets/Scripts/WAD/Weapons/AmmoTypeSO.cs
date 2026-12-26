@@ -27,9 +27,9 @@ namespace WAD.Weapons
         [Header("Visuals")]
         public GameObject tracerPrefab;
         public GameObject impactVFXPrefab;
-        [Tooltip("Nach wie vielen Sekunden der Einschlags-Effekt zerstoert wird (Sicherheitsnetz, falls das VFX-Prefab sich nicht selbst aufraeumt)")]
+        [Tooltip("Seconds before the impact effect is destroyed (safety fallback if the VFX prefab does not clean itself up)")]
         public float impactVFXLifetime = 4f;
-        [Tooltip("Physische Huelse, die nach jedem Schuss ausgeworfen wird (Punkt: Huelsenauswurf-System) - je Kaliber ein eigenes Modell/Groesse")]
+        [Tooltip("Physical casing ejected after every shot (casing ejection system) - use a separate model/size for each caliber")]
         public GameObject casingPrefab;
         public Sprite icon;
 

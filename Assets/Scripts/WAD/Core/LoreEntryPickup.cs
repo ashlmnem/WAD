@@ -12,11 +12,11 @@ namespace WAD.Core
     [RequireComponent(typeof(Collider))]
     public class LoreEntryPickup : MonoBehaviour, IInteractable
     {
-        [Tooltip("Der eigentliche Inhalt dieser Notiz.")]
+        [Tooltip("The actual content of this note.")]
         public LoreEntrySO loreEntry;
 
-        [Tooltip("Interaktions-Prompt-Text (Rechtshin-Reaktion).")]
-        public string promptLabel = "Notiz aufnehmen";
+        [Tooltip("Interaction prompt text.")]
+        public string promptLabel = "Pick up note";
 
         public string InteractionPrompt => loreEntry != null ? $"{promptLabel}: {loreEntry.title}" : promptLabel;
 
@@ -41,7 +41,7 @@ namespace WAD.Core
             }
             else
             {
-                Debug.LogWarning("[LoreEntryPickup] Kein LoreManager gefunden - Eintrag wird im Run nicht gespeichert.");
+                Debug.LogWarning("[LoreEntryPickup] No LoreManager found - the entry will not be saved for this run.");
                 Destroy(gameObject);
             }
         }

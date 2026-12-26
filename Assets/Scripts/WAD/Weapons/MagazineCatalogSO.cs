@@ -16,7 +16,7 @@ namespace WAD.Weapons
     [CreateAssetMenu(fileName = "MagazineCatalog", menuName = "WAD/Magazine Catalog")]
     public class MagazineCatalogSO : ScriptableObject
     {
-        [Tooltip("Alle Magazin-Typen im Spiel. Kaliber wird aus dem AmmoTypeSO des jeweiligen Magazins gelesen.")]
+        [Tooltip("All magazine types in the game. Caliber is read from the AmmoTypeSO of each magazine.")]
         public List<MagazineTypeSO> allMagazineTypes = new List<MagazineTypeSO>();
 
         /// <summary>

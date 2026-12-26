@@ -12,7 +12,7 @@ namespace WAD.Weapons
         public float speed = 300f;
         public LineRenderer lineRenderer;
         public Color tracerColor = new Color(1f, 0.75f, 0.2f); // warm yellow-orange
-        [Tooltip("Mindestdauer in Sekunden, damit der Tracer auch bei sehr hoher Geschwindigkeit sichtbar bleibt")]
+        [Tooltip("Minimum duration in seconds so the tracer remains visible even at very high speed")]
         public float minVisibleDuration = 0.05f;
 
         private Vector3 startPoint;
@@ -25,7 +25,7 @@ namespace WAD.Weapons
         // or never completes (degenerate path), it destroys itself
         // instead of remaining permanently as an invisible object/LineRenderer (leak).
         private float lifeTimer;
-        [Tooltip("Sicherheits-Lebensdauer in Sekunden; Tracer loest sich zuverlaessig auf, auch wenn der Flug nie abgeschlossen wird.")]
+        [Tooltip("Safety lifetime in seconds; the tracer reliably dissolves even if its flight never completes.")]
         public float maxLifetime = 4f;
 
         private static readonly System.Collections.Generic.Dictionary<Color, Material> fallbackMaterials =

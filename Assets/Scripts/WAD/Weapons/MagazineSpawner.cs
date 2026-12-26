@@ -14,7 +14,7 @@ namespace WAD.Procedural
     [RequireComponent(typeof(ProceduralGridGenerator))]
     public class MagazineSpawner : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public ProceduralGridGenerator gridGenerator;
         public MagazineTableSO magazineTable;
 

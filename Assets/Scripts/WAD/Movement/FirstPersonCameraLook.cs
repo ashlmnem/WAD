@@ -10,7 +10,7 @@ namespace WAD.Player
     /// </summary>
     public class FirstPersonCameraLook : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public Transform playerBody;
 
         [Header("Sensitivity")]

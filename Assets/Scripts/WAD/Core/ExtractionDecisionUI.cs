@@ -22,10 +22,10 @@ namespace WAD.Core
     {
         public static ExtractionDecisionUI Instance { get; private set; }
 
-        [Header("Szenenwechsel nach Extraktion")]
-        [Tooltip("Szene, die nach 'Extrahieren' geladen wird. Muss in den Build Settings sein. Leer = kein Wechsel (nur Run-State).")]
+        [Header("Scene Change After Extraction")]
+        [Tooltip("Scene loaded after 'Extract'. It must be in Build Settings. Empty = no scene change (run state only).")]
         public string hideoutSceneName = "MainMenu";
-        [Tooltip("Pausen-Timescale waehrend des Panels (0 = hart gestoppt).")]
+        [Tooltip("Time scale while the panel is paused (0 = fully stopped).")]
         [Range(0f, 1f)]
         public float pausedTimeScale = 0f;
 
@@ -109,7 +109,7 @@ namespace WAD.Core
         {
             if (!decisionOpen) return;
 
-            Debug.Log("[ExtractionUI] Spieler extrahiert - Loot wird gesichert.");
+            Debug.Log("[ExtractionUI] Player extracts - loot is secured.");
             RunStateManager.Instance?.OnExtraction();
             CloseDecision(true);
 
@@ -125,8 +125,8 @@ namespace WAD.Core
             }
             else
             {
-                Debug.LogError($"[ExtractionUI] Szene '{hideoutSceneName}' ist nicht ladbar - bitte in File > Build Settings aufnehmen. " +
-                               "Der Run ist extrahiert, aber es gab keinen Szenenwechsel.");
+                Debug.LogError($"[ExtractionUI] Scene '{hideoutSceneName}' cannot be loaded - add it in File > Build Settings. " +
+                               "The run is extracted, but no scene change occurred.");
             }
         }
 
@@ -134,7 +134,7 @@ namespace WAD.Core
         public void OnContinueChosen()
         {
             if (!decisionOpen) return;
-            Debug.Log("[ExtractionUI] Spieler erkundet weiter.");
+            Debug.Log("[ExtractionUI] Player continues exploring.");
             CloseDecision(false);
         }
 
@@ -187,24 +187,24 @@ namespace WAD.Core
             panelOutline.effectDistance = new Vector2(2f, -2f);
 
             // Title
-            CreateLabel(panelObject.transform, "Title", "EXTRAKTION", 54f,
+            CreateLabel(panelObject.transform, "Title", "EXTRACTION", 54f,
                 new Color(0.92f, 0.85f, 0.60f), TextAnchor.MiddleCenter,
                 new Vector2(0f, 130f), new Vector2(0f, 90f));
 
             // Subtitle
             CreateLabel(panelObject.transform, "Subtitle",
-                "Der Chopper steht bereit. Mit dem Loot aus diesem Run extrahieren, oder weiter in der Zone erkunden?",
+                "The chopper is ready. Extract with the loot from this run, or continue exploring the zone?",
                 24f, new Color(0.85f, 0.85f, 0.85f, 1f), TextAnchor.UpperCenter,
                 new Vector2(0f, 30f), new Vector2(-70f, 120f));
 
             // Extract button
             extractButton = CreateButton(panelObject.transform, "Btn_Extract",
-                "EXTRAHIEREN  [E]", new Vector2(0f, -90f));
+                "EXTRACT  [E]", new Vector2(0f, -90f));
             extractButton.onClick.AddListener(OnExtractChosen);
 
             // Explore further button
             continueButton = CreateButton(panelObject.transform, "Btn_Continue",
-                "WEITER ERKUNDEN  [ENTER]", new Vector2(0f, -190f));
+                "CONTINUE EXPLORING  [ENTER]", new Vector2(0f, -190f));
             continueButton.onClick.AddListener(OnContinueChosen);
 
             // Avoid stealing focus so keyboard input is handled by Update
@@ -268,7 +268,7 @@ namespace WAD.Core
             }
 
             if (uiFont == null)
-                Debug.LogWarning("[ExtractionUI] Keine OS-Font gefunden - Buttons sind unsichtbar.");
+                Debug.LogWarning("[ExtractionUI] No OS font found - buttons may be invisible.");
 
             return uiFont;
         }

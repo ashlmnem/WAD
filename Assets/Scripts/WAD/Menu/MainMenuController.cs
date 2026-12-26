@@ -9,12 +9,12 @@ namespace WAD.UI
     /// </summary>
     public class MainMenuController : MonoBehaviour
     {
-        [Header("Szenen-Namen (exakt wie in Build Settings)")]
+        [Header("Scene Names (exactly as in Build Settings)")]
         public string firstLevelSceneName = "SampleScene";
         public string shootingRangeSceneName = "ShootingRange";
         public AudioClip menuMusic;
 
-        [Header("Loadout-Menue-Panel")]
+        [Header("Loadout Menu Panel")]
         public GameObject loadoutMenuPanel;
 
         private void Start()
@@ -30,7 +30,7 @@ namespace WAD.UI
             }
         }
 
-        [Header("Continue-Verfuegbarkeit")]
+        [Header("Continue Availability")]
         private const string SaveExistsKey = "WAD_SaveExists";
 
         public bool HasSaveGame => PlayerPrefs.GetInt(SaveExistsKey, 0) == 1;
@@ -86,14 +86,14 @@ namespace WAD.UI
         {
             if (string.IsNullOrEmpty(sceneName))
             {
-                Debug.LogError("[MainMenuController] Kein Szenenname konfiguriert.");
+                Debug.LogError("[MainMenuController] No scene name configured.");
                 return false;
             }
 
             if (!Application.CanStreamedLevelBeLoaded(sceneName))
             {
-                Debug.LogError($"[MainMenuController] Szene '{sceneName}' ist nicht ladbar - " +
-                               "bitte in File > Build Settings aufnehmen und den Namen hier exakt eintragen.");
+                Debug.LogError($"[MainMenuController] Scene '{sceneName}' cannot be loaded - " +
+                               "add it in File > Build Settings and enter the exact name here.");
                 return false;
             }
 

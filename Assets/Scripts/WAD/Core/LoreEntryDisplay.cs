@@ -17,20 +17,20 @@ namespace WAD.Core
     {
         public static LoreEntryDisplay Instance { get; private set; }
 
-        [Tooltip("Haupt-Canvas, in das das Lore-Panel als Kind eingefuegt wird. Leer = Canvas im Editor finden.")]
+        [Tooltip("Main canvas into which the lore panel is inserted as a child. Empty = find a canvas in the scene.")]
         public Canvas targetCanvas;
 
-        [Header("Farben")]
+        [Header("Colors")]
         public Color panelColor = new Color(0.05f, 0.05f, 0.06f, 0.94f);
         public Color titleColor = new Color(0.9f, 0.75f, 0.35f);
         public Color bodyColor = Color.white;
 
-        [Tooltip("Textzusammenfassung am unteren Rand des Panels (Schliessen-Hinweis).")]
-        public string closePrompt = "[Schliessen: E oder Klick]";
+        [Tooltip("Text displayed at the bottom of the panel (close hint).")]
+        public string closePrompt = "[Close: E or Click]";
 
-        [Header("Schrift")]
+        [Header("Font")]
         public Font overrideFont;
-        [Tooltip("Leer = Unity-Builtin-Sekundarschrift (LegacyRuntime).")]
+        [Tooltip("Empty = Unity built-in legacy runtime font.")]
         public int titleFontSize = 30;
         public int bodyFontSize = 20;
         public int closePromptFontSize = 16;
@@ -43,8 +43,8 @@ namespace WAD.Core
         public Vector2 promptSize = new Vector2(500f, 30f);
         public Vector2 promptAnchorPos = new Vector2(0f, 12f);
 
-        [Header("Eingaben")]
-        [Tooltip("Taste zum Schliessen. Mausklick schliesst weiterhin auch.")]
+        [Header("Input")]
+        [Tooltip("Key for closing. A mouse click also closes the panel.")]
         public KeyCode closeKey = KeyCode.E;
 
         private GameObject panelObject;
@@ -63,7 +63,7 @@ namespace WAD.Core
                 targetCanvas = FindAnyObjectByType<Canvas>();
                 if (targetCanvas == null)
                 {
-                    Debug.LogWarning("[LoreEntryDisplay] Kein Canvas gefunden - Lore kann nicht angezeigt werden.");
+                    Debug.LogWarning("[LoreEntryDisplay] No canvas found - lore cannot be displayed.");
                     return;
                 }
             }
@@ -85,7 +85,7 @@ namespace WAD.Core
             if (closePromptText != null)
             {
                 closePromptText.text = entry.audioUnskippable && IsAudioPlaying()
-                    ? "[Audio wird abgespielt...]"
+                    ? "[Audio is playing...]"
                     : closePrompt;
             }
 

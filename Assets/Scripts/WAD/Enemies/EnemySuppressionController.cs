@@ -11,7 +11,7 @@ namespace WAD.Enemies
     [RequireComponent(typeof(EnemyController))]
     public class EnemySuppressionController : MonoBehaviour
     {
-        [Header("Schwelle: zu viele Treffer in kurzer Zeit")]
+        [Header("Threshold: too many hits in a short time")]
         public int hitsToSuppress = 3;
         public float hitWindowSeconds = 4f;
 
@@ -19,7 +19,7 @@ namespace WAD.Enemies
         public int nearMissesToSuppress = 4;
         public float nearMissWindowSeconds = 3f;
 
-        [Header("Unterdrueckung")]
+        [Header("Suppression")]
         public float suppressionDuration = 5f;
         public float suppressionCooldown = 3f;
 
@@ -31,7 +31,7 @@ namespace WAD.Enemies
         private EnemyCombatAI combatAI;
 
         public bool IsSuppressed { get; private set; }
-        public event System.Action OnSuppressed; // fuer EnemyAudio (Paniklaut)
+        public event System.Action OnSuppressed; // For EnemyAudio (panic sound)
 
         private void Awake()
         {

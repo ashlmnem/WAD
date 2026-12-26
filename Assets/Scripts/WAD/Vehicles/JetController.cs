@@ -24,41 +24,41 @@ namespace WAD.Vehicles
     {
         public enum JetState { Parked, StartingUp, Ready, Flying, ShuttingDown }
 
-        [Header("Daten")]
+        [Header("Data")]
         public JetFlightProfile flightProfile;
 
-        [Header("Referenzen")]
-        [Tooltip("Das sichtbare Flugzeugmodell (wird fuer Animationen geneigt/gerollt)")]
+        [Header("References")]
+        [Tooltip("The visible aircraft model (tilted/rolled for animations)")]
         public Transform visualRoot;
-        [Tooltip("Punkt, an dem die Kamera im Cockpit sitzt (leer = cameraLocalOffset wird benutzt)")]
+        [Tooltip("Point where the camera sits in the cockpit (empty = cameraLocalOffset is used)")]
         public Transform cockpitCameraPoint;
-        [Tooltip("Punkt fuer Triebwerks-VFX (Duese)")]
+        [Tooltip("Point for engine VFX (nozzle)")]
         public Transform thrusterPoint;
-        [Tooltip("Leer = automatisch gesucht")]
+        [Tooltip("Empty = found automatically")]
         public JetRepairSystem repairSystem;
-        [Tooltip("Waffen des Jets (MGs, Raketen). Optional.")]
+        [Tooltip("Jet weapons (machine guns, rockets). Optional.")]
         public JetWeaponSystem weaponSystem;
 
-        [Header("Kollision")]
+        [Header("Collision")]
         public LayerMask collisionLayers = ~0;
-        [Tooltip("Layer, die beim Flug ignoriert werden (z.B. der Spieler selbst)")]
+        [Tooltip("Layers ignored during flight (for example, the player)")]
         public LayerMask ignoreLayers;
 
-        [Header("Verhalten")]
-        [Tooltip("Beim Aussteigen den Spieler neben dem Jet absetzen")]
+        [Header("Behavior")]
+        [Tooltip("Place the player beside the jet when exiting")]
         public bool placePlayerOnExit = true;
-        [Tooltip("Wie weit neben dem Jet der Spieler abgesetzt wird")]
+        [Tooltip("How far beside the jet the player is placed")]
         public float exitOffsetDistance = 4f;
-        [Tooltip("Triebwerk laeuft weiter, wenn der Spieler aussteigt")]
+        [Tooltip("Keep the engine running when the player exits")]
         public bool keepEngineRunningAfterExit = false;
-        [Tooltip("Beim Einsteigen gutgeschriebener Treibstoff (0 = spoetere Belohnung allein). Startwert des Jets.")]
+        [Tooltip("Fuel credited when boarding (0 = later reward only). Jet starting value.")]
         public float startingFuelReserve = 120f;
 
-        [Header("Laufzeit-Sperrung (intern)")]
-        [Tooltip("Waehrend true: keine Flug-Steuerung und kein Aussteigen (wird vom JetCutsceneTrigger gesetzt)")]
+        [Header("Runtime Lock (internal)")]
+        [Tooltip("While true: no flight control and no exit (set by JetCutsceneTrigger)")]
         public bool controlLocked = false;
 
-        [Header("Tastenbelegung")]
+        [Header("Key Bindings")]
         public KeyCode interactExitKey = KeyCode.F;
         public KeyCode throttleUpKey = KeyCode.W;
         public KeyCode throttleDownKey = KeyCode.S;
@@ -111,9 +111,9 @@ namespace WAD.Vehicles
             get
             {
                 if (repairSystem != null && !repairSystem.IsRepaired) return repairSystem.GetRepairPrompt();
-                if (state == JetState.Flying) return $"{interactExitKey} - Aussteigen";
-                if (state == JetState.Parked || state == JetState.Ready) return $"{interactExitKey} - Einsteigen";
-                return "Triebwerke laufen...";
+                if (state == JetState.Flying) return $"{interactExitKey} - Exit";
+                if (state == JetState.Parked || state == JetState.Ready) return $"{interactExitKey} - Board";
+                return "Engines running...";
             }
         }
 

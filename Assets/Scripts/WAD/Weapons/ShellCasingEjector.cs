@@ -10,20 +10,20 @@ namespace WAD.Weapons.Casings
     /// </summary>
     public class ShellCasingEjector : MonoBehaviour
     {
-        [Header("Referenz")]
-        [Tooltip("Leerer Punkt am Auswurfschacht der Waffe - 'right' zeigt zur Auswurfseite, 'forward' nach vorn")]
+        [Header("Reference")]
+        [Tooltip("Empty point at the weapon ejection port - 'right' points toward the ejection side, 'forward' toward the front")]
         public Transform ejectionPort;
 
-        [Header("Physik")]
+        [Header("Physics")]
         public float ejectForceMin = 1.3f;
         public float ejectForceMax = 2.2f;
-        [Tooltip("Wie stark die Huelse zusaetzlich nach oben geworfen wird")]
+        [Tooltip("How strongly the casing is additionally thrown upward")]
         public float upwardForceMultiplier = 1f;
-        [Tooltip("Wie stark die Huelse zusaetzlich leicht nach hinten geworfen wird (realistisch bei den meisten Waffen)")]
+        [Tooltip("How strongly the casing is additionally thrown slightly backward (realistic for most weapons)")]
         public float backwardForceMultiplier = 0.3f;
         public float torqueStrength = 6f;
 
-        [Header("Aufraeumen")]
+        [Header("Cleanup")]
         public float destroyAfterSeconds = 10f;
 
         // All player colliders (CharacterController, hitboxes, etc.): flying casings ignore them

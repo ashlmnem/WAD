@@ -20,7 +20,7 @@ namespace WAD.Cutscenes
 
             if (playable_director == null)
             {
-                Debug.LogWarning($"[{nameof(FirstLevelThirdExitTrigger)}:{gameObject.name}] 'Playable Director' ist nicht zugewiesen.");
+                Debug.LogWarning($"[{nameof(FirstLevelThirdExitTrigger)}:{gameObject.name}] 'Playable Director' is not assigned.");
                 return;
             }
 

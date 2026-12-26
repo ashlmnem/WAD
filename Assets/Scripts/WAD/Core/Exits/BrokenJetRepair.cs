@@ -14,14 +14,14 @@ namespace WAD.Levels
     [RequireComponent(typeof(Collider))]
     public class BrokenJetRepair : MonoBehaviour, IInteractable
     {
-        [Header("Reparatur-Anforderungen")]
+        [Header("Repair Requirements")]
         public List<ItemRequirement> repairRequirements = new List<ItemRequirement>();
 
-        [Header("Verknuepfter Exit (fuer die Ziel-Hoehe)")]
+        [Header("Linked Exit (for target altitude)")]
         [HideInInspector]
         public AltitudeExit altitudeExit;
         [HideInInspector]
-        [Tooltip("Zusaetzlicher Sicherheitspuffer ueber der geforderten Mindesthoehe")]
+        [Tooltip("Additional safety buffer above the required minimum altitude")]
         public float altitudeBuffer = 100f;
         [HideInInspector]
         public float climbDurationSeconds = 15f;
@@ -34,15 +34,15 @@ namespace WAD.Levels
         public event System.Action OnRepaired;
 
         public string InteractionPrompt =>
-            IsRepaired ? "F - Losfliegen" :
-            $"F - Teile abgeben ({GetDeliveredCount()}/{GetTotalRequiredCount()})";
+            IsRepaired ? "F - Take Off" :
+            $"F - Deliver Parts ({GetDeliveredCount()}/{GetTotalRequiredCount()})";
 
         private void Awake()
         {
             jetController = GetComponent<JetController>();
             if (jetController == null)
             {
-                Debug.LogError($"[BrokenJetRepair:{name}] Kein JetController auf demselben Objekt.", this);
+                Debug.LogError($"[BrokenJetRepair:{name}] No JetController is on the same object.", this);
             }
 
             if (repairRequirements != null)
@@ -52,7 +52,7 @@ namespace WAD.Levels
                     var item = requirement != null ? requirement.Item : null;
                     if (item == null || string.IsNullOrEmpty(item.ItemId) || requirement.quantity <= 0)
                     {
-                        Debug.LogWarning($"[BrokenJetRepair:{name}] Ungueltige Reparaturanforderung wird ignoriert.", this);
+                        Debug.LogWarning($"[BrokenJetRepair:{name}] Invalid repair requirement ignored.", this);
                         continue;
                     }
 
@@ -107,7 +107,7 @@ namespace WAD.Levels
             }
             else
             {
-                Debug.Log("[BrokenJetRepair] Keine passenden/noch benoetigten Teile im Inventar.");
+                Debug.Log("[BrokenJetRepair] No matching or still-needed parts are in the inventory.");
             }
         }
 
@@ -122,7 +122,7 @@ namespace WAD.Levels
             IsRepaired = true;
             jetController?.repairSystem?.ForceRepaired();
             OnRepaired?.Invoke();
-            Debug.Log("[BrokenJetRepair] Jet repariert - Einstieg und Flug freigegeben.");
+            Debug.Log("[BrokenJetRepair] Jet repaired - boarding and flight released.");
         }
 
         private int GetDeliveredCount()

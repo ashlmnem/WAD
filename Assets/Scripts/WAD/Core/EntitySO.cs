@@ -18,13 +18,13 @@ namespace WAD.Core
     [CreateAssetMenu(fileName = "Entity_", menuName = "WAD/Entity")]
     public class EntitySO : ScriptableObject, IInventoryItem
     {
-        [Header("Identifikation")]
+        [Header("Identification")]
         public string entityId;          // e.g. "Entity-001srp"
         public string displayName;       // e.g. "Handheld Flare Gun"
         [TextArea(3, 8)]
         public string description;
 
-        [Header("Zuordnung")]
+        [Header("Assignment")]
         public int discoveredOnLevel = 1;
 
         [Header("Visuals")]
@@ -41,18 +41,18 @@ namespace WAD.Core
         }
         public EntityCategory category;
 
-        [Header("Exit-Funktion (falls zutreffend)")]
+        [Header("Exit Function (if applicable)")]
         public bool canTriggerLevelExit;
-        [Tooltip("Falls diese Entity direkt einen Exit ausloest, welcher Ziel-Level-Index?")]
+        [Tooltip("If this entity directly triggers an exit, which target level index should it use?")]
         public int exitTargetLevelIndex = -1;
 
-        [Header("Ausruestbare Waffe (falls Category = Weapon)")]
-        [Tooltip("Prefab mit WeaponController (+ ggf. Entity001srp o.ae.) drauf - wird beim 'Benutzen' aus dem Inventar in die Hand genommen")]
+        [Header("Equippable Weapon (if Category = Weapon)")]
+        [Tooltip("Prefab with WeaponController (and optionally Entity001srp or another component); it is taken into the hand from the inventory when used")]
         public GameObject equipablePrefab;
 
-        [Header("Inventar")]
+        [Header("Inventory")]
         public float weightKg = 1f;
-        [Tooltip("Die meisten Entities sind Unikate (nicht stapelbar) - Ausnahmen manuell aktivieren")]
+        [Tooltip("Most entities are unique and cannot be stacked; manually enable exceptions")]
         public bool stackable = false;
         public int maxStackSize = 1;
 

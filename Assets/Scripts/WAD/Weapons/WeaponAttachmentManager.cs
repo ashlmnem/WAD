@@ -9,7 +9,7 @@ namespace WAD.Weapons.Attachments
     /// </summary>
     public class WeaponAttachmentManager : MonoBehaviour
     {
-        [Header("Rail-Mounts (physische Befestigungspunkte)")]
+        [Header("Rail Mounts (physical attachment points)")]
         public List<RailMount> railMounts = new List<RailMount>();
 
         private readonly Dictionary<string, AttachmentSO> equippedByRail = new Dictionary<string, AttachmentSO>();
@@ -26,13 +26,13 @@ namespace WAD.Weapons.Attachments
             var rail = GetRail(railId);
             if (rail == null)
             {
-                Debug.LogWarning($"[WeaponAttachmentManager:{gameObject.name}] Rail '{railId}' existiert nicht.");
+                Debug.LogWarning($"[WeaponAttachmentManager:{gameObject.name}] Rail '{railId}' does not exist.");
                 return false;
             }
 
             if (attachment != null && !rail.Accepts(attachment.category))
             {
-                Debug.LogWarning($"[WeaponAttachmentManager:{gameObject.name}] Rail '{railId}' akzeptiert keine Kategorie '{attachment.category}'.");
+                Debug.LogWarning($"[WeaponAttachmentManager:{gameObject.name}] Rail '{railId}' does not accept category '{attachment.category}'.");
                 return false;
             }
 
@@ -42,7 +42,7 @@ namespace WAD.Weapons.Attachments
                 var weapon = GetComponent<WeaponController>();
                 if (weapon != null && weapon.weaponData != null && !attachment.IsCompatibleWith(weapon.weaponData))
                 {
-                    Debug.LogWarning($"[WeaponAttachmentManager:{gameObject.name}] '{attachment.displayName}' ist nicht kompatibel mit '{weapon.weaponData.displayName}'.");
+                    Debug.LogWarning($"[WeaponAttachmentManager:{gameObject.name}] '{attachment.displayName}' is not compatible with '{weapon.weaponData.displayName}'.");
                     return false;
                 }
             }
@@ -65,9 +65,9 @@ namespace WAD.Weapons.Attachments
 
                 if (rail.mountTransform == null)
                 {
-                    Debug.LogWarning($"[WeaponAttachmentManager:{gameObject.name}] Rail '{railId}' hat kein Mount Transform - " +
-                                     $"'{attachment.displayName}' wird an der Waffenwurzel befestigt und sitzt dadurch vermutlich falsch. " +
-                                     "Bitte im Waffen-Prefab einen Befestigungspunkt zuweisen.");
+                    Debug.LogWarning($"[WeaponAttachmentManager:{gameObject.name}] Rail '{railId}' has no Mount Transform - " +
+                                     $"'{attachment.displayName}' is attached at the weapon root and will likely sit incorrectly. " +
+                                     "Please assign a mounting point in the weapon prefab.");
                 }
 
                 GameObject visual = Instantiate(attachment.visualPrefab, pos, rot, parent);
@@ -85,7 +85,7 @@ namespace WAD.Weapons.Attachments
             }
             else
             {
-                Debug.LogWarning($"[WeaponAttachmentManager:{gameObject.name}] '{attachment.displayName}' hat kein Visual Prefab.");
+                Debug.LogWarning($"[WeaponAttachmentManager:{gameObject.name}] '{attachment.displayName}' has no visual prefab.");
             }
 
             OnAttachmentsChanged?.Invoke();
@@ -190,8 +190,8 @@ namespace WAD.Weapons.Attachments
                 {
                     loggedMissingAimPoint = true;
                     GameObject prefab = equippedByRail.TryGetValue(opticRailId, out var so) ? (so != null ? so.visualPrefab : null) : null;
-                    Debug.LogWarning($"[WeaponAttachmentManager:{gameObject.name}] Optik '{(prefab != null ? prefab.name : opticRailId)}' hat keinen Kindpunkt 'ADS_AimPoint' - " +
-                                     "ADS richtet sich weiter an der offenen Visierung aus. Bitte im Optik-Prefab einen Punkt mit exakt diesem Namen anlegen.");
+                    Debug.LogWarning($"[WeaponAttachmentManager:{gameObject.name}] Optic '{(prefab != null ? prefab.name : opticRailId)}' has no child point 'ADS_AimPoint' - " +
+                                     "ADS continues to aim using the open sight. Please create a point with exactly this name in the optic prefab.");
                 }
             }
             else

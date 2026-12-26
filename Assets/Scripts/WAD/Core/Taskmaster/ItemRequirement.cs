@@ -11,7 +11,7 @@ namespace WAD.Core
     [System.Serializable]
     public class ItemRequirement
     {
-        [Tooltip("Inventar-Item (EntitySO/AmmoTypeSO/ItemSO) oder MagazineTypeSO")]
+        [Tooltip("Inventory item (EntitySO/AmmoTypeSO/ItemSO) or MagazineTypeSO")]
         public Object itemAsset;
         public int quantity = 1;
 

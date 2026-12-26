@@ -16,7 +16,7 @@ namespace WAD.Core
     /// </summary>
     public class LoreManager : MonoBehaviour
     {
-        [Tooltip("Optionaler AudioSource fuer wahrgenommenes Audio. Leer = temporaere Quelle an diesem Transform.")]
+        [Tooltip("Optional AudioSource for perceived audio. Empty = a temporary source is created on this transform.")]
         public AudioSource audioSource;
 
         private static LoreManager _instance;

@@ -11,9 +11,9 @@ namespace WAD.Weapons
         private WeaponController weapon;
 
         [Header("Magazine Data")]
-        [Tooltip("Leer lassen, um automatisch den Standard-Magazintyp der Waffe zu verwenden (weaponData.DefaultMagazineType)")]
+        [Tooltip("Leave empty to automatically use the weapon's default magazine type (weaponData.DefaultMagazineType)")]
         public MagazineTypeSO overrideMagazineType;
-        [Tooltip("-1 = voll. Sonst exakte Anzahl Patronen in diesem Cheat-Magazin.")]
+        [Tooltip("-1 = full. Otherwise, the exact number of rounds in this cheat magazine.")]
         public int currentRounds = -1;
 
         void Start()
@@ -44,7 +44,7 @@ namespace WAD.Weapons
                 MagazineTypeSO type = overrideMagazineType != null ? overrideMagazineType : weapon.weaponData.DefaultMagazineType;
                 if (type == null)
                 {
-                    Debug.LogWarning($"{gameObject.name}: Weder 'Override Magazine Type' noch ein Standard-Magazintyp auf der Waffe vorhanden.", gameObject);
+                    Debug.LogWarning($"{gameObject.name}: Neither 'Override Magazine Type' nor a default magazine type is available on the weapon.", gameObject);
                     return;
                 }
 

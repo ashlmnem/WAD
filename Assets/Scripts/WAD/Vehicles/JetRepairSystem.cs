@@ -17,27 +17,27 @@ namespace WAD.Vehicles
     [RequireComponent(typeof(ActionFeedbackPlayer))]
     public class JetRepairSystem : MonoBehaviour
     {
-        [Header("Moegliche Ersatzteile")]
-        [Tooltip("Aus diesem Pool werden die tatsaechlich benoetigten Teile zufaellig gezogen.")]
+        [Header("Possible Spare Parts")]
+        [Tooltip("Required parts are randomly drawn from this pool.")]
         public List<ItemRequirement> possibleParts = new List<ItemRequirement>();
 
-        [Header("Zufaellige Anforderungen")]
-        [Tooltip("Wie viele VERSCHIEDENE Teile dieser Jet verlangt")]
+        [Header("Random Requirements")]
+        [Tooltip("How many DIFFERENT parts this jet requires")]
         public Vector2Int distinctPartsRange = new Vector2Int(2, 3);
-        [Tooltip("Mengenbereich pro verlangtem Teil")]
+        [Tooltip("Quantity range per required part")]
         public Vector2Int quantityPerPartRange = new Vector2Int(1, 3);
-        [Tooltip("Fester Seed pro Jet. 0 = zufaellig bei jedem Spielstart.")]
+        [Tooltip("Fixed seed per jet. 0 = random at every game start.")]
         public int randomSeed = 0;
 
-        [Header("Verhalten")]
-        [Tooltip("Teile werden beim Abgeben sofort aus dem Inventar entfernt")]
+        [Header("Behavior")]
+        [Tooltip("Parts are immediately removed from the inventory when delivered")]
         public bool consumePartsImmediately = true;
-        [Tooltip("Reparaturfortschritt ueberlebt das Verlassen der Szene (im Spielstand nicht moeglich, nur laufzeitintern)")]
+        [Tooltip("Repair progress survives leaving the scene (not saved, runtime-only)")]
         public bool rememberProgress = true;
 
-        [Header("Anzeige")]
-        public string promptWhenBroken = "F - Teile abgeben";
-        public string promptWhenRepaired = "Jet ist repariert";
+        [Header("Display")]
+        public string promptWhenBroken = "F - Deliver parts";
+        public string promptWhenRepaired = "Jet is repaired";
 
         private readonly Dictionary<string, int> delivered = new Dictionary<string, int>();
         private readonly List<ItemRequirement> activeRequirements = new List<ItemRequirement>();
@@ -157,7 +157,7 @@ namespace WAD.Vehicles
             else
             {
                 feedback?.Play(ActionId.JetRepairDenied);
-                Debug.Log($"[JetRepairSystem:{name}] Keine passenden oder noch benoetigten Teile im Inventar.");
+                Debug.Log($"[JetRepairSystem:{name}] No matching or still-required parts are in the inventory.");
             }
 
             return deliveredAny;
@@ -177,7 +177,7 @@ namespace WAD.Vehicles
             IsRepaired = true;
             feedback?.Play(ActionId.JetRepairComplete);
             OnRepaired?.Invoke();
-            Debug.Log($"[JetRepairSystem:{name}] Jet vollstaendig repariert.");
+            Debug.Log($"[JetRepairSystem:{name}] Jet fully repaired.");
         }
 
         public int GetDeliveredCount()

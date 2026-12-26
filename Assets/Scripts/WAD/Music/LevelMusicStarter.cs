@@ -21,7 +21,7 @@ namespace WAD.Levels
             }
             else
             {
-                Debug.LogWarning("[LevelMusicStarter] Kein MusicManager gefunden - lief die Main-Menu-Szene vorher nicht?");
+                Debug.LogWarning("[LevelMusicStarter] No MusicManager found - did the main menu scene run first?");
             }
         }
     }

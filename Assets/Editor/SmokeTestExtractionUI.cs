@@ -70,7 +70,7 @@ namespace WAD.EditorTools
             // than 60/s, hence the larger counter).
             if (frame > 3000)
             {
-                Fail($"Smoke test hat sich aufgehangen (Step {step})");
+                Fail($"Smoke test timed out (Step {step})");
                 EditorApplication.isPlaying = false;
                 return;
             }
@@ -81,7 +81,7 @@ namespace WAD.EditorTools
                 {
                     sceneLoadPending = false;
                     updatesInScene = 0;
-                    Pass($"Szene '{pendingScene}' geladen");
+                    Pass($"Scene '{pendingScene}' loaded");
                 }
                 return;
             }
@@ -101,17 +101,17 @@ namespace WAD.EditorTools
                 case 1:
                     if (updatesInScene > 8)
                     {
-                        if (RunStateManager.Instance == null) Fail("RunStateManager.Instance fehlt in SampleScene");
+                        if (RunStateManager.Instance == null) Fail("RunStateManager.Instance is missing in SampleScene");
                         if (ExtractionDecisionUI.Instance == null)
                         {
-                            Fail("ExtractionDecisionUI.Instance fehlt in SampleScene");
+                            Fail("ExtractionDecisionUI.Instance is missing in SampleScene");
                             EditorApplication.isPlaying = false;
                             return;
                         }
 
                         cursorBeforePause = Cursor.lockState;
                         ExtractionDecisionUI.Instance.PromptDecision();
-                        Pass("PromptDecision() aufgerufen");
+                        Pass("PromptDecision() invoked");
                         step = 2;
                     }
                     break;
@@ -128,7 +128,7 @@ namespace WAD.EditorTools
                     if (frame > 50)
                     {
                         ExtractionDecisionUI.Instance.OnContinueChosen();
-                        Pass("OnContinueChosen() aufgerufen");
+                        Pass("OnContinueChosen() invoked");
                         step = 4;
                     }
                     break;
@@ -138,7 +138,7 @@ namespace WAD.EditorTools
                     {
                         CheckDecisionState(open: false);
                         ExtractionDecisionUI.Instance.OnExtractChosen();
-                        Pass("OnExtractChosen() aufgerufen");
+                        Pass("OnExtractChosen() invoked");
                         step = 5;
                     }
                     break;
@@ -150,19 +150,19 @@ namespace WAD.EditorTools
                         {
                             var rs = RunStateManager.Instance;
                             if (rs.currentLevelIndex != 1)
-                                Fail($"Nach Extraktion currentLevelIndex != 1 (ist {rs.currentLevelIndex})");
+                                Fail($"After extraction, currentLevelIndex != 1 (is {rs.currentLevelIndex})");
                             else
-                                Pass("Run-State nach Extraktion zurueckgesetzt");
+                                Pass("Run state reset after extraction");
                         }
                         if (Cursor.lockState == CursorLockMode.Locked)
-                            Fail("Cursor ist nach Szenenwechsel noch gesperrt");
+                            Fail("Cursor is still locked after the scene change");
                         else
-                            Pass("Cursor nach Extraktion entsperrt");
+                            Pass("Cursor unlocked after extraction");
                         EditorApplication.isPlaying = false;
                     }
                     else if (frame > 1500)
                     {
-                        Fail("MainMenu wurde nach Extraktion nicht geladen (Szene fehlt in Build Settings?)");
+                        Fail("MainMenu did not load after extraction (scene missing from Build Settings?)");
                         EditorApplication.isPlaying = false;
                     }
                     break;
@@ -174,7 +174,7 @@ namespace WAD.EditorTools
             var ui = ExtractionDecisionUI.Instance;
             if (ui == null)
             {
-                Fail("ExtractionDecisionUI.Instance ist null");
+                Fail("ExtractionDecisionUI.Instance is null");
                 return;
             }
 
@@ -188,21 +188,21 @@ namespace WAD.EditorTools
             if (open)
             {
                 if (decisionCanvas == null || !decisionCanvas.gameObject.activeInHierarchy)
-                    Fail("Extraktions-Panel (Canvas) wurde nicht gebaut");
+                    Fail("Extraction panel (Canvas) was not created");
                 else
-                    Pass("Extraktions-Panel sichtbar");
+                    Pass("Extraction panel is visible");
 
                 if (Time.timeScale > 0.01f)
-                    Fail("Time.timeScale ist nicht pausiert, waehrend das Panel offen ist");
+                    Fail("Time.timeScale is not paused while the panel is open");
                 else
-                    Pass("Run pausiert (Time.timeScale = 0)");
+                    Pass("Run paused (Time.timeScale = 0)");
 
                 if (Cursor.lockState == CursorLockMode.Locked && cursorBeforePause == CursorLockMode.Locked)
-                    Fail("Cursor ist nicht freigegeben, waehrend das Panel offen ist");
+                    Fail("Cursor is not unlocked while the panel is open");
 
                 var buttons = decisionCanvas.GetComponentsInChildren<Button>(true);
                 if (buttons.Length < 2)
-                    Fail("Panel hat weniger als 2 Buttons");
+                    Fail("Panel has fewer than 2 buttons");
                 else
                 {
                     bool hasText = true;
@@ -211,21 +211,21 @@ namespace WAD.EditorTools
                         var t = b.GetComponentInChildren<Text>();
                         if (t == null || string.IsNullOrEmpty(t.text)) hasText = false;
                     }
-                    if (hasText) Pass("Beide Buttons vorhanden mit Text");
-                    else Fail("Button-Text fehlt");
+                    if (hasText) Pass("Both buttons are present with text");
+                    else Fail("Button text is missing");
                 }
             }
             else
             {
                 if (decisionCanvas != null && decisionCanvas.gameObject.activeInHierarchy)
-                    Fail("Panel ist nach 'Weiter erkunden' immer noch sichtbar");
+                    Fail("Panel is still visible after 'Continue exploring'");
                 else
-                    Pass("Panel nach 'Weiter erkunden' wieder weg");
+                    Pass("Panel hidden after 'Continue exploring'");
 
                 if (Time.timeScale <= 0.01f)
-                    Fail("Time.timeScale ist nach 'Weiter erkunden' noch pausiert");
+                    Fail("Time.timeScale is still paused after 'Continue exploring'");
                 else
-                    Pass("Time.timeScale wiederhergestellt");
+                    Pass("Time.timeScale restored");
             }
         }
     }

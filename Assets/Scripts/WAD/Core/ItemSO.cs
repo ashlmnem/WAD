@@ -7,7 +7,7 @@ namespace WAD.Core
     {
         Food,
         Medical,
-        Equipment,   // z.B. NVGs
+        Equipment,   // for example, NVGs
         Misc
     }
 
@@ -28,7 +28,7 @@ namespace WAD.Core
         public int maxStackSize = 10;
         public Sprite icon;
 
-        [Header("Verbrauchbar (z.B. Essen, Medkit)")]
+        [Header("Consumable (for example, food or medkit)")]
         public bool isConsumable;
         public float hungerRestored;
         public float healthRestored;

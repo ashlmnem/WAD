@@ -58,7 +58,7 @@ namespace WAD.Inventory
             }
         }
 
-        public string InteractionPrompt => isOpen ? "F - Chest schliessen" : "F - Chest oeffnen";
+        public string InteractionPrompt => isOpen ? "F - Close chest" : "F - Open chest";
 
         private void Awake()
         {

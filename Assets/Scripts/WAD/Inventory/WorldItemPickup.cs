@@ -10,7 +10,7 @@ namespace WAD.Inventory
     [RequireComponent(typeof(Collider))]
     public class WorldItemPickup : MonoBehaviour, IInteractable
     {
-        [Tooltip("EntitySO, AmmoTypeSO oder ItemSO - alle implementieren IInventoryItem")]
+        [Tooltip("EntitySO, AmmoTypeSO, or ItemSO - all implement IInventoryItem")]
         public UnityEngine.Object itemAsset;
         public int quantity = 1;
 
@@ -19,7 +19,7 @@ namespace WAD.Inventory
 
         public IInventoryItem Item => itemAsset as IInventoryItem;
 
-        public string InteractionPrompt => $"F - {Item?.DisplayName} aufheben";
+        public string InteractionPrompt => $"F - Pick up {Item?.DisplayName}";
 
         public void Interact(PlayerInteraction interactor)
         {
@@ -30,7 +30,7 @@ namespace WAD.Inventory
         {
             if (Item == null)
             {
-                Debug.LogWarning($"[WorldItemPickup] {name}: itemAsset implementiert kein IInventoryItem.");
+                Debug.LogWarning($"[WorldItemPickup] {name}: itemAsset does not implement IInventoryItem.");
                 return false;
             }
 

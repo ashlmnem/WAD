@@ -25,7 +25,7 @@ namespace WAD.Weapons
         [Serializable]
         public class HandBonePose
         {
-            [Tooltip("Name des Target-Bones am Waffenmodell (z.B. 'R_Hand', 'R_forearm', 'Wrist_R'). Leer = kein Bone, nur Slot-Basis.")]
+            [Tooltip("Name of the target bone on the weapon model (for example, 'R_Hand', 'R_forearm', or 'Wrist_R'). Empty = no bone, slot basis only.")]
             public string boneName = "";
 
             [Header("Position")]
@@ -33,11 +33,11 @@ namespace WAD.Weapons
             [Header("Rotation")]
             public Vector3 localEulerAngles = Vector3.zero;
 
-            [Header("Optionaler Slot-Offset (zu den Slot-/ArmPoint-Werten addiert)")]
+            [Header("Optional Slot Offset (added to slot/ArmPoint values)")]
             public Vector3 slotPositionOffset = Vector3.zero;
             public Vector3 slotEulerOffset = Vector3.zero;
 
-            [Tooltip("Wo dieser Bone im Rig verankert ist. $(weapon) = direkt am Waffen-Root, $(slot) = aktueller Hand-Slot/ArmPoint.")]
+            [Tooltip("Where this bone is anchored in the rig. $(weapon) = directly on the weapon root, $(slot) = current hand slot/ArmPoint.")]
             public string parentTarget = "$weapon";
         }
 

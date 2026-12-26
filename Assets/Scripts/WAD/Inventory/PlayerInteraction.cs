@@ -11,12 +11,12 @@ namespace WAD.Inventory
     /// </summary>
     public class PlayerInteraction : MonoBehaviour
     {
-        [Header("Referenzen (von IInteractable-Implementierungen genutzt)")]
+        [Header("References (used by IInteractable implementations)")]
         public Camera playerCamera;
         public InventoryManager inventory;
         public PlayerWeaponHolder weaponHolder;
 
-        [Header("Einstellungen")]
+        [Header("Settings")]
         public float interactionRange = 2.5f;
         public LayerMask interactableLayers = ~0;
 

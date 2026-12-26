@@ -7,14 +7,14 @@ namespace WAD.Core
     /// </summary>
     public abstract class ExitCondition : ScriptableObject
     {
-        [Header("Basis")]
+        [Header("Base")]
         public string exitLabel;
         public int targetLevelIndex;
         public bool returnsToHideout = false;
 
         [Header("Outro-Cutscene (optional)")]
-        [Tooltip("Wird abgespielt, wenn dieser Exit ausgeloest wird - VOR einem eventuellen Szenenwechsel. " +
-                 "Leer = keine Cutscene, der Exit wirkt sofort.")]
+        [Tooltip("Played when this exit is triggered - before any possible scene change. " +
+                 "Empty = no cutscene; the exit takes effect immediately.")]
         public WAD.Cutscenes.CutsceneSequence outroCutscene;
 
         /// <summary> Has this exit already been triggered in this level? </summary>

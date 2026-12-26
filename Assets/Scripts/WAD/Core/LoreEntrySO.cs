@@ -11,18 +11,18 @@ namespace WAD.Core
     [CreateAssetMenu(fileName = "LoreEntry_", menuName = "WAD/Lore Entry")]
     public class LoreEntrySO : ScriptableObject
     {
-        [Tooltip("Eindeutige ID (nur Buchstaben/Ziffern/Unterstrich). Einmal gesammelt bleibt der Eintrag im Run gespeichert.")]
+        [Tooltip("Unique ID (letters, digits, and underscores only). Once collected, the entry remains saved for the run.")]
         public string loreId;
         public string title;
         [TextArea(5, 20)] public string body;
-        [Tooltip("Ob das Audio des Eintrags beim Einsammeln nicht uebersprungen werden kann.")]
+        [Tooltip("Whether the entry's audio cannot be skipped when collected.")]
         public bool audioUnskippable = true;
 
         [Header("Audio (optional)")]
-        [Tooltip("Gesprochene/zugehoerte Audio-Datei. Falls gesetzt, wird sie beim Einsammeln abgespielt.")]
+        [Tooltip("Narrated audio file. If set, it plays when the entry is collected.")]
         public AudioClip narratorClip;
 
-        [Tooltip("Kurze Vorschau im Inventar/HUD.")]
+        [Tooltip("Short inventory/HUD preview.")]
         public Sprite icon;
     }
 }

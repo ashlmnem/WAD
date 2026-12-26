@@ -44,7 +44,7 @@ namespace WAD.EditorTools
     AssetDatabase.SaveAssets();
     AssetDatabase.Refresh();
 
-    Debug.Log($"[WAD] Platzhalter-Chunks erstellt in {OutputFolder}");
+    Debug.Log($"[WAD] Placeholder chunks created in {OutputFolder}");
 }
 
 

@@ -13,20 +13,20 @@ namespace WAD.Core
     /// </summary>
     public class LevelExitController : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public LevelSO levelData;
         public Transform player;
-        [Tooltip("Spielt die Outro-Cutscene eines Exits. Leer = automatisch gesucht.")]
+        [Tooltip("Plays an exit outro cutscene. Empty = searched for automatically.")]
         public WAD.Cutscenes.CutscenePlayer cutscenePlayer;
 
         [Header("Intro")]
-        [Tooltip("Wird beim Levelstart abgespielt, bevor die Exits aktiv werden (kann leer bleiben)")]
+        [Tooltip("Played at level start before exits become active (may remain empty)")]
         public WAD.Cutscenes.CutsceneSequence introCutscene;
 
-        [Header("Szenenwechsel")]
-        [Tooltip("Szene, die nach einem erfolgreichen Exit geladen wird. Leer = kein Wechsel (nur Run-State).")]
+        [Header("Scene Change")]
+        [Tooltip("Scene loaded after a successful exit. Empty = no scene change (run state only).")]
         public string nextSceneName = "";
-        [Tooltip("Diese Szene laden, wenn der Exit 'returnsToHideout' ist. Leer = Hauptmenue.")]
+        [Tooltip("Load this scene when the exit 'returnsToHideout'. Empty = main menu.")]
         public string hideoutSceneName = "MainMenu";
 
         /// <summary>
@@ -145,7 +145,7 @@ namespace WAD.Core
             if (exit == null || firedExits.Contains(exit) || exit.HasTriggered) return;
             firedExits.Add(exit);
 
-            Debug.Log($"[LevelExit] Exit ausgeloest: {exit.exitLabel}");
+            Debug.Log($"[LevelExit] Exit triggered: {exit.exitLabel}");
             StartCoroutine(RunExitSequence(exit));
         }
 
@@ -169,7 +169,7 @@ namespace WAD.Core
                 }
                 else
                 {
-                    Debug.LogWarning($"[LevelExit] Exit '{exit.exitLabel}' hat eine Outro-Cutscene, aber es gibt keinen CutscenePlayer in der Szene.");
+                    Debug.LogWarning($"[LevelExit] Exit '{exit.exitLabel}' has an outro cutscene, but there is no CutscenePlayer in the scene.");
                 }
             }
 
@@ -186,8 +186,8 @@ namespace WAD.Core
                     yield break; // Scene change ends this coroutine
                 }
 
-                Debug.LogError($"[LevelExit] Szene '{target}' ist nicht ladbar - bitte in File > Build Settings aufnehmen. " +
-                               $"Exit '{exit.exitLabel}' wirkt daher nur auf den Run-State.");
+                Debug.LogError($"[LevelExit] Scene '{target}' cannot be loaded - add it in File > Build Settings. " +
+                               $"Exit '{exit.exitLabel}' therefore affects only the run state.");
             }
 
             transitionRunning = false;

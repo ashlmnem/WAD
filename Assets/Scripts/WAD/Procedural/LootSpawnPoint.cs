@@ -9,7 +9,7 @@ namespace WAD.Procedural
     public class LootSpawnPoint : MonoBehaviour
     {
         [Range(0f, 1f)]
-        [Tooltip("Chance, dass an diesem Punkt ueberhaupt etwas spawnt (nicht jeder Punkt hat immer Loot)")]
+        [Tooltip("Chance that anything spawns at this point (not every point always has loot)")]
         public float spawnChance = 0.4f;
 
         private void OnDrawGizmos()

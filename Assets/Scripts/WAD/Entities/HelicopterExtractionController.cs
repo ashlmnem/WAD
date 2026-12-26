@@ -49,89 +49,89 @@ namespace WAD.Entities
             Done
         }
 
-        [Header("Anflug von Sueden")]
-        [Tooltip("Verzoegerung nach dem Spawn, bis der Heli auf den Spieler zufliegt.")]
+        [Header("Approach from the South")]
+        [Tooltip("Delay after spawning before the helicopter flies toward the player.")]
         public float arrivalDelay = 8f;
-        [Tooltip("Fluggeschwindigkeit beim Anflug von Sueden.")]
+        [Tooltip("Flight speed during the approach from the south.")]
         public float approachFlySpeed = 30f;
-        [Tooltip("Hoehe, in der der Heli waehrend der Feuerunterstuetzung schwebt (ueber dem Boden).")]
+        [Tooltip("Height at which the helicopter hovers during fire support (above ground).")]
         public float fireSupportAltitude = 45f;
         [Min(1f)] public float fireSupportOrbitRadius = 45f;
         [Min(0f)] public float fireSupportOrbitDegreesPerSecond = 14f;
         [Min(0.1f)] public float fireSupportOrbitCatchupSpeed = 18f;
 
-        [Header("Sitz-/Einstiegspunkt")]
-        [Tooltip("Optional: ein Child-Transform am Heli, an dem der Spieler 'sitzt'. Leer = seatOffset relativ zum Heli-Root.")]
+        [Header("Seat/Boarding Point")]
+        [Tooltip("Optional: a child Transform on the helicopter where the player 'sits'. Empty = seatOffset relative to the helicopter root.")]
         public Transform seatPoint;
-        [Tooltip("Versatz des Sitzpunktes relativ zum Heli-Root (nur wenn seatPoint leer ist). (0,0,-2) haengt den Spieler z.B. aussen hinter die Tuer.")]
+        [Tooltip("Offset of the seat point relative to the helicopter root (only if seatPoint is empty). (0,0,-2) places the player outside behind the door.")]
         public Vector3 seatOffset = new Vector3(0f, -1.5f, -2f);
-        [Tooltip("Radius (NUR horizontal), in dem der Spieler am Sitzpunkt stehen muss, damit die F-Aufforderung erscheint.")]
+        [Tooltip("Radius (horizontal only) within which the player must stand at the seat point for the F prompt to appear.")]
         public float seatRadius = 3f;
-        [Tooltip("Abstand des festen Landepunkts VOR dem Spieler (in Anflugrichtung vom Sueden). Der Heli setzt dort auf und folgt dem Spieler NICHT mehr.")]
+        [Tooltip("Distance of the fixed landing point in front of the player (in the approach direction from the south). The helicopter lands there and no longer follows the player.")]
         public float landingOffset = 7f;
-        [Tooltip("Hoehe, auf die der Heli zum Einsteigen herabgleitet (Bodenbezug).")]
+        [Tooltip("Height to which the helicopter descends for boarding (relative to the ground).")]
         public float approachHeight = 5f;
-        [Tooltip("Geschwindigkeit des Lande-/Abstiegs zur Boarding-Hoehe.")]
+        [Tooltip("Landing/descending speed to the boarding height.")]
         public float descendSpeed = 6f;
 
-        [Header("Flug zum Ziel / Drop-Off")]
-        [Tooltip("Ziel(nord)-Punkt. Leer = automatisch aus boardPos + flightDirection * flightDistance berechnet.")]
+        [Header("Flight to Target / Drop-Off")]
+        [Tooltip("Target (north) point. Empty = automatically calculated from boardPos + flightDirection * flightDistance.")]
         public Transform northExitPoint;
-        [Tooltip("Fallback-Richtung (nur wenn northExitPoint leer ist).")]
+        [Tooltip("Fallback direction (only when northExitPoint is empty).")]
         public Vector3 flightDirection = Vector3.forward;
-        [Tooltip("Fallback-Flugweite (nur wenn northExitPoint leer ist).")]
+        [Tooltip("Fallback flight distance (only when northExitPoint is empty).")]
         public float flightDistance = 1500f;
-        [Tooltip("Der Absetzpunkt liegt seitlich/entlang der Flugrichtung in diesem Abstand zum Exit-Marker.")]
+        [Tooltip("The drop-off point lies sideways/along the flight direction at this distance from the exit marker.")]
         [Range(5f, 10f)] public float landingOffsetFromExit = 7f;
-        [Tooltip("Fluggeschwindigkeit.")]
+        [Tooltip("Flight speed.")]
         public float flySpeed = 30f;
-        [Tooltip("Kreuzfahrt-Hoehe fuer den langen Flug.")]
+        [Tooltip("Cruise altitude for the long flight.")]
         public float cruiseAltitude = 120f;
-        [Tooltip("Abstand zum Zielpunkt, bei dem der Heli zum Seil-Abstieg uebergeht.")]
+        [Tooltip("Distance to the target point at which the helicopter switches to rope descent.")]
         public float arrivalDistance = 12f;
-        [Tooltip("Wie schnell sich der Heli beim Ankommen auf ruhige Schwebehoehe (ropeHoverHeight) gleiten laesst. Groesser = schnelleres/strafferes Setzen, kein Schueteln.")]
+        [Tooltip("How quickly the helicopter settles at the hover height (ropeHoverHeight) upon arrival. Higher values are faster/tighter, with no shaking.")]
         public float arrivalSettleSpeed = 3f;
 
-        [Header("Seil-Rutsch (Drop-Off)")]
-        [Tooltip("Hoehe, in der der Heli ueber dem Drop-Punkt haengt, waehrend der Spieler am Seil abrutscht.")]
+        [Header("Rope Descent (Drop-Off)")]
+        [Tooltip("Height at which the helicopter hovers above the drop point while the player slides down the rope.")]
         public float ropeHoverHeight = 30f;
-        [Tooltip("Dauer des Abrutschens am Seil (Sekunden).")]
+        [Tooltip("Duration of the rope slide (seconds).")]
         public float slideDuration = 3f;
         [Min(0f)] public float ropeInteractionRange = 3f;
         [Min(0f)] public float postDropSupportSeconds = 30f;
         [Min(10f)] public float flyAwayDistance = 500f;
         [Min(1f)] public float flyAwayClimbSpeed = 12f;
-        [Tooltip("Optional: visuelles Seil-Objekt (Child). Wird beim Rope-Descent eingeblendet.")]
+        [Tooltip("Optional: visual rope object (child). Enabled during rope descent.")]
         public GameObject ropeVisual;
-        [Tooltip("Seil-Pivot: Punkt am Heli, an dem das Seil haengt (z.B. Rueckentuer). Das Seil wird von hier automatisch bis zum echten Boden gestreckt. Wenn leer, wird der Seil-Pivot selbst als Anschlagpunkt verwendet.")]
+        [Tooltip("Rope pivot: point on the helicopter where the rope hangs (for example, the rear door). The rope is stretched automatically from here to the actual ground. If empty, the rope pivot itself is used as the endpoint.")]
         public Transform ropeAttachPoint;
-        [Tooltip("Seil beim Abrutschen automatisch so strecken, dass es vom Seil-Pivot bis zum echten Boden reicht. Deaktivieren, wenn das Seil-Modell die volle Laenge bereits fest mitbringt.")]
+        [Tooltip("Automatically stretch the rope during descent so it reaches from the rope pivot to the actual ground. Disable if the rope model already has its full length fixed.")]
         public bool autostretchRope = true;
-        [Tooltip("Lokale Achse, entlang derer das Seil verlaueft/gestreckt wird. (0,-1,0) = haengt senkrecht von der Helituer nach unten.")]
+        [Tooltip("Local axis along which the rope runs/is stretched. (0,-1,0) = hangs vertically below the helicopter door.")]
         public Vector3 ropeScaleAxis = Vector3.down;
 
-        [Header("Feuerunterstuetzungs-/Gate-Gruppe")]
-        [Tooltip("Aktiviert die Lande-Blockade: der Heli landet erst, wenn die Insurgentengruppe besiegt ist. Von Entity001srp gesetzt.")]
+        [Header("Fire-Support/Gate Group")]
+        [Tooltip("Enables the landing gate: the helicopter lands only after the insurgent group is defeated. Set by Entity001srp.")]
         public bool landingGateEnabled = false;
-        [Tooltip("Die Gruppe von Death-Insurgency-Gegnern, die die Landung blockiert. Von Entity001srp gesetzt.")]
+        [Tooltip("The group of Death-Insurgency enemies blocking the landing. Set by Entity001srp.")]
         public List<EnemyController> insurgentGroup = new List<EnemyController>();
 
-        [Header("Ziele / Exit")]
-        [Tooltip("Exit-Bedingung (EntityUseExit), die am Ziel getriggert wird. Von Entity001srp gesetzt.")]
+        [Header("Targets / Exit")]
+        [Tooltip("Exit condition (EntityUseExit) triggered at the destination. Set by Entity001srp.")]
         public EntityUseExit exitCondition;
 
-        [Header("Landungs-Animation/-Ton")]
-        [Tooltip("Optional: Animator, in dem beim Landen 'Landing Trigger' bzw. 'In Flight' (Flug) gesetzt wird.")]
+        [Header("Landing Animation/Sound")]
+        [Tooltip("Optional: Animator in which 'Landing Trigger' or 'In Flight' is set when landing/flying.")]
         public Animator heliAnimator;
-        [Tooltip("Animator-Triggers für Landung (besetzter Zustand).")]
+        [Tooltip("Animator trigger for landing (occupied state).")]
         public string landingAnimTrigger = "Landing";
-        [Tooltip("Animator-Trigger für Flug (Abflug).")]
+        [Tooltip("Animator trigger for flight (departure).")]
         public string inFlightAnimTrigger = "";
-        [Tooltip("Optional: AudioSource, die die Engine-/Klingen-Wind-Karussell-Sounds abspielt.")]
+        [Tooltip("Optional: AudioSource that plays engine/rotor-blade wind sounds.")]
         public AudioSource engineAudioSource;
-        [Tooltip("Optional: AudioClip beim Landen.")]
+        [Tooltip("Optional: AudioClip played when landing.")]
         public AudioClip landingAudioClip;
-        [Tooltip("Optional: AudioClip beim Abflug.")]
+        [Tooltip("Optional: AudioClip played when departing.")]
         public AudioClip takeoffAudioClip;
 
         private ExtractionState state = ExtractionState.FlyingIn;
@@ -172,8 +172,8 @@ namespace WAD.Entities
         public bool IsSeated => isSeated;
         public string InteractionPrompt => state switch
         {
-            ExtractionState.Boarding when !isSeated => "F - In den Helikopter einsteigen",
-            ExtractionState.RopeDescent when !sliding => "F - Am Seil abseilen",
+            ExtractionState.Boarding when !isSeated => "F - Board helicopter",
+            ExtractionState.RopeDescent when !sliding => "F - Slide down rope",
             _ => string.Empty
         };
 
@@ -441,7 +441,7 @@ namespace WAD.Entities
 
         #endregion
 
-        #region Flug zum Ziel + Seil-Rutsch (Drop-Off)
+        #region Flight to Target + Rope Descent (Drop-Off)
 
         private void TickFlyingToExit()
         {
@@ -985,7 +985,7 @@ namespace WAD.Entities
             // spawn center. This prevents agents being trapped or falling to origin.
             if (NavMesh.SamplePosition(rawPos, out NavMeshHit fallbackHit, Mathf.Max(20f, spread * 4f), NavMesh.AllAreas))
             {
-                Debug.LogWarning("[HelicopterExtractionController] Kein freier Insurgenten-Spawnpfad gefunden - naechsten NavMesh-Punkt verwendet.");
+                Debug.LogWarning("[HelicopterExtractionController] No free insurgent spawn path found - using the nearest NavMesh point.");
                 return fallbackHit.position;
             }
 
@@ -999,7 +999,7 @@ namespace WAD.Entities
                     return ringHit.position;
             }
 
-            Debug.LogError("[HelicopterExtractionController] Kein NavMesh im Insurgenten-Spawnbereich - Gruppe wird nicht gespawnt.");
+            Debug.LogError("[HelicopterExtractionController] No NavMesh in the insurgent spawn area - group will not be spawned.");
             return Vector3.negativeInfinity;
         }
 
@@ -1034,20 +1034,20 @@ namespace WAD.Entities
 
         #endregion
 
-        #region OnGUI (Eingestiegen-Aufforderung) + Gizmos
+        #region OnGUI (Boarding Prompt) + Gizmos
 
         private void OnGUI()
         {
             if (state == ExtractionState.Boarding && !isSeated && PlayerNearSeat())
             {
-                DrawInteractionPrompt("Druecke [F] um in den Helikopter einzusteigen");
+                DrawInteractionPrompt("Press [F] to board the helicopter");
                 return;
             }
 
             if (state != ExtractionState.RopeDescent || sliding || !isSeated) return;
             if (player == null) return;
 
-            DrawInteractionPrompt("Druecke [F] um am Seil abseilen");
+            DrawInteractionPrompt("Press [F] to slide down the rope");
         }
 
         private static void DrawInteractionPrompt(string message)

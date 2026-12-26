@@ -22,25 +22,25 @@ namespace WAD.Enemies
     [RequireComponent(typeof(ProceduralGridGenerator))]
     public class EnemySpawner : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public ProceduralGridGenerator gridGenerator;
         public Transform player;
         public GameObject[] enemyPrefabs; // e.g. Death Insurgency prefab variants
 
-        [Header("Haeufigkeit")]
+        [Header("Frequency")]
         [Range(0f, 1f)]
-        [Tooltip("Chance pro Spawn-Punkt, dass dort UEBERHAUPT ein Gegner erscheint")]
+        [Tooltip("Chance per spawn point that an enemy appears at all")]
         public float spawnChance = 0.25f;
-        [Tooltip("Absolute Obergrenze gleichzeitig existierender Gegner in der GESAMTEN Welt")]
+        [Tooltip("Absolute limit on enemies that may exist simultaneously throughout the entire world")]
         public int maxActiveEnemies = 12;
-        [Tooltip("Mindestabstand zum Spieler beim Spawnen, damit nichts direkt vor der Nase auftaucht")]
+        [Tooltip("Minimum distance from the player when spawning so nothing appears directly in front")]
         public float minDistanceFromPlayer = 20f;
 
         [Header("Seed")]
         public int enemySeed = 99999;
 
-        [Header("Verzoegerung")]
-        [Tooltip("Kurze Wartezeit nach dem Chunk-Spawn (das NavMesh wird inzwischen synchron vom ProceduralGridGenerator gebacken). 0 = im selben Frame.")]
+        [Header("Delay")]
+        [Tooltip("Short delay after chunk spawning (the NavMesh is baked synchronously by the ProceduralGridGenerator). 0 = in the same frame.")]
         public float spawnDelayAfterChunk = 0.1f;
 
         private readonly List<EnemyController> activeEnemies = new List<EnemyController>();

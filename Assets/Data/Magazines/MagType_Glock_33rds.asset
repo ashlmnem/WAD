@@ -15,7 +15,7 @@ MonoBehaviour:
   magazineTypeId: glock_33
   displayName: Glock 33 Rounds
   icon: {fileID: 0}
-  description: Langes Stangenmagazin fuer Glock-Pistolen. Passt auch in M27 und Staccato-9.
+  description: Long stick magazine for Glock pistols. Also fits M27 and Staccato-9.
   magazineClass: 2
   ammoType: {fileID: 11400000, guid: 0dbd39db52e015d4f921a8f9c7e8cfa8, type: 2}
   baseCapacity: 33

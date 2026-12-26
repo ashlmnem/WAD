@@ -33,39 +33,39 @@ namespace WAD.Weapons
     [CreateAssetMenu(fileName = "MagType_", menuName = "WAD/Magazine Type")]
     public class MagazineTypeSO : ScriptableObject
     {
-        [Header("Identifikation")]
+        [Header("Identification")]
         public string magazineTypeId;
         public string displayName;
         public Sprite icon;
 
         [TextArea(2, 4)]
-        [Tooltip("Kurzbeschreibung fuer das Inspect-Fenster (V)")]
+        [Tooltip("Short description for the Inspect window (V)")]
         public string description;
 
-        [Header("Einordnung")]
+        [Header("Classification")]
         public MagazineClass magazineClass = MagazineClass.Standard;
 
-        [Header("Munition & Kapazitaet")]
-        [Tooltip("Bestimmt das Kaliber. Waffen, die dieses Kaliber laden, akzeptieren das Magazin automatisch.")]
+        [Header("Ammunition & Capacity")]
+        [Tooltip("Determines the caliber. Weapons that load this caliber accept the magazine automatically.")]
         public AmmoTypeSO ammoType;
         [Min(1)] public int baseCapacity = 15;
 
-        [Header("Gewicht")]
-        [Tooltip("Leergewicht des Magazins in kg (ohne Patronen)")]
+        [Header("Weight")]
+        [Tooltip("Empty magazine weight in kg (without rounds)")]
         public float emptyWeightKg = 0.15f;
 
-        [Header("Handling-Auswirkung (optional)")]
-        [Tooltip("Multiplikator fuer die Nachladedauer. Trommelmagazine z.B. 1.3 (langsamer).")]
+        [Header("Handling Impact (optional)")]
+        [Tooltip("Multiplier for reload duration. Drum magazines, for example, use 1.3 (slower).")]
         [Min(0.1f)] public float reloadTimeMultiplier = 1f;
-        [Tooltip("Multiplikator fuer die Waffenstreuung durch das Gewicht. Schwere Magazine z.B. 1.05.")]
+        [Tooltip("Multiplier for weapon spread caused by weight. Heavy magazines, for example, use 1.05.")]
         [Min(0.1f)] public float spreadMultiplier = 1f;
 
-        [Header("Weltmodell")]
-        [Tooltip("Wie dieses Magazin aussieht, wenn es lose in der Welt liegt")]
+        [Header("World Model")]
+        [Tooltip("How this magazine appears when lying loose in the world")]
         public GameObject groundModelPrefab;
 
-        [Header("Als Waffen-Attachment (MagPoint-Rail)")]
-        [Tooltip("Wenn gesetzt, kann dieses Magazin zusaetzlich als Attachment montiert werden (AttachmentSO, Kategorie Magazine).")]
+        [Header("As Weapon Attachment (MagPoint-Rail)")]
+        [Tooltip("When set, this magazine can also be mounted as an attachment (AttachmentSO, category Magazine).")]
         public GameObject attachmentVisualPrefab;
 
         /// <summary> Does this magazine fit the specified caliber? </summary>

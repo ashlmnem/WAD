@@ -15,7 +15,7 @@ namespace WAD.EditorTools
     ///     (that is, every object reference inside the scene) must point to an
     ///     existing object in the loaded scene. This finds null or orphaned serialized
     ///     references that would throw NullReferenceException at runtime, without Awake false positives.
-    /// Aufruf: Unity -batchmode -nographics -executeMethod WAD.EditorTools.SceneValidator.ValidateAll
+    /// Usage: Unity -batchmode -nographics -executeMethod WAD.EditorTools.SceneValidator.ValidateAll
     /// </summary>
     public static class SceneValidator
     {
@@ -85,14 +85,14 @@ namespace WAD.EditorTools
 
                 if (!File.Exists(path))
                 {
-                    total.AppendLine($"=== {path}: DATEI NICHT GEFUNDEN ===");
+                    total.AppendLine($"=== {path}: FILE NOT FOUND ===");
                     continue;
                 }
 
                 var loaded = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
                 if (!loaded.IsValid())
                 {
-                    total.AppendLine($"=== {path}: SENE LADEN FEHLGESCHLAGEN ===");
+                    total.AppendLine($"=== {path}: FAILED TO LOAD SCENE ===");
                     total.AppendLine(Report(path));
                     continue;
                 }
@@ -150,7 +150,7 @@ namespace WAD.EditorTools
             string sceneGuid = ReadGuidFromMeta(full + ".meta");
             if (sceneGuid == null)
             {
-                sb.AppendLine($"  [broken-refs] KEIN GUID fuer {scenePath} gefunden - uebersprungen");
+                sb.AppendLine($"  [broken-refs] No GUID found for {scenePath}; skipped");
                 return (0, sb.ToString());
             }
 

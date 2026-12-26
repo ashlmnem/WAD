@@ -12,22 +12,22 @@ namespace WAD.Vehicles
     public class JetCutsceneTrigger : MonoBehaviour
     {
         [Header("Cutscenes")]
-        [Tooltip("Wird abgespielt, wenn dieser Jet das ERSTE Mal bestiegen wird")]
+        [Tooltip("Played when this jet is boarded for the FIRST time")]
         public WAD.Cutscenes.CutsceneSequence firstBoardingCutscene;
-        [Tooltip("Wird bei jedem weiteren Einsteigen abgespielt (kann leer bleiben)")]
+        [Tooltip("Played for every subsequent boarding (may remain empty)")]
         public WAD.Cutscenes.CutsceneSequence subsequentBoardingCutscene;
-        [Tooltip("Wird abgespielt, sobald der Jet vollstaendig repariert ist")]
+        [Tooltip("Played as soon as the jet is fully repaired")]
         public WAD.Cutscenes.CutsceneSequence repairedCutscene;
 
-        [Header("Referenzen")]
-        [Tooltip("Leer = automatisch in der Szene gesucht")]
+        [Header("References")]
+        [Tooltip("Empty = automatically found in the scene")]
         public WAD.Cutscenes.CutscenePlayer cutscenePlayer;
         public JetRepairSystem repairSystem;
 
-        [Header("Verhalten")]
-        [Tooltip("Nur einmal pro Spielsitzung abspielen")]
+        [Header("Behavior")]
+        [Tooltip("Play only once per game session")]
         public bool oncePerSession = true;
-        [Tooltip("Erst nach der Cutscene das Steuer uebergeben (Spieler kann waehrend der Cutscene nicht fliegen)")]
+        [Tooltip("Transfer control only after the cutscene (the player cannot fly during the cutscene)")]
         public bool delayControlUntilCutsceneDone = false;
 
         private static bool firstBoardingPlayedThisSession;
@@ -109,8 +109,8 @@ namespace WAD.Vehicles
 
             if (cutscenePlayer == null)
             {
-                Debug.LogWarning($"[JetCutsceneTrigger:{name}] Cutscene '{sequence.displayName}' ist gesetzt, " +
-                                 "aber es gibt keinen CutscenePlayer in der Szene.");
+                Debug.LogWarning($"[JetCutsceneTrigger:{name}] Cutscene '{sequence.displayName}' is configured, " +
+                                 "but there is no CutscenePlayer in the scene.");
                 return;
             }
 

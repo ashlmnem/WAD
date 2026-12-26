@@ -18,25 +18,25 @@ namespace WAD.Taskmaster
     [RequireComponent(typeof(Collider))]
     public class TaskmasterController : MonoBehaviour, WAD.Inventory.IInteractable
     {
-        [Header("Verfuegbare Aufgaben")]
+        [Header("Available Quests")]
         public List<TaskmasterQuestSO> availableQuests = new List<TaskmasterQuestSO>();
 
         [Header("UI")]
-        [Tooltip("Wird beim Interagieren geoeffnet. Leer = automatisch in der Szene gesucht.")]
+        [Tooltip("Opened when interacting. Empty = searched for automatically in the scene.")]
         public TaskmasterUI taskmasterUI;
 
         [Header("Cutscene")]
-        [Tooltip("Cutscene, die beim ERSTEN Zusammentreffen abgespielt wird (kann leer bleiben)")]
+        [Tooltip("Cutscene played during the first meeting (may remain empty)")]
         public WAD.Cutscenes.CutsceneSequence firstMeetingCutscene;
-        [Tooltip("Cutscene-Player der Szene. Leer = automatisch gesucht.")]
+        [Tooltip("Cutscene player in the scene. Empty = searched for automatically.")]
         public WAD.Cutscenes.CutscenePlayer cutscenePlayer;
-        [Tooltip("Wartezeit nach der Cutscene, bevor das Dialogfenster aufgeht")]
+        [Tooltip("Wait time after the cutscene before opening the dialogue window")]
         public float dialogueDelayAfterCutscene = 0.4f;
 
-        [Header("Verhalten")]
-        [Tooltip("Aufgaben, deren Voraussetzungen fehlen, trotzdem in der Liste zeigen (ausgegraut)")]
+        [Header("Behavior")]
+        [Tooltip("Still show quests whose prerequisites are missing (greyed out)")]
         public bool showLockedQuests = true;
-        [Tooltip("Beim Interagieren automatisch die Cutscene abspielen, falls noch nicht gesehen")]
+        [Tooltip("Automatically play the cutscene when interacting if it has not been seen")]
         public bool playCutsceneOnFirstMeeting = true;
 
         private readonly HashSet<string> completedQuestIds = new HashSet<string>();
@@ -45,7 +45,7 @@ namespace WAD.Taskmaster
 
         public bool FirstMeetingDone => firstMeetingDone;
 
-        public string InteractionPrompt => "F - Mit Taskmaster sprechen";
+        public string InteractionPrompt => "F - Talk to Taskmaster";
 
         private void Awake()
         {
@@ -68,18 +68,18 @@ namespace WAD.Taskmaster
 
                 if (!quest.HasValidId)
                 {
-                    Debug.LogError($"[Taskmaster:{name}] Aufgabe '{quest.name}' hat keine questId. " +
-                                   "Ohne eindeutige ID werden Aufgaben im Fortschritt verwechselt. Bitte im Asset setzen.");
+                    Debug.LogError($"[Taskmaster:{name}] Quest '{quest.name}' has no questId. " +
+                                   "Without a unique ID, quest progress may become mismatched. Set it on the asset.");
                     continue;
                 }
 
                 if (!seen.Add(quest.questId))
                 {
-                    Debug.LogError($"[Taskmaster:{name}] Doppelte questId '{quest.questId}' - Aufgaben muessen eindeutig sein.");
+                    Debug.LogError($"[Taskmaster:{name}] Duplicate questId '{quest.questId}' - quests must be unique.");
                 }
 
-                ValidateRequirements(quest, quest.requirements, "Anforderung");
-                ValidateRequirements(quest, quest.itemRewards, "Belohnung");
+                ValidateRequirements(quest, quest.requirements, "Requirement");
+                ValidateRequirements(quest, quest.itemRewards, "Reward");
             }
         }
 
@@ -90,11 +90,11 @@ namespace WAD.Taskmaster
             {
                 if (requirement == null || (requirement.Item == null && requirement.MagazineType == null))
                 {
-                    Debug.LogError($"[Taskmaster:{name}] {label} in '{quest.title}' hat kein gueltiges Item/Magazin zugewiesen.");
+                    Debug.LogError($"[Taskmaster:{name}] {label} in '{quest.title}' has no valid item or magazine assigned.");
                 }
                 else if (requirement.quantity <= 0)
                 {
-                    Debug.LogError($"[Taskmaster:{name}] {label} in '{quest.title}' muss eine Menge groesser 0 haben.");
+                    Debug.LogError($"[Taskmaster:{name}] {label} in '{quest.title}' must have a quantity greater than 0.");
                 }
             }
         }
@@ -130,7 +130,7 @@ namespace WAD.Taskmaster
 
             if (taskmasterUI == null)
             {
-                Debug.LogWarning($"[Taskmaster:{name}] Keine TaskmasterUI in der Szene gefunden - es kann kein Dialog geoeffnet werden.");
+                Debug.LogWarning($"[Taskmaster:{name}] No TaskmasterUI found in the scene - the dialogue cannot be opened.");
                 return;
             }
 
@@ -190,7 +190,7 @@ namespace WAD.Taskmaster
 
             if (overlay == null)
             {
-                Debug.LogWarning("[Taskmaster] Kein Canvas in der Szene - TaskmasterUI kann nicht angezeigt werden.");
+                Debug.LogWarning("[Taskmaster] No canvas found in the scene - TaskmasterUI cannot be displayed.");
                 return;
             }
 
@@ -319,7 +319,7 @@ namespace WAD.Taskmaster
             if (quest == null) return false;
             if (!quest.HasValidId)
             {
-                Debug.LogError($"[Taskmaster] Aufgabe '{quest.name}' hat keine questId - Abgabe verweigert.");
+                Debug.LogError($"[Taskmaster] Quest '{quest.name}' has no questId - turn-in refused.");
                 return false;
             }
 
@@ -419,11 +419,11 @@ namespace WAD.Taskmaster
             if (!quest.repeatable)
             {
                 completedQuestIds.Add(quest.questId);
-                Debug.Log($"[Taskmaster] Aufgabe '{quest.title}' abgeschlossen.");
+                Debug.Log($"[Taskmaster] Quest '{quest.title}' completed.");
             }
             else
             {
-                Debug.Log($"[Taskmaster] Wiederholbare Aufgabe '{quest.title}' abgegeben.");
+                Debug.Log($"[Taskmaster] Repeatable quest '{quest.title}' turned in.");
             }
 
             return true;

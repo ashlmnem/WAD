@@ -40,7 +40,7 @@ public class SceneStartTrigger : MonoBehaviour
 
         if (cutscene_director == null)
         {
-            Debug.LogWarning($"[{name}] start_on_scene_loaded ist an, aber kein 'Cutscene Director' zugewiesen.");
+            Debug.LogWarning($"[{name}] start_on_scene_loaded is enabled, but no 'Cutscene Director' is assigned.");
             return;
         }
 

@@ -12,21 +12,21 @@ namespace WAD.Inventory.UI
     /// </summary>
     public class InventoryUIController : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public InventoryManager inventory;
         public GameObject panelRoot;
         public Transform contentParent;
         public GameObject slotPrefab;
 
-        [Header("Info-Anzeige")]
+        [Header("Status Display")]
         public Text weightText;
-        [Tooltip("Optional: kleine Status-/Hinweistext-Anzeige (z.B. 'Magazin geladen: +25x 7.62x39').")]
+        [Tooltip("Optional small status or notification text (for example, 'Magazine loaded: +25x 7.62x39').")]
         public Text statusText;
 
-        [Header("Steuerung")]
+        [Header("Controls")]
         public KeyCode toggleKey = KeyCode.Tab;
 
-        [Tooltip("Zum Laden von Inventar-Munition in Waffen-Magazine. Wird beim Start auf den WeaponHolder des Spielers aufgeloest.")]
+        [Tooltip("Loads inventory ammunition into weapon magazines. Resolved to the player's WeaponHolder at startup.")]
         public PlayerWeaponHolder weaponHolder;
 
         private readonly List<GameObject> spawnedSlots = new List<GameObject>();
@@ -97,7 +97,7 @@ namespace WAD.Inventory.UI
             }
             else
             {
-                Debug.LogWarning($"[InventoryUI:{name}] Kein InventoryManager gefunden - die Inventar-Anzeige bleibt leer.");
+                Debug.LogWarning($"[InventoryUI:{name}] No InventoryManager found - the inventory display will remain empty.");
             }
 
             SetOpen(false);
@@ -129,17 +129,17 @@ namespace WAD.Inventory.UI
 
             if (panelRoot == null)
             {
-                Debug.LogWarning($"[InventoryUI:{name}] 'Panel Root' ist nicht zugewiesen - Tab kann kein Panel ein-/ausblenden.");
+                Debug.LogWarning($"[InventoryUI:{name}] 'Panel Root' is not assigned - Tab cannot show or hide the panel.");
             }
 
             if (contentParent == null)
             {
-                Debug.LogWarning($"[InventoryUI:{name}] 'Content Parent' ist nicht zugewiesen - es koennen keine Slots erzeugt werden.");
+                Debug.LogWarning($"[InventoryUI:{name}] 'Content Parent' is not assigned - no slots can be created.");
             }
 
             if (slotPrefab == null)
             {
-                Debug.LogWarning($"[InventoryUI:{name}] 'Slot Prefab' ist nicht zugewiesen - es koennen keine Slots erzeugt werden.");
+                Debug.LogWarning($"[InventoryUI:{name}] 'Slot Prefab' is not assigned - no slots can be created.");
             }
         }
 
@@ -208,10 +208,10 @@ namespace WAD.Inventory.UI
                     int used = WAD.Weapons.AmmoReloadService.LoadAmmoFromInventory(inventory, weaponHolder, ammo);
                     if (used > 0)
                     {
-                        ShowStatus($"Magazin geladen: +25x {ammo.displayName}");
+                        ShowStatus($"Magazine loaded: +25x {ammo.displayName}");
                         return;
                     }
-                    ShowStatus($"Keine Waffe mit Kaliber '{ammo.displayName}' vorhanden oder Magazine voll.");
+                    ShowStatus($"No weapon chambered for '{ammo.displayName}' or all magazines are full.");
                     return;
                 }
             }

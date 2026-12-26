@@ -32,8 +32,8 @@ namespace WAD.Core
 
             if (IsRootCanvas(panel))
             {
-                Debug.LogWarning($"[UiPanelVisibility] '{panel.name}' ist ein Root-Canvas und wird nie aus-/eingeblendet " +
-                                 "(sonst verschwindet das komplette HUD). Bitte ein eigenes Panel zuweisen.", owner);
+                Debug.LogWarning($"[UiPanelVisibility] '{panel.name}' is a root Canvas and will never be toggled " +
+                                 "(otherwise the entire HUD disappears). Please assign a dedicated panel.", owner);
                 return;
             }
 

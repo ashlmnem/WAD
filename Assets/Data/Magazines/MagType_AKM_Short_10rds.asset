@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: MagType_AKM_Short_10rds
   m_EditorClassIdentifier: 
   magazineTypeId: akm_short_10
-  displayName: AKM Kurzmagazin 10
+  displayName: AKM 10-Round Short Magazine
   icon: {fileID: 0}
-  description: Kurzes Magazin. Wenig Munition, dafuer leicht und schnell gewechselt.
+  description: Short magazine. Low ammunition capacity, but lightweight and quick to change.
   magazineClass: 1
   ammoType: {fileID: 11400000, guid: d41904a7c37dcb24d82aebbe05d09ada, type: 2}
   baseCapacity: 10

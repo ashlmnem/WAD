@@ -16,11 +16,11 @@ namespace WAD.Procedural
     [RequireComponent(typeof(ProceduralGridGenerator))]
     public class LootSpawner : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public ProceduralGridGenerator gridGenerator;
         public LootTableSO lootTable;
 
-        [Tooltip("Falls leer, wird automatisch ein einfacher Wuerfel-Platzhalter mit WorldItemPickup erzeugt")]
+        [Tooltip("If empty, a simple cube placeholder with WorldItemPickup is created automatically")]
         public GameObject pickupPrefab;
 
         [Header("Seed")]

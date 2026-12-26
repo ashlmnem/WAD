@@ -9,14 +9,14 @@ namespace WAD.Vehicles
     [RequireComponent(typeof(Collider))]
     public class JetRocket : MonoBehaviour
     {
-        [Header("VFX (optional, im Prefab belegen)")]
+        [Header("VFX (optional, assigned on prefab)")]
         public GameObject explosionVFXPrefab;
         public float explosionVFXlifetime = 3f;
-        [Tooltip("Rauch-/Triebwerksspur, die mitfliegt")]
+        [Tooltip("Smoke/exhaust trail that travels with the rocket")]
         public GameObject trailPrefab;
 
-        [Header("Lebensdauer")]
-        [Tooltip("Nach dieser Zeit zerstoert sich die Rakete selbst (Sicherheit)")]
+        [Header("Lifetime")]
+        [Tooltip("After this time, the rocket destroys itself (safety)")]
         public float maxLifetime = 15f;
 
         private Vector3 direction;

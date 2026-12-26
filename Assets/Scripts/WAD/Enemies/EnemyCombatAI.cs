@@ -23,7 +23,7 @@ namespace WAD.Enemies
     [RequireComponent(typeof(NavMeshAgent))]
     public class EnemyCombatAI : MonoBehaviour
     {
-        [Header("Cover-Suche")]
+        [Header("Cover Search")]
         public float coverSearchRadius = 20f;
         public float minTimeInCover = 3f;
         public float maxTimeInCover = 7f;
@@ -35,10 +35,10 @@ namespace WAD.Enemies
         public float suppressiveFireCooldown = 2f;
         [Min(1f)] public float suppressiveSpreadMultiplier = 3f;
 
-        [Header("Agressiver Rush")]
-        [Tooltip("Statt 'stehen bleiben und schiessen' stuerzt sich der Gegner staendig zum Spieler vor und feuert dabei. Aus = altes defensives Verhalten (ruckt erst ab EffectiveEngageRange, sucht sonst Deckung).")]
+        [Header("Aggressive Rush")]
+        [Tooltip("Instead of standing and firing, the enemy constantly rushes toward the player while firing. Off = old defensive behavior (advances only beyond EffectiveEngageRange; otherwise seeks cover).")]
         public bool useAggressiveRush = true;
-        [Tooltip("Distanz, auf die der Gegner beim Rush maximal heranrueckt, bevor er feststeht und feuert.")]
+        [Tooltip("Maximum distance the enemy closes to during a rush before stopping and firing.")]
         [Min(1f)] public float rushStopDistance = 6f;
 
         [Header("Corner Slicing")]
@@ -68,7 +68,7 @@ namespace WAD.Enemies
         private float stuckCheckTimer;
         private Vector3 stuckCheckPosition;
         private float stuckTime;
-        [Tooltip("Zeit (Sekunden) ohne Bewegung, nach der der Gegner als 'stuck' gilt und neu gewarpt wird.")]
+        [Tooltip("Time in seconds without movement after which the enemy is considered stuck and warped to a new position.")]
         public float stuckRecoveryTime = 3f;
 
         private void Awake()
@@ -135,7 +135,7 @@ namespace WAD.Enemies
             }
         }
 
-        [Tooltip("Suchradius (Meter) fuer den Stuck-Rettungs-Warp um den Gegner herum.")]
+        [Tooltip("Search radius in meters around the enemy for a stuck-state recovery warp.")]
         public float stuckRecoveryWarpRadius = 12f;
 
         private void Update()

@@ -6,7 +6,7 @@ namespace WAD.Core
     public class DistanceFromSpawnExit : ExitCondition
     {
         public float requiredDistanceMeters = 15000f;
-        [Tooltip("Richtung relativ zum Spawn - Standard: Norden (+Z)")]
+        [Tooltip("Direction relative to spawn - default: North (+Z)")]
         public Vector3 direction = Vector3.forward;
 
         private Vector3 spawnPosition;

@@ -113,27 +113,27 @@ namespace WAD.Feedback
         public ActionId action;
 
         [Header("Audio")]
-        [Tooltip("Zufaelliger Clip aus dieser Liste wird abgespielt")]
+        [Tooltip("A random clip from this list is played")]
         public AudioClip[] sounds;
 
         [Range(0f, 1f)] public float volume = 1f;
-        [Tooltip("Minimale/maximale Pitch-Variation, damit sich Wiederholungen natuerlicher anhoeren")]
+        [Tooltip("Minimum/maximum pitch variation so repeated sounds feel more natural")]
         public Vector2 pitchRange = new Vector2(0.97f, 1.03f);
 
         [Header("Animation")]
-        [Tooltip("Animator-Trigger, der ausgeloest wird (muss im Animator Controller existieren)")]
+        [Tooltip("Animator trigger to fire (must exist in the Animator Controller)")]
         public string animatorTrigger;
-        [Tooltip("Animator-Bool, der gesetzt wird")]
+        [Tooltip("Animator boolean to set")]
         public string animatorBool;
         public bool animatorBoolValue = true;
 
         [Header("VFX")]
-        [Tooltip("Prefab, das an 'effectSpawnPoint' erzeugt und nach 'effectLifetime' zerstoert wird")]
+        [Tooltip("Prefab spawned at 'effectSpawnPoint' and destroyed after 'effectLifetime'")]
         public GameObject effectPrefab;
         public float effectLifetime = 2f;
 
         [Header("Timing")]
-        [Tooltip("Verzoegerung in Sekunden, bevor Sound/Animation ausgeloest werden")]
+        [Tooltip("Delay in seconds before sound or animation is triggered")]
         public float delay;
     }
 
@@ -146,30 +146,30 @@ namespace WAD.Feedback
     /// </summary>
     public class ActionFeedbackPlayer : MonoBehaviour
     {
-        [Header("Eintraege")]
-        [Tooltip("Pro Aktion ein Eintrag. Mehrere Eintraege mit derselben Aktion sind erlaubt - alle werden abgespielt.")]
+        [Header("Entries")]
+        [Tooltip("One entry per action. Multiple entries may use the same action - all are played.")]
         public ActionFeedback[] feedbacks = Array.Empty<ActionFeedback>();
 
-        [Header("Referenzen")]
-        [Tooltip("Leer = AudioSource auf diesem Objekt, wird sonst automatisch ergaenzt")]
+        [Header("References")]
+        [Tooltip("Empty = AudioSource on this object; otherwise filled automatically")]
         public AudioSource audioSource;
-        [Tooltip("Leer = Animator auf diesem Objekt oder in den Kindern")]
+        [Tooltip("Empty = Animator on this object or in its children")]
         public Animator animator;
-        [Tooltip("Punkt, an dem VFX erzeugt werden. Leer = dieses Transform.")]
+        [Tooltip("Point where VFX is spawned. Empty = this Transform.")]
         public Transform effectSpawnPoint;
 
-        [Header("Verhalten")]
-        [Tooltip("Sounds ueber 3D-Raum hoeren (Gegner). Aus = 2D (eigene Waffe).")]
+        [Header("Behavior")]
+        [Tooltip("Hear sounds through 3D space (enemies). Off = 2D (own weapon).")]
         public bool spatialSounds = false;
-        [Tooltip("Fehlende Eintraege im Konsolenlog melden (beim Einrichten hilfreich).")]
+        [Tooltip("Report missing entries in the console (helpful during setup).")]
         public bool logMissingActions = false;
 
-        [Header("Dauerschleife (z.B. Triebwerk)")]
-        [Tooltip("Eigene AudioSource fuer Schleifen-Sounds. Leer = wird automatisch ergaenzt.")]
+        [Header("Loop (for example, Engine)")]
+        [Tooltip("Dedicated AudioSource for looping sounds. Empty = filled automatically.")]
         public AudioSource loopSource;
-        [Tooltip("Lautstaerke der Schleife")]
+        [Tooltip("Loop volume")]
         [Range(0f, 1f)] public float loopVolume = 1f;
-        [Tooltip("Wie schnell die Schleife ein-/ausgeblendet wird (Sekunden)")]
+        [Tooltip("How quickly the loop fades in and out (seconds)")]
         public float loopFadeSeconds = 1.5f;
 
         private Coroutine loopRoutine;
@@ -213,7 +213,7 @@ namespace WAD.Feedback
 
             if (!found && logMissingActions)
             {
-                Debug.Log($"[ActionFeedback:{name}] Keine Zuordnung fuer '{action}' - im Inspector ergaenzen.");
+                Debug.Log($"[ActionFeedback:{name}] No assignment for '{action}' - add it in the Inspector.");
             }
         }
 
@@ -429,7 +429,7 @@ namespace WAD.Feedback
         /// Inspector menu: fills the list with one empty entry per
         /// ActionId, allowing sounds to be assigned directly.
         /// </summary>
-        [ContextMenu("Alle Aktionen als Eintraege anlegen")]
+        [ContextMenu("Create Entry for All Actions")]
         private void PopulateAllActions()
         {
             var existing = new System.Collections.Generic.List<ActionFeedback>(feedbacks);

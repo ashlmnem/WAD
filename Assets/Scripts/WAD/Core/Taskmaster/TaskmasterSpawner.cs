@@ -15,9 +15,9 @@ namespace WAD.Taskmaster
         public float minDistance = 40f;
         public float maxDistance = 800f;
         public float spawnDelay = 2f;
-        [Tooltip("Wie oft ein zufaelliger Punkt probiert wird, bevor aufgegeben wird")]
+        [Tooltip("How many random positions to try before giving up")]
         public int maxAttempts = 20;
-        [Tooltip("ProceduralGridGenerator der Szene (für die Level-Ausdehnung). Leer = gesucht.")]
+        [Tooltip("ProceduralGridGenerator for the scene (for level bounds). Empty = searched for.")]
         public WAD.Procedural.ProceduralGridGenerator gridGenerator;
 
         private void Awake()
@@ -50,14 +50,14 @@ namespace WAD.Taskmaster
                 if (NavMesh.SamplePosition(candidate, out NavMeshHit navHit, 25f, NavMesh.AllAreas))
                 {
                     Instantiate(taskmasterPrefab, navHit.position, Quaternion.identity);
-                    Debug.Log($"[TaskmasterSpawner] Taskmaster gespawnt bei {navHit.position}, Distanz {distance:F0}m.");
+                    Debug.Log($"[TaskmasterSpawner] Taskmaster spawned at {navHit.position}, distance {distance:F0}m.");
                     return;
                 }
             }
 
             // Fallback: place it directly at the player spawn (NavMesh almost certainly
             // exists there) inside the chunk scene so it can be reached.
-            Debug.LogWarning("[TaskmasterSpawner] Kein NavMesh-Punkt im Radius gefunden - Taskmaster direkt beim Spieler-Spawn positioniert.");
+            Debug.LogWarning("[TaskmasterSpawner] No NavMesh point found in range - Taskmaster placed directly at the player spawn.");
             if (playerSpawnPoint != null)
             {
                 Vector3 near = playerSpawnPoint.position;

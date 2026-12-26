@@ -7,9 +7,9 @@ namespace WAD.Procedural
     [System.Serializable]
     public class MagazineLootEntry
     {
-        [Tooltip("Der Magazin-TYP, der hier spawnen kann (z.B. 'M27 Standard', 'M27 Trommel') - bestimmt Munition, Kapazitaet UND Bodenmodell")]
+        [Tooltip("Magazine type that can spawn here (for example, 'M27 Standard' or 'M27 Drum') - determines ammunition, capacity, and ground model")]
         public MagazineTypeSO magazineType;
-        [Tooltip("Relatives Gewicht - hoeher = haeufiger")]
+        [Tooltip("Relative weight - higher = more frequent")]
         public float weight = 1f;
         [Range(0f, 1f)] public float minFillPercent = 0.3f;
         [Range(0f, 1f)] public float maxFillPercent = 1f;
