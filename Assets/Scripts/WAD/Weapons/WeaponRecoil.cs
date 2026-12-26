@@ -4,8 +4,8 @@ using WAD.Player;
 namespace WAD.Weapons
 {
     /// <summary>
-    /// Verbindet WeaponController.OnFired mit FirstPersonCameraLook.ApplyRecoilKick.
-    /// Liegt auf demselben Objekt wie WeaponController (dem Waffen-Viewmodel).
+    /// Connects WeaponController.OnFired to FirstPersonCameraLook.ApplyRecoilKick.
+    /// It is placed on the same object as WeaponController (the weapon viewmodel).
     /// </summary>
     [RequireComponent(typeof(WeaponController))]
     public class WeaponRecoil : MonoBehaviour
@@ -38,7 +38,7 @@ namespace WAD.Weapons
                 -weaponController.weaponData.horizontalRecoilPerShot,
                 weaponController.weaponData.horizontalRecoilPerShot);
 
-            // Beim Zielen (ADS) ist der Rueckstoss spuerbar kontrollierbarer
+            // While aiming (ADS), recoil is noticeably easier to control
             float adsMultiplier = weaponController.IsAiming ? 0.6f : 1f;
 
             cameraLook.ApplyRecoilKick(verticalKick * adsMultiplier, horizontalKick * adsMultiplier);

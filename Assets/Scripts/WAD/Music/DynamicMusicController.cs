@@ -8,12 +8,12 @@ namespace WAD.Levels
     public enum MusicState { Idle, Combat, LowHealth }
 
     /// <summary>
-    /// Ueberwacht den Spielzustand und wechselt entsprechend die Musik ueber
-    /// den persistenten MusicManager. Prioritaet: LowHealth > Combat > Idle.
+    /// Monitors the game state and changes music through the persistent
+    /// MusicManager accordingly. Priority: LowHealth > Combat > Idle.
     ///
-    /// Combat wird erkannt, indem alle EnemyController in der Szene periodisch
-    /// nach IsEngagingPlayer gefragt werden (kein Performance-Problem bei den
-    /// ueblichen Gegnermengen pro Level).
+    /// Combat is detected by periodically querying every EnemyController in the
+    /// scene for IsEngagingPlayer (no performance issue with the usual number
+    /// of enemies per level).
     /// </summary>
     public class DynamicMusicController : MonoBehaviour
     {
@@ -47,9 +47,9 @@ namespace WAD.Levels
 
         private void EvaluateState()
         {
-            // Der Spieler wird zur Laufzeit erzeugt und kann daher nicht im
-            // Inspector zugewiesen werden - ohne diesen Fallback blieb
-            // playerHealth null und der LowHealth-Track war nie erreichbar.
+            // The player is created at runtime and therefore cannot be assigned
+            // in the Inspector; without this fallback, playerHealth remained null
+            // and the LowHealth track was never reachable.
             if (playerHealth == null) playerHealth = FindFirstObjectByType<PlayerHealth>();
 
             bool isLowHealth = playerHealth != null && playerHealth.HealthPercent01 <= lowHealthThreshold && !playerHealth.IsDead;
@@ -78,9 +78,9 @@ namespace WAD.Levels
 
         private bool IsAnyEnemyEngaging()
         {
-            // FindObjectsOfType ist bei ueblichen Gegneranzahlen pro Level unkritisch;
-            // bei sehr vielen Gegnern spaeter ggf. auf einen zentralen "aktive Gegner"-
-            // Registry-Ansatz wie in EnemySpawner umstellen.
+            // FindObjectsOfType is not an issue with the usual number of enemies per
+            // level; with very many enemies later, consider switching to a central
+            // "active enemies" registry approach such as one in EnemySpawner.
             var enemies = FindObjectsByType<EnemyController>(FindObjectsSortMode.None);
             foreach (var enemy in enemies)
             {

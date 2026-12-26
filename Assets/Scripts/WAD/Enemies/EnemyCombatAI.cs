@@ -7,17 +7,17 @@ namespace WAD.Enemies
     public enum CombatSubState { Advancing, InCover, SuppressiveFire }
 
     /// <summary>
-    /// Ersetzt (bei EnemyController.useCoverAI = true) die simple "stehenbleiben
-    /// und schiessen"-Logik durch:
+    /// Replaces (when EnemyController.useCoverAI is true) the simple "stand still
+    /// and shoot" logic with:
     ///
-    /// 1) Cover-Hopping: wechselt periodisch zu einer freien CoverPoint-Position
-    ///    in der Naehe, statt frei im offenen Feld stehen zu bleiben
-    /// 2) Suppressive Fire: wenn der Spieler kurzzeitig keine Sichtlinie hat
-    ///    (hinter Deckung), feuert der Gegner trotzdem in Richtung der letzten
-    ///    bekannten Position, um den Spieler unter Druck zu halten
+    /// 1) Cover hopping: periodically moves to a free nearby CoverPoint
+    ///    instead of remaining in the open
+    /// 2) Suppressive fire: when the player briefly breaks line of sight
+    ///    (behind cover), the enemy still fires toward the last known position
+    ///    to keep the player under pressure
     ///
-    /// Bewusst vereinfacht (kein echtes "beste Deckung basierend auf Schusswinkel"-
-    /// Pathfinding) - fuer den Umfang des Projekts ausreichend und performant.
+    /// Deliberately simplified (no full "best cover based on firing angle"
+    /// pathfinding); sufficient and performant for this project's scope.
     /// </summary>
     [RequireComponent(typeof(EnemyController))]
     [RequireComponent(typeof(NavMeshAgent))]
@@ -30,7 +30,7 @@ namespace WAD.Enemies
         public LayerMask coverLayer;
 
         [Header("Suppressive Fire")]
-        public float loseSightGraceTime = 1.5f; // Zeit ohne Sichtlinie, bevor auf Suppressive Fire umgeschaltet wird
+        public float loseSightGraceTime = 1.5f; // Time without sight before switching to Suppressive Fire
         public float suppressiveFireDuration = 4f;
         public float suppressiveFireCooldown = 2f;
         [Min(1f)] public float suppressiveSpreadMultiplier = 3f;
@@ -62,9 +62,9 @@ namespace WAD.Enemies
         private NavMeshPath cornerPath;
         private readonly Vector3[] cornerCandidates = new Vector3[2];
 
-        // 'Stuck'-Erkennung: wenn der Agent trotz Ziel und Sicht sich ueber eine
-        // Zeit kaum bewegt (z.B. in Wand-Geometrie eingeklemmt), wird er auf den
-        // naechsten gangbaren Punkt gewarpt - sonst friert er fuer immer ein.
+        // 'Stuck' detection: if the agent barely moves despite having a target and sight
+        // (for example, trapped in wall geometry), warp it to the nearest
+        // walkable point instead of leaving it frozen forever.
         private float stuckCheckTimer;
         private Vector3 stuckCheckPosition;
         private float stuckTime;
@@ -80,23 +80,23 @@ namespace WAD.Enemies
 
         private void OnEnable()
         {
-            // Beim Wiederaktivieren (z.B. gegner aus dem Pool) sauber starten,
-            // sonst haelt ein alter Zeitstempel den Gegner in SuppressiveFire.
+            // When reactivated (for example, an enemy from a pool), start clean,
+            // otherwise an old timestamp keeps the enemy in SuppressiveFire.
             timeWithoutSight = 0f;
             subState = CombatSubState.Advancing;
 
-            // LETZTE BEKANNTE POSITION = eigene Spawn-Position statt (0,0,0).
-            // Ohne das wuerde ein Gegner ohne Anfangssicht auf den Ursprung der
-            // Welt losruesten und dort feststellen - auch das war 'stehen still'.
+            // LAST KNOWN POSITION = own spawn position instead of (0,0,0).
+            // Otherwise an enemy with no initial sight would search the world origin,
+            // which also left it standing still.
             lastKnownPlayerPosition = transform.position;
             stuckCheckPosition = transform.position;
         }
 
-        /// <summary> Stuck-Erkennung: bei Sicht zum Spieler aber ohne jede Bewegung
-        /// ueber stuckRecoveryTime wird der Agent auf den naechsten NavMesh-Punkt
-        /// gewarpt und das Ziel neu gesetzt. Heilt Gegner, die in Wand-Geometrie
-        /// eingeklemmt sind. Alle 0.5s eine Probe; 'nearStop' (Gegner schon ganz
-        /// nah) zaehlt als zulae ssige Standpause, nicht als Stuck. </summary>
+        /// <summary>Stuck detection: when the enemy can see the player but does not move
+        /// After stuckRecoveryTime, the agent is warped to the nearest NavMesh point
+        /// and the target is reset. This recovers enemies trapped in wall geometry.
+        /// Check every 0.5 s; 'nearStop' (enemy already very close) counts as a
+        /// valid standstill, not as stuck.</summary>
         private void CheckStuckRecovery(bool hasSight)
         {
             if (!agent.isActiveAndEnabled || !agent.isOnNavMesh) return;
@@ -142,10 +142,10 @@ namespace WAD.Enemies
         {
             if (!enemy.useCoverAI) return;
 
-            // Beim Verlassen des Kampfes Zustand zuruecksetzen (vorher lief der
-            // 'timeWithoutSight'-Zaehler unbegrenzt weiter, weil Update frueh
-            // ausgestiegen ist - der Gegner ging beim naechsten Sichtverlust
-            // sofort in SuppressiveFire).
+            // Reset state when leaving combat (otherwise
+            // keep the 'timeWithoutSight' counter running past early Update exits
+            // (otherwise the enemy would not reset after the next sight loss).
+            // immediately in SuppressiveFire).
             if (enemy.CurrentState != EnemyState.Attack && enemy.CurrentState != EnemyState.Chase)
             {
                 if (currentCover != null) { currentCover.occupiedBy = null; currentCover = null; }
@@ -194,7 +194,7 @@ namespace WAD.Enemies
                 enemy.obstructionLayers, QueryTriggerInteraction.Ignore);
         }
 
-        // ---- Advancing: normal in Richtung/auf den Spieler zielen, danach ab und zu Deckung suchen ----
+        // ---- Advancing: normally aim toward the player, then seek cover occasionally ----
         private void TickAdvancing(bool hasSight)
         {
             if (hasSight)
@@ -204,26 +204,26 @@ namespace WAD.Enemies
                 Vector3 playerPos = target.position;
                 float distance = Vector3.Distance(transform.position, playerPos);
 
-                // AGGRESSIV: nicht stehen bleiben und schiessen, sondern die Luecke
-                // zum Spieler UNUNTERBROCHEN schliessen und dabei feuern. Ersteht
-                // erst ganz nah (rushStopDistance). Deckungssuche wird dabei uebersprungen.
+                // AGGRESSIVE: do not stop and shoot; continuously close the gap
+                // to the player while firing. Stop only very close (rushStopDistance),
+                // skipping cover searches.
                 if (useAggressiveRush)
                 {
                     FaceTarget(playerPos);
                     if (distance > rushStopDistance)
                     {
-                        SetDestinationSafe(playerPos);               // staendig vorruecken
+                        SetDestinationSafe(playerPos);               // continuously advance
                         if (distance <= enemy.EffectiveEngageRange)
-                            FaceAndFire();                           // im Anflug schon schiessen
+                            FaceAndFire();                           // fire while closing in
                     }
                     else
                     {
-                        FaceAndFire();                               // ganz nah: feststellen & feuern
+                        FaceAndFire();                               // at close range: stop and fire
                     }
-                    return;                                          // kein Cover-Rueckzug beim Rush
+                    return;                                          // no cover fallback during the rush
                 }
 
-                // Defensiv (useAggressiveRush aus): altes Verhalten.
+                // Defensive (useAggressiveRush disabled): legacy behavior.
                 if (distance > enemy.EffectiveEngageRange)
                 {
                     SetDestinationSafe(playerPos);
@@ -251,8 +251,8 @@ namespace WAD.Enemies
             CoverPoint best = FindNearestFreeCover();
             if (best == null)
             {
-                // Zeitstempel trotzdem setzen - sonst laeuft die OverlapSphere-
-                // Abfrage JEDEN Frame, wenn keine Deckung in Reichweite ist.
+                // Set the timestamp anyway; otherwise the OverlapSphere
+                // check runs every frame while no cover is in range.
                 nextCoverSwitchTime = Time.time + Random.Range(minTimeInCover, maxTimeInCover);
                 return;
             }
@@ -266,14 +266,14 @@ namespace WAD.Enemies
             nextCoverSwitchTime = Time.time + Random.Range(minTimeInCover, maxTimeInCover);
         }
 
-        /// <summary> Ziel nur setzen, wenn der Agent gueltig auf dem NavMesh liegt. </summary>
+        /// <summary>Set the target only when the agent is validly positioned on the NavMesh.</summary>
         private bool SetDestinationSafe(Vector3 destination)
         {
             if (!agent.isOnNavMesh || !agent.isActiveAndEnabled) return false;
             return agent.SetDestination(destination);
         }
 
-        /// <summary> Siehe EnemyController.HasArrived - 'remainingDistance' ist ohne Pfad unendlich. </summary>
+        /// <summary>See EnemyController.HasArrived; remainingDistance is infinite without a valid path.</summary>
         private bool HasArrived()
         {
             if (agent.pathPending) return false;
@@ -315,7 +315,7 @@ namespace WAD.Enemies
             return nearest;
         }
 
-        // ---- InCover: warten bis am Ziel, dann feuern, danach irgendwann neue Deckung ----
+        // ---- InCover: wait until at the target, then fire and eventually choose new cover ----
         private void TickInCover(bool hasSight)
         {
             bool arrived = HasArrived();
@@ -332,7 +332,7 @@ namespace WAD.Enemies
             }
         }
 
-        // ---- Suppressive Fire: auf letzte bekannte Position feuern, obwohl kein Sichtkontakt ----
+        // ---- Suppressive Fire: fire at the last known position despite no line of sight ----
         private void TickSuppressiveFire()
         {
             suppressiveFireTimer += Time.deltaTime;
@@ -397,11 +397,11 @@ namespace WAD.Enemies
         {
             if (enemy.PlayerTransform == null) return;
 
-            // Kein Feuern durch Waende: Deckung bedeutet nicht automatisch Sicht.
+            // Do not fire through walls: cover does not automatically imply line of sight.
             if (!HasLineOfSightToPlayer()) return;
 
-            // Bewaffnete Gegner nutzen ihre konfigurierte Schussreichweite;
-            // unbewaffnete Gegner bleiben auf ihre Nahkampfreichweite begrenzt.
+            // Armed enemies use their configured firing range;
+            // unarmed enemies remain limited to melee range.
             if (Vector3.Distance(transform.position, enemy.PlayerTransform.position) > enemy.EffectiveEngageRange) return;
 
             FaceTarget(enemy.PlayerTransform.position);
@@ -416,8 +416,8 @@ namespace WAD.Enemies
         }
 
         /// <summary>
-        /// Von EnemySuppressionController aufgerufen (Punkt 8): erzwingt sofortige
-        /// Flucht zur naechsten Deckung + Blindfeuer, unabhaengig vom aktuellen Zustand.
+        /// Called by EnemySuppressionController (point 8): forces immediate
+        /// retreat to the nearest cover and blind fire, regardless of the current state.
         /// </summary>
         public void ForceSuppressed(float duration)
         {

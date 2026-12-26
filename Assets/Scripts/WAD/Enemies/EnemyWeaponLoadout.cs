@@ -109,33 +109,32 @@ namespace WAD.Enemies
                 nextBurstTime = burstEndTime + Random.Range(minPause, maxPause);
             }
 
-            // Zieleistung: an den Chest-Aim-Point, plus Vorhalt auf ein laufendes
-            // Ziel (damit Treffer aus groesserer Distanz realistisch gelingen).
+            // Aim assist: target the chest aim point plus lead for a moving
+            // target (so hits at longer distances are realistic).
             Vector3 aimPoint = PredictAimPoint(targetPoint);
 
             AimAt(aimPoint);
 
             if (weapon.loadedMagazine == null || weapon.loadedMagazine.IsEmpty)
             {
-                // Nachlade-Geraeusch melden -> 3D-Audio liefert die Richtung, aus der
-                // der Gegner laedt (guter Audio-Hinweis direkt vor einer neuen Salve).
+                // Report the reload sound; 3D audio reveals the direction
+                // from which the enemy is reloading (a useful warning before another volley).
                 var audio = GetComponent<EnemyAudio>();
                 if (audio != null) audio.NotifyReload();
                 weapon.TryReload();
                 return false;
             }
 
-            // Treffer-/Fehlschuss-Wurf: chance-basierte Ballistik. Liegt die Treffer-
-            // Quote im Kernbereich, wird mit kleiner Streuung (gezielt) geschossen;
-            // sonst mit groesserer, ungenauer Streuung. So wirkt der Gegner "treff-
-            // sicher" aus Entfernung, bleibt aber gewinnbar (gedeckelte Trefferquote).
+            // Hit/miss roll: chance-based ballistics. If the hit chance is in the
+            // core range, fire with small spread (aimed); otherwise use larger,
+            // inaccurate spread. This keeps the enemy accurate at distance while
+            // remaining beatable (hit chance is capped).
             float distance = Vector3.Distance(weapon.muzzlePoint != null ? weapon.muzzlePoint.position : transform.position, aimPoint);
             float hitChance = ComputeHitChance(distance);
 
-            // Auf Bahnen vom Fehlschuss um Durchmesser des Ziels daneben: die
-            // Streuung (in GRAD, direkt uebergeben) skaliert mit der Entfernung,
-            // damit ein "Fehlschuss" wirklich daneben geht statt zentimetergenau
-            // weiter zu treffen.
+            // On a miss, miss by roughly the target diameter:
+            // spread (in DEGREES, passed directly) scales with distance,
+            // so a "miss" genuinely goes wide instead of landing within the target.
             bool scored = Random.value <= hitChance;
             float desiredDegrees = scored ? hitSpreadDegrees
                 : ComputeMissSpreadDegrees(distance) * Mathf.Max(0.5f, additionalSpreadMultiplier * 0.5f + 0.5f);
@@ -143,32 +142,32 @@ namespace WAD.Enemies
             bool fired = weapon.TryFireAt(aimPoint, 1f, desiredDegrees);
             if (fired)
             {
-                // Schuss-Sound ausgeben -> 3D-AudioSource liefert die Richtung,
-                // aus der der Gegner feuert.
+                // Play the shot sound; the 3D AudioSource conveys the direction
+                // from which the enemy fires.
                 var audio = GetComponent<EnemyAudio>();
                 if (audio != null) audio.NotifyAttack();
             }
             return fired;
         }
 
-        /// <summary> Fehlschuss-Streuung in Grad so, dass der Schuss beim Ziel
-        /// vorbeigeht: ~Zielbreite (~0.8 m) ueber die Entfernung als Winkel. </summary>
+        /// <summary>Miss spread in degrees so the shot passes beside the target:
+        /// approximately target width (~0.8 m) over distance converted to an angle.</summary>
         private float ComputeMissSpreadDegrees(float distance)
         {
             float targetHalfWidth = 0.4f; // ~80 cm Zielbreite (Brustkorb)
             float radians = Mathf.Atan2(targetHalfWidth, Mathf.Max(1f, distance));
             float deg = radians * Mathf.Rad2Deg;
 
-            // Mindeststreuung, damit auch im Nahbereich ein Fehlschuss sichtbar daneben
-            // geht, aber nie so viel, dass alles zufaellig trifft.
+            // Minimum spread so misses at close range visibly go beside the target
+            // so it is clearly visible, but never enough for all shots to be random.
             float spread = Mathf.Max(missSpreadDegrees, deg * 1.5f);
-            // Deckel: nicht ueber ~10 Grad, sonst wirken Fernschuesse absurd.
+            // Cap: never exceed ~10 degrees, otherwise long-range shots look absurd.
             return Mathf.Clamp(spread * Mathf.Max(0.5f, spreadMultiplier), missSpreadDegrees, 10f);
         }
 
-        /// <summary> Rechnet dem Lauf eines sich bewegenden Ziels voraus (Fuehrung).
-        /// Nutzt die Faustregel mit der Mündungsgeschwindigkeit, damit der Schuss
-        /// aus Distanz das Ziel trifft, anstatt staendig hinterherzulaufen. </summary>
+        /// <summary>Predicts the movement of a moving target (lead).</summary>
+        /// Uses a basic rule with muzzle velocity so the shot leads a distant
+        /// target instead of constantly trailing behind it.</summary>
         private Vector3 PredictAimPoint(Vector3 targetPoint)
         {
             Vector3 targetVelocity = enemy != null ? enemy.EstimatedPlayerVelocity : Vector3.zero;
@@ -178,8 +177,8 @@ namespace WAD.Enemies
             Vector3 toTarget = targetPoint - muzzlePos;
             float distance = toTarget.magnitude;
 
-            // Schnelle Faustregel: nur dann fuehren, wenn die Strecke gross genug
-            // ist und das Ziel sich nennenswert bewegt (~über 25 m lohnt sich das).
+            // Quick rule: lead only when the distance is large
+            // and the target is moving noticeably (~25 m or more makes it worthwhile).
             if (distance < 25f) return targetPoint;
 
             float bulletSpeed = weapon.loadedMagazine != null && weapon.loadedMagazine.ammoType != null
@@ -190,15 +189,15 @@ namespace WAD.Enemies
             float flightTime = distance / bulletSpeed;
             Vector3 predicted = targetPoint + targetVelocity * flightTime;
 
-            // Nicht ueberziehen: Fuehrung nur bis zur effektiven Entfernung voll
-            // anwenden, dahinter halbieren, damit Fernschuesse nicht ausarten.
+            // Avoid excessive leading: apply full lead only to the effective range,
+            // then halve it beyond that so long-range shots do not become erratic.
             if (distance > effectiveRange) predicted = Vector3.Lerp(targetPoint, predicted, 0.5f);
             return predicted;
         }
 
-        /// <summary> Trefferwahrscheinlichkeit eines Einzelschusses fuer die gegebene
-        /// Entfernung. Deckelt nach oben (baseHitChance) und faellt jenseits der
-        /// effektiven Reichweite linear ab, damit Fernkampf gewinnbar bleibt. </summary>
+        /// <summary>Hit probability for a single shot at the given
+        /// distance. Capped at baseHitChance and decreases linearly beyond the
+        /// effective range, keeping long-range combat beatable.</summary>
         private float ComputeHitChance(float distance)
         {
             float chance = baseHitChance;

@@ -9,13 +9,13 @@ using WAD.Weapons;
 namespace WAD.Cutscenes
 {
     /// <summary>
-    /// Spielt CutsceneSequence-Assets ab: fuehrt die Kamera in
-    /// First-Person-Optik, zeigt Untertitel, spielt Sounds und wendet das
-    /// Found-Footage-Profil an.
+    /// Plays CutsceneSequence assets: moves the camera in first-person
+    /// perspective, displays subtitles, plays sounds, and applies the
+    /// found-footage profile.
     ///
-    /// Einmal in die Szene legen (z.B. auf das Level-Manager-Objekt). Danach
-    /// koennen beliebig viele Cutscenes ueber Play(sequence) gestartet werden -
-    /// z.B. per CutsceneExitTrigger an einem Exit. Kein Code noetig.
+    /// Place it once in the scene (for example, on the level manager object).
+    /// Then any number of cutscenes can be started through Play(sequence),
+    /// for example via CutsceneExitTrigger at an exit. No code required.
     /// </summary>
     public class CutscenePlayer : MonoBehaviour
     {
@@ -90,7 +90,7 @@ namespace WAD.Cutscenes
             Play(introCutscene);
         }
 
-        /// <summary> Startet eine Cutscene. Laufende Cutscenes werden abgebrochen. </summary>
+        /// <summary> Starts a cutscene. Any running cutscene is cancelled. </summary>
         public void Play(CutsceneSequence sequence)
         {
             if (sequence == null)
@@ -127,9 +127,9 @@ namespace WAD.Cutscenes
                 if (step == null) continue;
                 yield return PlayStep(sequence, step);
 
-                // Skip wurde im Schritt erkannt: uebrige Schritte NICHT mehr spielen,
-                // Aufraeumung genau EINMAL. (Vorher lief die foreach-Schleife einfach
-                // weiter und EndCutscene/OnCutsceneFinished wurden doppelt gefeuert.)
+                // Skip was detected in the step: do not play remaining steps,
+                // and clean up exactly once. (Previously the foreach loop continued,
+                // causing EndCutscene/OnCutsceneFinished to fire twice.)
                 if (skipRequested)
                 {
                     skipRequested = false;
@@ -184,10 +184,10 @@ namespace WAD.Cutscenes
                 }
             }
 
-            // Kamera-Animationen pausieren, damit sie die Cutscene nicht stoeren
+            // Pause camera animations so they do not interfere with the cutscene
             if (cameraAnimation != null) cameraAnimation.disabled = true;
 
-            // Optik umschalten
+            // Switch visual treatment
             if (footageController != null && sequence.footageProfile != null)
             {
                 footageController.PlayProfile(sequence.footageProfile);
@@ -210,7 +210,7 @@ namespace WAD.Cutscenes
                 Cursor.visible = false;
             }
 
-            // Waffe wieder einblenden
+            // Re-enable the weapon
             if (weaponHolder != null)
             {
                 var active = weaponHolder.GetActiveWeapon();
@@ -238,14 +238,14 @@ namespace WAD.Cutscenes
                 }
             }
 
-            // Untertitel
+            // Subtitles
             if (subtitleUI != null && !string.IsNullOrEmpty(step.subtitleText))
             {
                 float subDuration = step.subtitleDuration > 0f ? step.subtitleDuration : step.duration;
                 subtitleUI.Show(step.subtitleText, subDuration);
             }
 
-            // Optik pro Schritt
+            // Visual treatment per step
             if (footageController != null && step.footageOverride != null)
             {
                 footageController.ApplyProfile(step.footageOverride, instant: step.hardCut);
@@ -255,7 +255,7 @@ namespace WAD.Cutscenes
                 ? step.timeScale
                 : (freezeWorldByDefault ? 0f : 1f);
 
-            // Kamera-Pose am Anfang des Schritts
+            // Camera pose at the start of the step
             Vector3 startPos = Vector3.zero;
             Quaternion startRot = Quaternion.identity;
             bool hasStart = false;
@@ -278,8 +278,8 @@ namespace WAD.Cutscenes
 
             while (elapsed < duration)
             {
-                // Ueberspringen: nur das Flag setzen - die Aussen-Schleife
-                // (PlayRoutine) nimmt die Aufraeumung genau einmal vor.
+                // Skipping: set the flag only; the outer loop
+                // (PlayRoutine) performs cleanup exactly once.
                 if (sequence.skippable && Input.GetKeyDown(sequence.skipKey))
                 {
                     skipRequested = true;
@@ -307,7 +307,7 @@ namespace WAD.Cutscenes
             switch (step.cameraMode)
             {
                 case CutsceneCameraMode.HoldPlayerView:
-                    // nichts bewegen
+                    // Do not move
                     break;
 
                 case CutsceneCameraMode.DollyBetweenPoints:
@@ -346,7 +346,7 @@ namespace WAD.Cutscenes
                     }
             }
 
-            // Handheld-Wackeln im Found-Footage-Stil
+            // Handheld shake in the found-footage style
             if (step.handheldShake > 0f)
             {
                 float time = Time.unscaledTime * 1.6f;

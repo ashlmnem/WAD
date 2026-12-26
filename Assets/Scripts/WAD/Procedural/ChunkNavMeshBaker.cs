@@ -4,18 +4,18 @@ using Unity.AI.Navigation;
 namespace WAD.Procedural
 {
     /// <summary>
-    /// LEGACY-Platzhalter. Dieses Skript hat frueher bei jedem Aktivieren das
-    /// NavMesh des Chunks gebacken - zusaetzlich zum ProceduralGridGenerator,
-    /// sodass jeder Chunk doppelt (und bei jedem Recyceln erneut) gebacken wurde.
+    /// Legacy placeholder. This script used to bake the chunk's NavMesh every time
+    /// it was activated, in addition to the ProceduralGridGenerator,
+    /// so every chunk was baked twice (and again whenever it was recycled).
     ///
-    /// Das Backen uebernimmt jetzt ausschliesslich der ProceduralGridGenerator
-    /// (einmal pro Chunk-Instanz). Die Komponente bleibt nur bestehen, damit die
-    /// vorhandenen Chunk-Prefabs keine "Missing Script"-Eintraege bekommen.
-    /// Sie kann in den Prefabs gefahrlos entfernt werden; danach darf auch
-    /// diese Datei geloescht werden.
+    /// Baking is now handled exclusively by the ProceduralGridGenerator
+    /// (once per chunk instance). The component remains only so existing
+    /// chunk prefabs do not get "Missing Script" entries.
+    /// It can be safely removed from prefabs; afterward, this file can also
+    /// be deleted.
     /// </summary>
     [RequireComponent(typeof(NavMeshSurface))]
-    [AddComponentMenu("")] // nicht mehr im Add-Component-Menue anbieten
+    [AddComponentMenu("")] // No longer offer this in the Add Component menu
     public class ChunkNavMeshBaker : MonoBehaviour
     {
     }

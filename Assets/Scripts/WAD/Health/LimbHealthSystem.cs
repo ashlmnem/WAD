@@ -13,13 +13,13 @@ namespace WAD.Combat
     }
 
     /// <summary>
-    /// Tarkov-/Ready-or-Not-artiges Koerperteile-Hit-System: jeder Limb hat
-    /// eigene HP. Kopf/Thorax auf 0 = sofortiger Tod. Arm/Bein-Zerstoerung
-    /// loest Effekte aus (Bewegungs-/Genauigkeitsstrafen), toetet aber nicht
-    /// direkt - das uebernehmen EnemyController/PlayerHealth per Event.
+    /// Tarkov-/Ready-or-Not-style body-part hit system: each limb has
+    /// separate HP. A head or thorax value of 0 causes instant death. Destroying
+    /// arms or legs triggers effects (movement/accuracy penalties), but does not
+    /// kill directly; EnemyController/PlayerHealth handle that through events.
     ///
-    /// Gemeinsam von Spieler UND Gegnern genutzt, damit dasselbe System fuer
-    /// beide gilt. Tatsaechliche Treffer kommen von BodyPartHitbox-Collidern.
+    /// Shared by both players AND enemies so the same system applies
+    /// to both. Actual hits come from BodyPartHitbox colliders.
     /// </summary>
     public class LimbHealthSystem : MonoBehaviour
     {
@@ -40,7 +40,7 @@ namespace WAD.Combat
 
         public bool IsDead { get; private set; }
 
-        public event System.Action<LimbType, float> OnLimbDamaged; // (limb, betrag)
+        public event System.Action<LimbType, float> OnLimbDamaged; // (limb, amount)
         public event System.Action<LimbType> OnLimbDestroyed;
         public event System.Action OnDied;
         public event System.Action<float> OnHealed;
@@ -60,7 +60,7 @@ namespace WAD.Combat
             if (!currentHealth.ContainsKey(limb)) return;
 
             currentHealth[limb] = Mathf.Max(0f, currentHealth[limb] - amount);
-            // Kein Log pro Treffer: unter Feuer wuerde das die Konsole fluten und GC-Druck erzeugen.
+            // No log per hit: under sustained fire this would flood the console and create GC pressure.
             OnLimbDamaged?.Invoke(limb, amount);
 
             if (currentHealth[limb] <= 0f && !destroyedLimbs.Contains(limb))
@@ -90,7 +90,7 @@ namespace WAD.Combat
 
         public bool IsLimbDestroyed(LimbType limb) => destroyedLimbs.Contains(limb);
 
-        /// <summary> Durchschnittlicher Gesamtzustand ueber alle Limbs (0-1), z.B. fuer Dynamic Music/HUD. </summary>
+        /// <summary> Average overall state across all limbs (0-1), e.g. for dynamic music/HUD. </summary>
         public float OverallHealthPercent01
         {
             get
@@ -105,7 +105,7 @@ namespace WAD.Combat
             }
         }
 
-        /// <summary> Heilt alle Limbs gleichmaessig (z.B. Medkit) - "entzerstoert" sie ggf. wieder. </summary>
+        /// <summary> Heals all limbs evenly (e.g. medkit) - may restore destroyed limbs. </summary>
         public void HealAll(float amount)
         {
             if (IsDead) return;
@@ -119,16 +119,16 @@ namespace WAD.Combat
             OnHealed?.Invoke(amount);
         }
 
-        /// <summary> Fuer Respawn/neuen Run. </summary>
+        /// <summary> For respawn/new run. </summary>
         public void ResetAll()
         {
             IsDead = false;
             destroyedLimbs.Clear();
             foreach (var config in limbConfigs)
             {
-                // BOTH Dicts aus den Configs neu befuellen - vorher blieb maxHealth
-                // beim Wert von Awake haengen und lief davon, wenn limbConfigs
-                // spaeter im Inspector veraendert wurden.
+                // Refill BOTH dictionaries from the configs; previously, maxHealth
+                // remained at its Awake value and was stale if limbConfigs
+                // was changed later in the Inspector.
                 maxHealth[config.type] = config.maxHealth;
                 currentHealth[config.type] = config.maxHealth;
             }

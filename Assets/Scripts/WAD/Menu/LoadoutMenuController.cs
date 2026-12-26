@@ -16,8 +16,8 @@ namespace WAD.Menu
     }
 
     /// <summary>
-    /// Steuert den Loadout-Bildschirm im Main Menu: Waffe + Attachments pro
-    /// Rail durchklicken, 3D-Vorschau aktualisiert sich live.
+    /// Controls the loadout screen in the main menu: cycle through weapons and
+    /// attachments per rail; the 3D preview updates live.
     /// </summary>
     public class LoadoutMenuController : MonoBehaviour
     {
@@ -49,10 +49,9 @@ namespace WAD.Menu
             ShowWeapon(0);
         }
 
-        // Die beiden Buttons rufen diese Methoden direkt auf. Ohne die
-        // Laengen-Pruefung wirft '% availableWeapons.Length' eine
-        // DivideByZeroException (bzw. NullReferenceException bei null), BEVOR
-        // ShowWeapon seinen eigenen Guard erreicht.
+        // Both buttons call these methods directly. Without the length check,
+        // '% availableWeapons.Length' throws a DivideByZeroException (or
+        // NullReferenceException when null) before ShowWeapon reaches its own guard.
         public void NextWeapon()
         {
             if (availableWeapons == null || availableWeapons.Length == 0) return;

@@ -4,10 +4,10 @@ using WAD.Weapons;
 namespace WAD.Inventory
 {
     /// <summary>
-    /// Blick-Interaktion: Raycast von der Kamera nach vorn, 'F' zum Ausloesen.
-    /// Findet JEDES IInteractable ueber einen einzigen Lookup - neue
-    /// Stationstypen (Taskmaster, Waffentausch usw.) muessen hier nicht mehr
-    /// einzeln eingetragen werden, nur IInteractable implementieren.
+    /// View-based interaction: raycast forward from the camera and use 'F' to trigger.
+    /// Finds every IInteractable through a single lookup, so new station types
+    /// (Taskmaster, weapon exchange, and others) do not need individual entries;
+    /// they only need to implement IInteractable.
     /// </summary>
     public class PlayerInteraction : MonoBehaviour
     {
@@ -27,8 +27,8 @@ namespace WAD.Inventory
 
         private void Update()
         {
-            // Keine Interaktion, waehrend ein Inventar-/Menuefenster offen ist -
-            // das Raycast und die 'F'-Aktion duerfen das Spiel im Hintergrund nicht stoeren.
+            // No interaction while an inventory or menu window is open;
+            // the raycast and 'F' action must not disturb the game in the background.
             if (WAD.Inventory.UI.InventoryUIController.IsOpen)
             {
                 if (currentTarget != null)
@@ -45,6 +45,11 @@ namespace WAD.Inventory
             {
                 currentTarget.Interact(this);
             }
+
+            if (Input.GetKeyDown(KeyCode.R) && currentTarget is WAD.Radio.RadioController radio)
+            {
+                radio.Toggle();
+            }
         }
 
         private void UpdateLookTarget()
@@ -58,8 +63,8 @@ namespace WAD.Inventory
             {
                 hit = rayHit.collider.GetComponentInParent<IInteractable>();
 
-                // Lose WeaponController im Weltraum sollen nicht ausgeruestet werden
-                // koennen, wenn es die gerade in der Hand gehaltene Waffe selbst ist.
+                // Loose WeaponController instances in the world must not be equippable
+                // when they are the weapon currently held in hand.
                 if (hit is WeaponController weaponHit && weaponHolder != null
                     && weaponHit.transform.parent == weaponHolder.weaponSocket)
                 {

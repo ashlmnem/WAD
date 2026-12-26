@@ -4,8 +4,8 @@ using UnityEngine.UI;
 namespace WAD.Taskmaster
 {
     /// <summary>
-    /// Ein Eintrag in der scrollbaren Aufgabenliste des Taskmaster-Dialogs.
-    /// Wird zur Laufzeit aus dem 'questEntryPrefab' erzeugt.
+    /// One entry in the Taskmaster dialog's scrollable quest list.
+    /// Created at runtime from 'questEntryPrefab'.
     /// </summary>
     public class QuestListEntryUI : MonoBehaviour
     {
@@ -37,21 +37,21 @@ namespace WAD.Taskmaster
         }
 
         /// <summary>
-        /// Stellt sicher, dass dieser Listen-Eintrag einen EIGENEN, klickbaren
-        /// Button fuer die GESAMTE Zeile besitzt.
+        /// Ensures that this list entry has its OWN clickable button covering
+        /// the ENTIRE row.
         ///
-        /// Problem das das behoben wird: Im verdrahteten TaskmasterUI-Prefab zeigt
-        /// der serialisierte 'button' eines jeden Eintrags auf die EINZIGE
-        /// Button_Accept-Referenz des Dialogs (nicht auf die Zeile selbst). Dadurch
-        /// war keine Zeile klickbar - eine Aufgabe konnte nie ausgewaehlt werden.
-        /// Jeder Eintrag bekommt jetzt einen Button, der seine komplette Flaeche
-        /// abdeckt, und verdrahtet dessen onClick mit HandleClick.
+        /// This fixes the following problem: in the wired TaskmasterUI prefab,
+        /// every entry's serialized 'button' points to the dialog's SINGLE
+        /// Button_Accept reference (not to the row itself). As a result,
+        /// no row was clickable and a quest could never be selected.
+        /// Each entry now gets a button covering its full area and connects
+        /// its onClick event to HandleClick.
         /// </summary>
         private void EnsureRowButton()
         {
-            // Nur aufnehmen, wenn der Button eine echte Unter-Baustein DIESER Zeile ist
-            // (im eigenen Transform oder darunter). Eine Referenz, die woanders im
-            // Dialog liegt (z.B. der gemeinsame Button_Accept), wird IGNORIERT.
+            // Accept only if the button is a real child component of THIS row
+            // (on the own transform or below it). A reference elsewhere in
+            // the dialog (e.g. the shared Button_Accept) is IGNORED.
             Button owned = null;
             if (button != null && (button.transform == transform || button.transform.IsChildOf(transform)))
             {

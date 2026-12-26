@@ -3,9 +3,9 @@ using UnityEngine;
 namespace WAD.Weapons
 {
     /// <summary>
-    /// Laufzeit-Instanz eines konkreten, getragenen Magazins. Referenziert
-    /// jetzt einen MagazineTypeSO statt direkt AmmoType+Capacity - dadurch
-    /// bestimmt einzig der Typ, welche Munition/Kapazitaet gilt (Punkt 6+7+8).
+    /// Runtime instance of a specific carried magazine. It now references
+    /// a MagazineTypeSO instead of AmmoType+Capacity directly, so only
+    /// the type determines the ammunition/capacity (items 6+7+8).
     /// </summary>
     [System.Serializable]
     public class Magazine

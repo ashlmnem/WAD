@@ -5,8 +5,8 @@ using WAD.Weapons;
 namespace WAD.Inventory
 {
     /// <summary>
-    /// Zeigt die ausgeruesteten Waffen (PlayerWeaponHolder.equippedWeapons) als
-    /// einfache Text-Liste im Inventar-Panel an.
+    /// Displays the equipped weapons (PlayerWeaponHolder.equippedWeapons) as
+    /// a simple text list in the inventory panel.
     /// </summary>
     public class EquippedWeaponsUI : MonoBehaviour
     {
@@ -24,15 +24,17 @@ namespace WAD.Inventory
             }
 
             string result = "";
+            if (weaponHolder.IsCassetteHeld)
+                result = "[3] Music Cassette\n";
             for (int i = 0; i < weaponHolder.equippedWeapons.Count; i++)
             {
                 var weapon = weaponHolder.equippedWeapons[i];
                 if (weapon == null || weapon.weaponData == null) continue;
 
                 int current = weapon.loadedMagazine != null ? weapon.loadedMagazine.currentRounds : 0;
-                // Kapazitaet kommt jetzt vom tatsaechlich geladenen Magazin (kann sich durch
-                // Attachments/Magazin-Typ-Wechsel von der Basis-Kapazitaet unterscheiden),
-                // Fallback auf den Standard-Magazintyp der Waffe falls nichts geladen ist.
+                // Capacity now comes from the actually loaded magazine (it can differ
+                // from the base capacity through attachments or magazine-type changes).
+                // Falls back to the weapon's default magazine type if nothing is loaded.
                 int capacity = weapon.loadedMagazine != null
                     ? weapon.loadedMagazine.capacity
                     : (weapon.weaponData.DefaultMagazineType != null ? weapon.weaponData.DefaultMagazineType.baseCapacity : 0);

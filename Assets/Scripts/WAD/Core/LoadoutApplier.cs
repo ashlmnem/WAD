@@ -6,10 +6,10 @@ using WAD.Player;
 namespace WAD.Menu
 {
     /// <summary>
-    /// In die Level-Szene legen (z.B. neben LevelMusicStarter). Liest beim
-    /// Start die Auswahl aus WeaponLoadoutManager und stattet den Spieler
-    /// entsprechend aus - falls kein Loadout gewaehlt wurde (z.B. direkter
-    /// Test der Level-Szene ohne Main Menu durchlaufen zu haben), passiert nichts.
+    /// Place this in the level scene (e.g. beside LevelMusicStarter). At startup,
+    /// it reads the selection from WeaponLoadoutManager and equips the player
+    /// accordingly. If no loadout was selected (e.g. testing the level scene
+    /// directly without going through the main menu), nothing happens.
     /// </summary>
     public class LoadoutApplier : MonoBehaviour
     {
@@ -37,9 +37,9 @@ namespace WAD.Menu
 
         private void SpawnAndEquip(WeaponSO weaponData)
         {
-            // Fallback: weaponData.viewmodelPrefab ist der Normalfall. Nur wenn
-            // weder das noch das Basis-Prefab gesetzt ist, gibt es nichts zu bauen -
-            // Instantiate(null) wuerde eine ArgumentException werfen.
+            // Fallback: weaponData.viewmodelPrefab is the normal case. Only if
+            // neither that nor the base prefab is set is there nothing to build;
+            // Instantiate(null) would throw an ArgumentException.
             GameObject sourcePrefab = weaponData.viewmodelPrefab != null
                 ? weaponData.viewmodelPrefab
                 : weaponControllerBasePrefab;
@@ -64,16 +64,16 @@ namespace WAD.Menu
                 WeaponLoadoutManager.Instance.ApplyTo(attachManager);
             }
 
-            // WeaponRecoil braucht eine Kamera-Referenz - beim manuellen Platzieren
-            // in der Szene hast du das bisher per Hand im Inspector gesetzt, das
-            // fehlt hier zur Laufzeit, deshalb explizit nachgeholt:
+            // WeaponRecoil needs a camera reference. When placed manually
+            // in the scene, you previously set it by hand in the Inspector;
+            // that is missing at runtime, so assign it explicitly here:
             var recoil = instance.GetComponent<WeaponRecoil>();
             if (recoil != null && cameraLook != null)
             {
                 recoil.cameraLook = cameraLook;
             }
 
-            // Aus demselben Grund: die Nachlade-Kamera-Animation in WeaponController.
+            // For the same reason: the reload camera animation in WeaponController.
             if (controller.cameraLook == null)
             {
                 controller.cameraLook = cameraLook;

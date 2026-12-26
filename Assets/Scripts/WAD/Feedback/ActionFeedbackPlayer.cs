@@ -4,13 +4,13 @@ using UnityEngine;
 namespace WAD.Feedback
 {
     /// <summary>
-    /// Alle Aktionen, denen ein Sound / eine Animation / ein Effekt zugeordnet
-    /// werden kann. Diese Liste ist die gemeinsame "Sprache" von Spieler,
-    /// Waffen und Gegnern.
+    /// All actions that can have a sound, animation, or effect assigned.
+    /// This list provides the shared language for players,
+    /// weapons, and enemies.
     /// </summary>
     public enum ActionId
     {
-        // --- Waffe ---
+        // --- Weapons ---
         WeaponDraw,
         WeaponHolster,
         WeaponSwitch,
@@ -28,7 +28,7 @@ namespace WAD.Feedback
         InspectEnd,
         ChargeHandle,
 
-        // --- Spieler-Bewegung ---
+        // --- Player Movement ---
         FootstepWalk,
         FootstepSprint,
         FootstepCrouch,
@@ -43,14 +43,14 @@ namespace WAD.Feedback
         SprintEnd,
         StaminaExhausted,
 
-        // --- Spieler-Zustand ---
+        // --- Player State ---
         PlayerHurtLight,
         PlayerHurtHeavy,
         PlayerDeath,
         HealStart,
         HealEnd,
 
-        // --- Interaktion ---
+        // --- Interaction ---
         PickupItem,
         PickupWeapon,
         PickupMagazine,
@@ -60,7 +60,7 @@ namespace WAD.Feedback
         LootOpen,
         LootClose,
 
-        // --- Gegner ---
+        // --- Enemies ---
         EnemyIdle,
         EnemySpottedPlayer,
         EnemyAlerted,
@@ -74,38 +74,38 @@ namespace WAD.Feedback
         EnemyCoverExit,
         EnemyFootstep,
 
-        // --- Jet / Fahrzeug ---
-        /// <summary>Triebwerke fahren hoch (Startsequenz).</summary>
+        // --- Jet / Vehicle ---
+        /// <summary>Engines start (startup sequence).</summary>
         JetEngineStart,
-        /// <summary>Triebwerke fahren herunter (Aussteigen).</summary>
+        /// <summary>Engines shut down (exiting).</summary>
         JetEngineShutdown,
-        /// <summary>Dauerschleife des Triebwerks (wird als Loop-AudioSource gespielt).</summary>
+        /// <summary>Continuous engine loop (played by a looping AudioSource).</summary>
         JetEngineLoop,
-        /// <summary>Nachbrenner zuenden.</summary>
+        /// <summary>Ignite afterburner.</summary>
         JetAfterburner,
-        /// <summary>Abheben.</summary>
+        /// <summary>Take off.</summary>
         JetTakeoff,
-        /// <summary>Aufsetzen / Landung.</summary>
+        /// <summary>Touch down / land.</summary>
         JetLanding,
-        /// <summary>Rakete abgefeuert.</summary>
+        /// <summary>Fire rocket.</summary>
         JetRocketFire,
-        /// <summary>Aufprall / Kollision mit der Flugzelle.</summary>
+        /// <summary>Impact / collision with the airframe.</summary>
         JetCrash,
-        /// <summary>Fahrwerk ausfahren.</summary>
+        /// <summary>Deploy landing gear.</summary>
         JetGearDeploy,
-        /// <summary>Fahrwerk einfahren.</summary>
+        /// <summary>Retract landing gear.</summary>
         JetGearRetract,
-        /// <summary>Reparatur vollstaendig abgeschlossen.</summary>
+        /// <summary>Repair fully completed.</summary>
         JetRepairComplete,
-        /// <summary>Ein Ersatzteil wurde abgeliefert.</summary>
+        /// <summary>A replacement part was delivered.</summary>
         JetRepairProgress,
-        /// <summary>Reparatur abgelehnt (Teile fehlen).</summary>
+        /// <summary>Repair denied (parts missing).</summary>
         JetRepairDenied
     }
 
     /// <summary>
-    /// Ein einzelner Feedback-Eintrag: welche Aktion, welcher Sound, welche
-    /// Animation, welcher Effekt. Alles optional - leere Felder werden ignoriert.
+    /// A single feedback entry: which action, sound, animation,
+    /// and effect. Everything is optional; empty fields are ignored.
     /// </summary>
     [Serializable]
     public class ActionFeedback
@@ -138,11 +138,11 @@ namespace WAD.Feedback
     }
 
     /// <summary>
-    /// Zentrale, datengetriebene Feedback-Station. Auf JEDES Objekt legen, das
-    /// Aktionen hat (Spieler, Waffe, Gegner). Im Inspector pro Aktion Sounds,
-    /// Animator-Trigger und Effekte eintragen - kein Code noetig.
+    /// Central, data-driven feedback station. Attach it to every object that
+    /// performs actions (players, weapons, enemies). Configure sounds,
+    /// Animator triggers, and effects per action in the Inspector; no code is needed.
     ///
-    /// Aufruf aus anderen Skripten: feedback.Play(ActionId.ReloadStartEmpty);
+    /// Call from other scripts: feedback.Play(ActionId.ReloadStartEmpty);
     /// </summary>
     public class ActionFeedbackPlayer : MonoBehaviour
     {
@@ -199,7 +199,7 @@ namespace WAD.Feedback
             return false;
         }
 
-        /// <summary> Spielt alle Eintraege fuer diese Aktion ab. </summary>
+        /// <summary> Plays every entry for this action. </summary>
         public void Play(ActionId action)
         {
             bool found = false;
@@ -218,9 +218,9 @@ namespace WAD.Feedback
         }
 
         /// <summary>
-        /// True, wenn fuer diese Aktion mindestens ein Sound eingetragen ist.
-        /// Erlaubt es Altsystemen, auf ihre eigenen Clips zurueckzufallen,
-        /// solange hier noch nichts eingetragen wurde.
+        /// True when at least one sound is configured for this action.
+        /// Allows legacy systems to fall back to their own clips
+        /// while no entries have been configured here.
         /// </summary>
         public bool HasSounds(ActionId action)
         {
@@ -235,9 +235,9 @@ namespace WAD.Feedback
         }
 
         /// <summary>
-        /// Aktion abspielen, wenn sie hier eingetragen ist - sonst die
-        /// uebergebenen Ersatz-Clips benutzen. So funktionieren alte
-        /// Inspector-Verdrahtungen weiter, waehrend das neue System Vorrang hat.
+        /// Play the action when it is configured here; otherwise, use
+        /// the supplied fallback clips. This keeps legacy
+        /// Inspector connections working while the new system takes precedence.
         /// </summary>
         public void PlayOrFallback(ActionId action, AudioClip[] fallbackClips, float fallbackVolume = 1f)
         {
@@ -250,7 +250,7 @@ namespace WAD.Feedback
             PlayRandomFrom(fallbackClips, fallbackVolume);
         }
 
-        /// <summary> Spielt einen zufaelligen Clip mit Pitch-Variation. </summary>
+        /// <summary> Plays a random clip with pitch variation. </summary>
         public void PlayRandomFrom(AudioClip[] clips, float volume = 1f)
         {
             if (audioSource == null || clips == null || clips.Length == 0) return;
@@ -262,7 +262,7 @@ namespace WAD.Feedback
             audioSource.PlayOneShot(clip, volume);
         }
 
-        /// <summary> Animator-Trigger ohne Audio (fuer Animations-Slots). </summary>
+        /// <summary> Animator trigger without audio (for animation slots). </summary>
         public void TriggerAnimation(ActionId action)
         {
             foreach (var entry in feedbacks)
@@ -276,13 +276,13 @@ namespace WAD.Feedback
         }
 
         // ------------------------------------------------------------------
-        //  Dauerschleife (Triebwerk, Generatoren, ...)
+        //  Continuous Loop (engine, generators, ...)
         // ------------------------------------------------------------------
 
         /// <summary>
-        /// Startet eine Schleife fuer diese Aktion (z.B. Triebwerksbrummen).
-        /// Der erste eingetragene Clip wird als Loop gespielt; die Lautstaerke
-        /// wird weich eingeblendet.
+        /// Starts a loop for this action (for example, engine rumble).
+        /// The first configured clip is played as a loop; volume
+        /// fades in smoothly.
         /// </summary>
         public void StartLoop(ActionId action)
         {
@@ -301,14 +301,14 @@ namespace WAD.Feedback
             FadeLoopTo(loopVolume);
         }
 
-        /// <summary> Stoppt die Schleife weich. </summary>
+        /// <summary> Stops the loop smoothly. </summary>
         public void StopLoop()
         {
             if (loopSource == null) return;
             FadeLoopTo(0f, stopAfterFade: true);
         }
 
-        /// <summary> Passt die Schleifenlautstaerke an (z.B. Drehzahl/Gas). </summary>
+        /// <summary> Adjusts loop volume (for example, for RPM or throttle). </summary>
         public void SetLoopIntensity(float t01)
         {
             if (loopSource == null || !loopSource.isPlaying) return;
@@ -316,7 +316,7 @@ namespace WAD.Feedback
             float target = Mathf.Clamp01(t01) * loopVolume;
             loopTargetVolume = target;
 
-            // Drehzahl auch ueber die Tonhoehe hoerbar machen
+            // Make RPM audible through pitch as well.
             loopSource.pitch = Mathf.Lerp(0.85f, 1.25f, Mathf.Clamp01(t01));
         }
 
@@ -426,8 +426,8 @@ namespace WAD.Feedback
 
 #if UNITY_EDITOR
         /// <summary>
-        /// Menue im Inspector: fuellt die Liste mit einem leeren Eintrag pro
-        /// ActionId, damit man nur noch Sounds hineinziehen muss.
+        /// Inspector menu: fills the list with one empty entry per
+        /// ActionId, allowing sounds to be assigned directly.
         /// </summary>
         [ContextMenu("Alle Aktionen als Eintraege anlegen")]
         private void PopulateAllActions()

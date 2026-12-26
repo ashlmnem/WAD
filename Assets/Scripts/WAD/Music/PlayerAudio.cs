@@ -6,14 +6,14 @@ using WAD.Enemies;
 namespace WAD.Player
 {
     /// <summary>
-    /// Liegt auf dem Player-Objekt. Spielt Schritt-Sounds basierend auf
-    /// Bewegung (Tarkov-typisch: unterschiedlich laut je nach Gehen/Sprinten/
-    /// Ducken - relevant spaeter auch fuer Gegner-Hoerbarkeit) sowie
-    /// Schmerz-/Sterbe-Sounds ueber PlayerHealth-Events.
+    /// Attached to the player object. Plays footstep sounds based on movement
+    /// (Tarkov-style: volume differs between walking, sprinting, and crouching,
+    /// also relevant later for enemy hearing) and pain/death sounds through
+    /// PlayerHealth events.
     ///
-    /// Sounds laufen bevorzugt ueber den ActionFeedbackPlayer (dort pro Aktion
-    /// im Inspector eintragbar). Solange dort nichts eingetragen ist, gelten
-    /// weiterhin die Clip-Listen auf dieser Komponente.
+    /// Sounds preferably use ActionFeedbackPlayer (where clips can be assigned
+    /// per action in the Inspector). Until entries are assigned there, the
+    /// clip lists on this component remain in effect.
     /// </summary>
     [RequireComponent(typeof(AudioSource))]
     public class PlayerAudio : MonoBehaviour
@@ -76,7 +76,7 @@ namespace WAD.Player
             if (characterController == null || !characterController.isGrounded) return;
 
             Vector3 horizontalVelocity = new Vector3(characterController.velocity.x, 0f, characterController.velocity.z);
-            if (horizontalVelocity.magnitude < 0.5f) return; // steht still
+            if (horizontalVelocity.magnitude < 0.5f) return; // standing still
 
             bool sprinting = movementController != null && movementController.IsSprinting;
             bool crouching = movementController != null && movementController.IsCrouching;
@@ -94,7 +94,7 @@ namespace WAD.Player
                 }
                 else if (crouching)
                 {
-                    // Leiser Schritt beim Ducken - eigener Slot, faellt auf Gehen zurueck
+                    // Quieter step when crouching - dedicated slot, falls back to walking
                     if (feedback != null && feedback.HasSounds(ActionId.FootstepCrouch))
                     {
                         feedback.Play(ActionId.FootstepCrouch);
@@ -115,7 +115,7 @@ namespace WAD.Player
 
         private void HandleDamaged(float amount)
         {
-            // Schwerer Treffer ab 25 Schaden bekommt einen eigenen Slot
+            // A heavy hit at 25 damage or more gets a dedicated slot
             var action = amount >= 25f ? ActionId.PlayerHurtHeavy : ActionId.PlayerHurtLight;
 
             if (feedback != null && feedback.HasSounds(action))

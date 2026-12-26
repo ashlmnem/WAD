@@ -4,11 +4,11 @@ using WAD.Inventory;
 namespace WAD.Weapons
 {
     /// <summary>
-    /// Munitionstyp-Definition (Kaliber). Erstelle im Editor via:
+    /// Ammunition type definition (caliber). Create it in the Editor via:
     /// Assets > Create > WAD > Ammo Type
     ///
-    /// Implementiert IInteractable... nein, IInventoryItem: lose Patronen
-    /// werden als stapelbares Item im Inventar gefuehrt.
+    /// It implements IInteractable... no, IInventoryItem: loose rounds
+    /// are tracked as a stackable item in the inventory.
     /// </summary>
     [CreateAssetMenu(fileName = "Ammo_", menuName = "WAD/Ammo Type")]
     public class AmmoTypeSO : ScriptableObject, IInventoryItem
@@ -16,12 +16,12 @@ namespace WAD.Weapons
         public string ammoId;
         public string displayName;
 
-        [Header("Ballistik")]
+        [Header("Ballistics")]
         public float baseDamage = 35f;
         public float penetrationFactor = 1f;
         public float muzzleVelocity = 400f;
 
-        [Header("Gewicht")]
+        [Header("Weight")]
         public float weightPerRoundGrams = 12f;
 
         [Header("Visuals")]
@@ -33,7 +33,7 @@ namespace WAD.Weapons
         public GameObject casingPrefab;
         public Sprite icon;
 
-        // --- IInventoryItem (lose Patronen, stapelbar) ---
+        // --- IInventoryItem (loose rounds, stackable) ---
         public string ItemId => ammoId;
         public string DisplayName => displayName;
         public float WeightKgPerUnit => weightPerRoundGrams / 1000f;

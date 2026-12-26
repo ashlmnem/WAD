@@ -3,60 +3,60 @@ using UnityEngine;
 namespace WAD.CameraFx
 {
     /// <summary>
-    /// Eine einzelne Kamera-Animationsschicht (Idle-Atmen, Dreh-Schwung,
-    /// Lauf-Wippen, Sprint-Rütteln, Nachladen, Landung, ...).
-    /// Alle Felder im Inspector einstellbar.
+    /// A single camera animation layer (idle breathing, turn drag,
+    /// walk bobbing, sprint shake, reload, landing, etc.).
+    /// All fields are configurable in the Inspector.
     /// </summary>
     [System.Serializable]
     public class CameraMotionLayer
     {
-        [Tooltip("Anzeigename nur zur Orientierung im Inspector")]
+        [Tooltip("Display name for orientation in the Inspector")]
         public string label = "Layer";
         public bool enabled = true;
 
-        [Header("Amplitude (Grad bzw. Meter)")]
+        [Header("Amplitude (degrees or meters)")]
         public Vector3 positionAmplitude = Vector3.zero;
         public Vector3 rotationAmplitude = Vector3.zero;
 
-        [Header("Frequenz (Hz) pro Achse")]
+        [Header("Frequency (Hz) per axis")]
         public Vector3 positionFrequency = Vector3.one;
         public Vector3 rotationFrequency = Vector3.one;
 
-        [Header("Rauschen statt Sinus")]
-        [Tooltip("Statt einer sauberen Sinuswelle weiches Rauschen verwenden (natuerlicheres Wackeln)")]
+        [Header("Noise instead of sine")]
+        [Tooltip("Use smooth noise instead of a clean sine wave (more natural shaking)")]
         public bool useNoise = true;
-        [Tooltip("Geschwindigkeit des Rauschens")]
+        [Tooltip("Noise speed")]
         public float noiseSpeed = 1f;
 
-        [Header("Zeitverlauf")]
-        [Tooltip("Einblendzeit in Sekunden")]
+        [Header("Timeline")]
+        [Tooltip("Fade-in time in seconds")]
         public float fadeIn = 0.4f;
-        [Tooltip("Ausblendzeit in Sekunden")]
+        [Tooltip("Fade-out time in seconds")]
         public float fadeOut = 0.4f;
-        [Tooltip("Zufaelliger Zeitversatz, damit nicht alles synchron wackelt")]
+        [Tooltip("Random time offset so not everything shakes in sync")]
         public bool randomPhase = true;
 
-        [Header("Geschwindigkeitsabhaengig")]
-        [Tooltip("Amplitude mit der Bewegungsgeschwindigkeit skalieren")]
+        [Header("Speed dependent")]
+        [Tooltip("Scale amplitude with movement speed")]
         public bool scaleWithSpeed = false;
-        [Tooltip("Geschwindigkeit, ab der die volle Amplitude erreicht ist (m/s)")]
+        [Tooltip("Speed at which full amplitude is reached (m/s)")]
         public float speedForFullAmplitude = 5f;
     }
 
     /// <summary>
-    /// Komplettes Kamera-Animationsprofil. Erstelle im Editor via:
+    /// Complete camera animation profile. Create it in the Editor via:
     /// Assets > Create > WAD > Camera Animation Profile
     ///
-    /// Danach im CameraAnimationController zuweisen - kein Code noetig.
+    /// Then assign it to the CameraAnimationController - no code is needed.
     /// </summary>
     [CreateAssetMenu(fileName = "CameraAnimProfile_", menuName = "WAD/Camera Animation Profile")]
     public class CameraAnimationProfile : ScriptableObject
     {
-        [Header("Globale Skalierung")]
-        [Tooltip("Master-Multiplikator fuer alle Schichten (zum Abschwaechen des Gesamteindrucks)")]
+        [Header("Global scaling")]
+        [Tooltip("Master multiplier for all layers (to reduce the overall effect)")]
         [Range(0f, 2f)] public float globalIntensity = 1f;
 
-        [Header("--- Idle (Atmen) ---")]
+        [Header("--- Idle (Breathing) ---")]
         public CameraMotionLayer idle = new CameraMotionLayer
         {
             label = "Idle Breathing",
@@ -68,8 +68,8 @@ namespace WAD.CameraFx
             fadeOut = 0.4f
         };
 
-        [Header("--- Drehen (Schwung) ---")]
-        [Tooltip("Kamera laeuft der Mausbewegung leicht nach (Traegheit)")]
+        [Header("--- Turning (Drag) ---")]
+        [Tooltip("Camera slightly trails the mouse movement (inertia)")]
         public CameraMotionLayer turning = new CameraMotionLayer
         {
             label = "Turn Drag",
@@ -82,7 +82,7 @@ namespace WAD.CameraFx
             fadeOut = 0.25f
         };
 
-        [Header("--- Gehen ---")]
+        [Header("--- Walking ---")]
         public CameraMotionLayer walkBob = new CameraMotionLayer
         {
             label = "Walk Bob",
@@ -97,7 +97,7 @@ namespace WAD.CameraFx
             speedForFullAmplitude = 2.8f
         };
 
-        [Header("--- Sprinten ---")]
+        [Header("--- Sprinting ---")]
         public CameraMotionLayer sprintShake = new CameraMotionLayer
         {
             label = "Sprint Shake",
@@ -111,7 +111,7 @@ namespace WAD.CameraFx
             speedForFullAmplitude = 5.2f
         };
 
-        [Header("--- Ducken ---")]
+        [Header("--- Crouching ---")]
         public CameraMotionLayer crouch = new CameraMotionLayer
         {
             label = "Crouch Sway",
@@ -123,8 +123,8 @@ namespace WAD.CameraFx
             fadeOut = 0.4f
         };
 
-        [Header("--- Nachladen ---")]
-        [Tooltip("Kamera neigt sich beim Nachladen zur Waffe (wird vom Reload ausgeloest)")]
+        [Header("--- Reloading ---")]
+        [Tooltip("Camera tilts toward the weapon while reloading (triggered by Reload)")]
         public CameraMotionLayer reload = new CameraMotionLayer
         {
             label = "Reload Cradle",
@@ -137,8 +137,8 @@ namespace WAD.CameraFx
             fadeOut = 0.35f
         };
 
-        [Header("--- Landung ---")]
-        [Tooltip("Kurzer Kamera-Stoss bei der Landung nach einem Sprung")]
+        [Header("--- Landing ---")]
+        [Tooltip("Short camera kick when landing after a jump")]
         public CameraMotionLayer landingImpact = new CameraMotionLayer
         {
             label = "Landing Impact",
@@ -151,10 +151,10 @@ namespace WAD.CameraFx
             fadeOut = 0.45f
         };
 
-        [Header("--- Zielen (ADS) ---")]
-        [Tooltip("Beim Zielen werden die Wackel-Schichten beruhigt")]
+        [Header("--- Aiming (ADS) ---")]
+        [Tooltip("Shake layers are dampened while aiming")]
         [Range(0f, 1f)] public float adsMotionDampening = 0.45f;
-        [Tooltip("Zusaetzliches leichtes Zittern beim Zielen (Atem anhalten)")]
+        [Tooltip("Additional slight tremor while aiming (breath held)")]
         public CameraMotionLayer adsBreathHold = new CameraMotionLayer
         {
             label = "ADS Breath Hold",
@@ -166,8 +166,8 @@ namespace WAD.CameraFx
             fadeOut = 0.3f
         };
 
-        [Header("--- Verletzung ---")]
-        [Tooltip("Ab diesem Gesundheitswert beginnt das Taumeln")]
+        [Header("--- Injury ---")]
+        [Tooltip("Stagger begins at or below this health value")]
         [Range(0f, 1f)] public float lowHealthThreshold = 0.35f;
         public CameraMotionLayer lowHealthStagger = new CameraMotionLayer
         {

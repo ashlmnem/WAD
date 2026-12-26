@@ -8,14 +8,14 @@ using WAD.Vehicles;
 namespace WAD.Entities
 {
     /// <summary>
-    /// Feuerunterstuetzung fuer den von Entity-001srp gerufenen Helikopter.
-    /// Der Heli schwebt in Hoehe ueber dem Spieler, folgt ihm langsam und
-    /// beschiest nahe Sicht-Gegner mit Feuerstoessen (echter Schaden ueber
-    /// LimbHealthSystem + optischer Trace-Impakt). Liefert damit den
-    /// "Fire Support"-Teil der Entity-Anforderung; den Transport zur
-    /// Nord-Exit-Szene uebernimmt weiterhin die LinkedExit-Trigger-Logik.
+    /// Fire support for the helicopter summoned by Entity-001srp.
+    /// The helicopter hovers above the player, follows slowly, and
+    /// engages nearby visible enemies with bursts (real damage through
+    /// LimbHealthSystem plus an optical tracer impact). This provides the
+    /// "Fire Support" portion of the entity requirement; transport to
+    /// the northern exit scene remains handled by the linked exit trigger.
     ///
-    /// Einfach auf das 'Heli'-Prefab legen - alle Werte haben sinnvolle Defaults.
+    /// Attach directly to the 'Heli' prefab; all values have sensible defaults.
     /// </summary>
     public class HelicopterFireSupport : MonoBehaviour
     {
@@ -120,8 +120,8 @@ namespace WAD.Entities
             passengerAmmoRemaining = sideGunAmmo;
             playerCamera = player != null ? player.GetComponentInChildren<Camera>(true) : Camera.main;
 
-            // Laesst der Heli eine Exit-Flugeinheit, uebernimmt DIESE die Position
-            // (Abstieg/Flug). Dann hier KEINEN serienmaessigen Schwebe-Teleport setzen.
+            // If the helicopter has an exit flight unit, that unit controls position
+            // (descent/flight). Do not apply an automatic hover teleport here.
             if (extraction == null && player != null) root.position = FollowHoverPoint(player);
         }
 
@@ -129,8 +129,8 @@ namespace WAD.Entities
         {
             if (player == null) return;
 
-            // Falls die Exit-Einheit erst zur Laufzeit (per AddComponent) ergaenzt wurde,
-            // nachziehen, damit sie die Position uebernimmt und nicht dieser doppelt lenkt.
+            // If the exit unit was added at runtime with AddComponent, update the reference
+            // so it takes position control and this component does not steer twice.
             if (extraction == null) extraction = GetComponentInParent<HelicopterExtractionController>(true);
 
             aliveTime += Time.deltaTime;
@@ -140,9 +140,9 @@ namespace WAD.Entities
                 return;
             }
 
-            // Position NUR selbst steuern, wenn keine Exit-Flugeinheit aktiv ist.
-            // Sonst wuerde sie mit einer haengenden hohen Schwebe den Abstieg/
-            // Einsteig-/Exit-Flug des Spielers zerstoeren.
+            // Control position directly only when no exit flight unit is active.
+            // Otherwise its high hover position would disrupt the player's descent,
+            // boarding, or exit flight.
             if (extraction == null)
                 root.position = Vector3.Lerp(root.position, FollowHoverPoint(player), followLerp * Time.deltaTime);
 
@@ -175,7 +175,7 @@ namespace WAD.Entities
                 }
                 else
                 {
-                    // kein Ziel: bald erneut suchen
+                    // No target: search again soon.
                     nextBurstTime = Time.time + 0.5f;
                 }
             }
@@ -234,7 +234,12 @@ namespace WAD.Entities
             }
 
             JetRocket rocket = rocketObject.GetComponent<JetRocket>();
-            if (rocket == null) rocket = rocketObject.AddComponent<JetRocket>();
+            if (rocket == null)
+            {
+                Collider supportCollider = rocketObject.GetComponent<Collider>();
+                if (supportCollider == null) supportCollider = rocketObject.AddComponent<SphereCollider>();
+                rocket = rocketObject.AddComponent<JetRocket>();
+            }
             if (rocket == null) { Destroy(rocketObject); return; }
             rocket.Init(direction, rocketSpeed, rocketExplosionRadius, rocketExplosionDamage,
                 rocketHomingStrength, ~0, gameObject);
@@ -285,15 +290,15 @@ namespace WAD.Entities
 
             Vector3 origin = root.position + root.up * 0f;
             Vector3 direction = (target.position - origin).normalized;
-            // Wand-Check bis zum Ziel selbst (statt fix auf engagementRadius), damit
-            // auch ueber weite Distanz (targetOverride bei 200m) korrekt beschossen wird.
+            // Check walls up to the target itself (instead of fixed engagementRadius), so
+            // this also works correctly at long distances (targetOverride at 200 m).
             float checkDistance = Vector3.Distance(origin, target.position);
 
-            // Ziel-Gruppe (targetOverride): KEIN Hard-Wall-Block.
-            // Die Maschine schwebt in Hoehe ueber dem Ziel; die abfallende Gerade kreuzt
-            // dabei Terrain/Gebaeude zwischen Heli und Ziel. Das ist KEIN Fehlschuss -
-            // die Burst ruft von oben herunter. Fuer Designate-Ziele daher nur den
-            // Schuss zulassen, ohne die Mauer-Blockade auf them Gelaeufe.
+            // Target group (targetOverride): NO hard wall block.
+            // The helicopter hovers above the target; the descending line crosses
+            // terrain/buildings between helicopter and target. This is NOT a miss;
+            // the burst fires downward from above. For designated targets, allow
+            // the shot without the wall blockade.
             bool isDesignated = false;
             if (targetOverride != null)
             {
@@ -307,7 +312,7 @@ namespace WAD.Entities
             if (!ignoreWalls && !isDesignated &&
                 Physics.Raycast(origin, direction, out RaycastHit wall, checkDistance, ~0, QueryTriggerInteraction.Ignore))
             {
-                // Treffen wir diese Mauer, gilt der Schuss als blockiert.
+                // If this wall is hit, mark the shot as blocked.
                 if (wall.collider.transform.root != target.root &&
                     wall.collider.GetComponentInParent<LimbHealthSystem>() == null)
                 {
@@ -316,7 +321,7 @@ namespace WAD.Entities
                 }
             }
 
-            // Echten Schaden am Ziel-Limb-System verursachen.
+            // Apply real damage to the target limb system.
             var limbSystem = target.GetComponentInParent<LimbHealthSystem>();
             if (limbSystem != null)
             {
@@ -326,23 +331,22 @@ namespace WAD.Entities
 
             ammo -= 1f;
 
-            // Kurzer sichtbarer Trace-Impakt erzeugen. Start = Mündung des Helis,
-            // Ziel = getroffener Punkt. Mit gesetztem Start/Ende fliegt der Tracer
-            // einmal durch und zerstoert sich damit selbst (kein Leak mehr).
+            // Spawn a short visible tracer impact. Start = helicopter muzzle,
+            // target = hit point. Once start/end are set, the tracer completes
+            // and destroys itself (no more leaks).
             SpawnTraceImpact(origin, target.position);
 
             PlayGunshot();
         }
 
-        /// <summary> Schuss-Sound am Heli, 3D -> der Spieler hoert die Richtung,
-        /// aus der die Feuerunterstuetzung kommt. Gedaempft alle paar Schuss, damit
-        /// eine Salve nicht wie ein ununterscheidbares Rauschen klingt. </summary>
+        /// <summary>Gunshot sound on the helicopter, in 3D, so the player hears
+        /// the direction of fire support. It is damped every few shots so a burst
+        /// does not become indistinguishable noise.</summary>
         private void PlayGunshot()
         {
             if (gunshotSound == null) return;
 
-            // Min-Abstand zwischen den Schuss-Sounds, sonst ueberlappen sich die
-            // Einzelschuesse bei schneller Folge ununterscheidbar.
+            // Minimum spacing between gunshot sounds; otherwise rapid shots overlap indistinguibly.
             float now = Time.time;
             if (now - lastGunshotTime < gunshotSoundInterval) return;
             lastGunshotTime = now;
@@ -351,7 +355,7 @@ namespace WAD.Entities
             {
                 gunAudio = gameObject.AddComponent<AudioSource>();
                 gunAudio.playOnAwake = false;
-                gunAudio.spatialBlend = 1f;    // 3D -> Richtung/Entfernung hoerbar
+                gunAudio.spatialBlend = 1f;    // 3D makes direction/distance audible
                 gunAudio.volume = Mathf.Clamp01(gunshotVolume);
                 gunAudio.pitch = 1f;
                 gunAudio.minDistance = 25f;
@@ -368,13 +372,13 @@ namespace WAD.Entities
             Tracer tracer = go != null ? go.GetComponent<Tracer>() : null;
             if (tracer != null)
             {
-                // Kurze, gut sichtbare Leuchtspur vom Heli bis zum Ziel.
+                // Create a short, clearly visible tracer from the helicopter to the target.
                 tracer.Init(from, to, 260f);
             }
             else if (go != null)
             {
-                // Harte Absicherung: selbst ohne Tracer-Skript darf das Objekt nie
-                // dauerhaft liegenbleiben (Perf.-Leck bei Dauerschuss).
+                // Defensive fallback: even without a tracer script, the object must
+                // never remain permanently (a performance leak during sustained fire).
                 Destroy(go, 1.5f);
             }
         }
@@ -387,8 +391,8 @@ namespace WAD.Entities
 
         private Transform AcquireTarget()
         {
-            // Mit gesetzter Zielvorgabe wird NUR auf diese Gruppe geschossen
-            // (z.B. die angreifende Death Insurgency), bis sie besiegt ist.
+            // When an override is set, fire ONLY at that group
+            // (for example, the attacking Death Insurgency) until it is defeated.
             if (targetOverride != null && targetOverride.Count > 0)
             {
                 CleanupOverride();
@@ -411,11 +415,10 @@ namespace WAD.Entities
                 float dist = Vector3.Distance(from, col.transform.position);
                 if (dist > engagementRadius) continue;
 
-                // Kein striktes Line-of-Sight hier: die Maschine schwebt in grosser
-                // Hoehe ueber dem Ziel, so besiegt die Gerade zu einem weiter entfernten
-                // Boden-Ziel fast IMMER Terrain/Decken. Ein solcher Block wuerde jeden
-                // Beschuss verhindern. Der echte Wand-Check passiert pro Schuss in
-                // FireRoundAt (blockiert nur harte Hindernisse, die NICHT das Ziel sind).
+                // No strict line-of-sight check here: the helicopter hovers high above
+                // the target, so the line to a distant ground target usually crosses terrain/ceilings.
+                // Blocking that line would prevent every shot. The real wall check occurs
+                // per shot in FireRoundAt (blocking only hard obstacles that are NOT the target).
                 float score = dist * (1f + Random.value);
                 if (score < bestScore)
                 {
@@ -427,7 +430,7 @@ namespace WAD.Entities
             return best;
         }
 
-        /// <summary> Beseitigt tote/zerstoerte Eintraege der Zielvorgabe. </summary>
+        /// <summary>Removes dead or destroyed entries from the target override.</summary>
         private void CleanupOverride()
         {
             targetOverride.RemoveAll(t => t == null);
@@ -452,10 +455,10 @@ namespace WAD.Entities
                 float dist = Vector3.Distance(from, enemy.transform.position);
                 if (dist > overrideEngagementRadius) continue;
 
-                // Wie oben: KEIN striktes Line-of-Sight. Aus der Schwebehoehe ist die
-                // Sichtlinie zu einem weit entfernten Boden-Ziel praktisch nie frei -
-                // so wuerde die Ziel-Gruppe (im Fokus-Modus/targetOverride) nie
-                // beschossen. Der echte Wand-Check folgt pro Schuss in FireRoundAt.
+                // As above: NO strict line-of-sight check. From hover altitude, the
+                // sightline to a distant ground target is practically never clear,
+                // which would prevent firing at the designated targetOverride group.
+                // The real wall check follows per shot in FireRoundAt.
                 float score = dist * (1f + Random.value);
                 if (score < bestScore)
                 {

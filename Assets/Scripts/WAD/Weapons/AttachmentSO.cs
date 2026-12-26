@@ -4,7 +4,7 @@ using WAD.Weapons;
 namespace WAD.Weapons.Attachments
 {
     /// <summary>
-    /// Ein Waffen-Anbauteil. Erstelle im Editor via:
+    /// A weapon attachment. Create it in the Editor via:
     /// Assets > Create > WAD > Attachment
     /// </summary>
     [CreateAssetMenu(fileName = "Attachment_", menuName = "WAD/Attachment")]

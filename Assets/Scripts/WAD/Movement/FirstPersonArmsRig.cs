@@ -6,22 +6,22 @@ using WAD.Weapons;
 namespace WAD.Player
 {
     /// <summary>
-    /// Haelt das Waffenmodell in erster Person und blendet Arme/Haende ein.
+    /// Holds the weapon model in first person and blends in the arms/hands.
     ///
-    /// WICHTIG - zwei Wege, Haende ins Spiel zu bringen:
+    /// IMPORTANT - two ways to add hands:
     ///
-    ///  A) HAENDE AM WAFFENMODELL (einfachster Weg, empfohlen)
-    ///     Die Arme/Haende werden als Kinder des Waffen-Prefabs modelliert und
-    ///     ueber die Griff-Slots unten feinjustiert. Da sie am Waffen-Root
-    ///     haengen, bewegen sie sich automatisch mit ADS, Nachladen und Recoil
-    ///     mit - genau wie in den meisten Shootern.
+    ///  A) HANDS ON THE WEAPON MODEL (simplest approach, recommended)
+    ///     The arms/hands are modeled as children of the weapon prefab and
+    ///     fine-tuned through the grip slots below. Because they are attached
+    ///     to the weapon root, they automatically follow ADS, reload, and recoil,
+    ///     as in most shooters.
     ///
-    ///  B) SEPARATE ARM-PREFABS
-    ///     'armsPrefab' zuweisen. Das Prefab wird unter 'armsParent' erzeugt und
-    ///     ueber die gleichen Griff-Slots an die Waffe geheftet.
+    ///  B) SEPARATE ARM PREFABS
+    ///     Assign 'armsPrefab'. The prefab is instantiated under 'armsParent'
+    ///     and attached to the weapon through the same grip slots.
     ///
-    /// Alle Werte (Positionen, Winkel, Wippen, Schwanken) sind im Inspector
-    /// einstellbar - kein Code noetig.
+    /// All values (positions, angles, bobbing, sway) are configurable in the
+    /// Inspector - no code is needed.
     /// </summary>
     public class FirstPersonArmsRig : MonoBehaviour
     {
@@ -134,14 +134,14 @@ namespace WAD.Player
         private Quaternion rightArmPointBaseRotation;
         private Quaternion leftArmPointBaseRotation;
 
-        // --- Punkt 1: pro-Bone Hand-Pose (je Waffe + je Anbauteil) ---
+        // --- Item 1: per-bone hand pose (per weapon + per attachment) ---
         private WeaponHandPose activeHandPose;
         private readonly Dictionary<string, Transform> poseBoneCache = new Dictionary<string, Transform>();
         private string lastPoseSignature = "";
 
-        // Zur Laufzeit erzeugte ArmPoints (weil das Waffen-Prefab keinen passenden
-        // Namenspunkt hat) - beim Waffenwechsel wieder entfernen, damit sich keine
-        // leeren GameObjects ansammeln.
+        // Runtime-created ArmPoints (when the weapon prefab has no matching
+        // named point) - remove them on weapon changes so empty GameObjects
+        // do not accumulate.
         private readonly List<GameObject> createdArmPoints = new List<GameObject>();
 
         private Vector2 swayOffset;
@@ -230,13 +230,13 @@ namespace WAD.Player
                 RestoreFingerOffsets();
                 activeWeapon = weapon;
                 if (armsInstance != null) AttachArmsToWeapon();
-                lastPoseSignature = ""; // Pose bei Waffenwechsel neu aufloesen
+                lastPoseSignature = ""; // Re-resolve the pose on weapon change
             }
 
             if (armsRoot == null && rightHandSlot == null && leftHandSlot == null &&
                 rightArmPoint == null && leftArmPoint == null) return;
 
-            // UI offen: Arme/Waffen-View einfrieren, damit nichts mehr wippt/schwankt.
+            // UI open: freeze the arms/weapon view so nothing continues bobbing or swaying.
             if (PlayerControlGate.IsBlocked)
             {
                 if (swayOffset != Vector2.zero) swayOffset = Vector2.zero;
@@ -252,9 +252,9 @@ namespace WAD.Player
         }
 
         /// <summary>
-        /// Punkt 1: pro-Bone-Hand-Pose je Waffe und je Anbauteil. Loest die aktive
-        /// Pose auf (montiertes Anbauteil-Override gewinnt gegen die Waffen-Basis)
-        /// und bleibt konsistent, solange sich die Signatur (Waffe/Pose) nicht aendert.
+        /// Item 1: per-bone hand pose for each weapon and attachment. Resolves the active
+        /// pose (a mounted attachment override wins against the weapon base pose)
+        /// and remains consistent until the signature (weapon/pose) changes.
         /// </summary>
         private void ComputeAndApplyHandPose()
         {
@@ -277,7 +277,7 @@ namespace WAD.Player
                 ? activeWeapon.weaponData.weaponBasePose
                 : null;
 
-            // Signatur: welches Pose-Objekt ist aktiv?
+            // Signature: which pose object is active?
             WeaponHandPose active = overridePose != null ? overridePose : basePose;
             string signature = active != null ? active.GetHashCode().ToString() : null;
 
@@ -297,7 +297,7 @@ namespace WAD.Player
             {
                 if (bonePose == null) { continue; }
 
-                // pro Bone-Eintrag (ein Eintrag = ein Target-Bone)
+                // Per-bone entry (one entry = one target bone)
                 if (string.IsNullOrEmpty(bonePose.boneName)) continue;
 
                 Transform weaponRoot = activeWeapon != null && activeWeapon.modelRoot != null
@@ -325,27 +325,26 @@ namespace WAD.Player
 
         private void UpdateProceduralArms()
         {
-            // Der prozedurale Waffen-Offset (Sway/Idle aus dem
-            // WeaponAnimationProfile) wird von WeaponController bereits auf den
-            // WAFFEN-ROOT gelegt (delta-komponiert, damit er nicht mit
-            // Scripted-Clips kollidiert). Die Haende/Arme haengen als Kinder am
-            // Waffen-Root und bewegen sich dadurch automatisch mit.
-            // Eine zweite, unabhaengige Sway-Anwendung auf die Hand-Slots hier
-            // wuerde denselben Offset DOPPELT aufschlagen (Waffe + Haende) und
-            // Haende/Arme vom Lauf wegdriften lassen. Daher bleibt dieser
-            // prozedurale Anteil hier auf 0 - die Hand-Korrekturen (bob,
-            // breath, sprint, reload, sway aus den Inspector-Feldern unten)
-            // werden weiterhin separat angewendet.
+            // WeaponController already applies the procedural weapon offset
+            // (sway/idle from WeaponAnimationProfile) to the WEAPON ROOT,
+            // composited as a delta so it does not collide with scripted clips.
+            // The hands/arms are children of the weapon root and therefore move
+            // automatically with it.
+            // Applying sway independently again to the hand slots here would
+            // apply the same offset twice (weapon + hands) and make the hands/arms
+            // drift away from the weapon. Thus this procedural portion remains 0;
+            // hand corrections (bob, breath, sprint, reload, sway from the Inspector
+            // fields below) are still applied separately.
             proceduralOffset = Vector3.zero;
         }
 
-        /// <summary> Heftet die separaten Arme an die aktuell gehaltene Waffe. </summary>
+        /// <summary> Attaches the separate arms to the currently held weapon. </summary>
         private void AttachArmsToWeapon()
         {
             if (armsRoot == null || activeWeapon == null) return;
 
-            // Zur Laufzeit erzeugte ArmPoints (vom vorherigen Waffenwechsel) entfernen,
-            // bevor neue aufgelost werden - sonst sammeln sich leere GameObjects an.
+            // Remove runtime-created ArmPoints from the previous weapon change
+            // before resolving new ones, otherwise empty GameObjects accumulate.
             CleanupCreatedArmPoints();
 
             armsRoot.SetParent(activeWeapon.transform, worldPositionStays: false);
@@ -622,7 +621,7 @@ namespace WAD.Player
             float speed = movement != null ? movement.CurrentSpeed : 0f;
             float speedFactor = Mathf.Clamp01(speed / Mathf.Max(0.01f, speedForFullBob));
 
-            // --- Wippen ---
+            // --- Bobbing ---
             Vector3 bob = Vector3.zero;
             Vector3 bobRot = Vector3.zero;
 
@@ -643,7 +642,7 @@ namespace WAD.Player
                 bobRot *= speedFactor;
             }
 
-            // --- Idle-Atmung ---
+            // --- Idle breathing ---
             Vector3 breath = Vector3.zero;
             if (speedFactor < 0.05f)
             {
@@ -654,14 +653,14 @@ namespace WAD.Player
                     Mathf.Sin(bt * 0.8f) * idleBreathPosition.z);
             }
 
-            // --- Sprint-Absenkung ---
+            // --- Sprint lowering ---
             Vector3 targetSprint = sprinting && !aiming ? Vector3.one : Vector3.zero;
             currentSprintBlend = Vector3.MoveTowards(currentSprintBlend, targetSprint, Time.deltaTime * sprintTransitionSpeed);
 
             Vector3 sprintPos = Vector3.Scale(sprintPosition, currentSprintBlend);
             Vector3 sprintRot = Vector3.Scale(sprintEuler, currentSprintBlend);
 
-            // --- Nachladen ---
+            // --- Reloading ---
             Vector3 reloadPos = Vector3.zero;
             Vector3 reloadRot = Vector3.zero;
             if (lowerWhileReloading && reloading)
@@ -670,11 +669,11 @@ namespace WAD.Player
                 reloadRot = reloadEuler;
             }
 
-            // --- Schwanken ---
+            // --- Sway ---
             Vector3 swayPos = new Vector3(swayOffset.x, swayOffset.y, 0f);
             Vector3 swayRot = new Vector3(-swayOffset.y * swayRotationAmount * 10f, swayOffset.x * swayRotationAmount * 10f, swayOffset.x * swayRotationAmount * 20f);
 
-            // --- Zusammenrechnen ---
+            // --- Combine ---
             Vector3 finalPos = (bob * damp) + breath + sprintPos + reloadPos + swayPos;
             Vector3 finalRot = (bobRot * damp) + sprintRot + reloadRot + swayRot;
             ApplyPose(finalPos, finalRot);
@@ -684,7 +683,7 @@ namespace WAD.Player
         {
             Quaternion rot = Quaternion.Euler(rotationOffset);
 
-            // Weg A: Slots im Waffen-Prefab werden relativ verschoben
+            // Approach A: slots in the weapon prefab are shifted relatively
             if (rightHandSlot != null)
             {
                 rightHandSlot.localPosition = rightHandLocalPosition + positionOffset + proceduralOffset;
@@ -709,7 +708,7 @@ namespace WAD.Player
                 leftArmPoint.localRotation = leftArmPointBaseRotation * rot;
             }
 
-            // Weg B: separates Arm-Prefab
+            // Approach B: separate arm prefab
             if (armsRoot != null && rightHandSlot == null && rightArmBone == null && leftArmBone == null)
             {
                 armsRoot.localPosition = positionOffset + proceduralOffset;
@@ -717,7 +716,7 @@ namespace WAD.Player
             }
         }
 
-        /// <summary> Blendet die Arme ein/aus (z.B. in Cutscenes oder im Jet). </summary>
+        /// <summary> Blends the arms on or off (for example in cutscenes or in a jet). </summary>
         public void SetArmsVisible(bool visible)
         {
             if (armsInstance != null) armsInstance.SetActive(visible);

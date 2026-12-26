@@ -3,15 +3,15 @@ using UnityEngine;
 namespace WAD.Weapons.Casings
 {
     /// <summary>
-    /// Liegt auf dem Huelsen-Prefab selbst (AmmoTypeSO.casingPrefab).
+    /// Attached directly to the shell-casing prefab (AmmoTypeSO.casingPrefab).
     ///
-    /// - Spielt beim ersten Bodenkontakt einen metallischen "Klick"-Sound ab.
-    /// - Spieler-Kollision: Eine Huelse kollidiert normal mit der Welt (Boden, Waende, andere Huelsen),
-    ///   aber NICHT mit dem Spieler, solange sie in der Luft ist bzw. noch rollt. Vorher konnte man auf
-    ///   fliegende Huelsen treten (der CharacterController wurde nach oben gedrueckt/blockiert), und die
-    ///   Huelse - ein 5-10 cm grosser, 1 kg schwerer Kollider - hat den Spieler am Auswurfschacht sogar angeschoben.
-    ///   Sobald sie zur Ruhe kommt, bekommt sie einen winzigen Zusatz-Kollider ("PlayerContact"), mit dem sie
-    ///   fuer den Spieler nur noch ein sehr kleines Objekt ist; der grosse Kollider ignoriert den Spieler dauerhaft.
+    /// - Plays a metallic "click" sound at the first ground contact.
+    /// - Player collision: A casing collides normally with the world (ground, walls, other casings),
+    ///   but NOT with the player while it is in the air or still rolling. Previously, players could step on
+    ///   flying casings (the CharacterController would be pushed upward/blocked), and a 5-10 cm,
+    ///   1 kg collider could even shove the player at the ejection port.
+    ///   Once it comes to rest, it receives a tiny additional collider ("PlayerContact"), making it
+    ///   only a very small object for the player while the large collider ignores the player permanently.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public class ShellCasingBehaviour : MonoBehaviour
@@ -47,13 +47,13 @@ namespace WAD.Weapons.Casings
             audioSource = GetComponent<AudioSource>();
             if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
             audioSource.playOnAwake = false;
-            audioSource.spatialBlend = 1f; // 3D-Sound
+            audioSource.spatialBlend = 1f; // 3D sound
         }
 
         /// <summary>
-        /// Vom Ejector direkt nach dem Instanziieren aufgerufen: Die Huelse ignoriert ab sofort alle
-        /// uebergebenen Spieler-Collider (muss VOR dem ersten Physik-Schritt passieren, weil sie am
-        /// Auswurfschacht innerhalb des Spielers entsteht).
+        /// Called by the ejector immediately after instantiation: the casing ignores all
+        /// supplied player colliders (this must happen BEFORE the first physics step because
+        /// it is spawned at the ejection port inside the player).
         /// </summary>
         public void BeginFlight(Collider[] playerColliders)
         {
@@ -94,8 +94,8 @@ namespace WAD.Weapons.Casings
         {
             inFlight = false;
 
-            // Kleiner Zusatz-Kollider am selben Rigidbody. Er ist von den Spieler-Collidern NICHT ausgenommen,
-            // der grosse Hauptkollider bleibt es dauerhaft - fuer den Spieler ist die Huelse also nur noch winzig.
+            // Small additional collider on the same Rigidbody. It is NOT excluded from player colliders,
+            // while the large main collider remains excluded permanently, making the casing tiny for the player.
             var contact = new GameObject("PlayerContact");
             contact.transform.SetParent(transform, false);
 

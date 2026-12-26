@@ -5,13 +5,13 @@ using WAD.Inventory;
 namespace WAD.Procedural
 {
     /// <summary>
-    /// Abonniert ProceduralGridGenerator.OnChunkSpawned und verteilt Loot an
-    /// allen LootSpawnPoint-Markierungen innerhalb des neuen Chunks.
+    /// Subscribes to ProceduralGridGenerator.OnChunkSpawned and distributes loot at
+    /// all LootSpawnPoint markers within the new chunk.
     ///
-    /// Deterministisch (Welt-Seed + Coord + lootSeed): derselbe Chunk hat bei
-    /// jedem Betreten dieselbe Loot-Verteilung - ABER bereits aufgesammelte
-    /// Items bleiben weg. Vorher tauchte alles wieder auf, sobald man einen
-    /// Chunk verlassen und erneut betreten hat (Loot-Duplizierung).
+    /// Deterministic (world seed + coord + lootSeed): the same chunk has the
+    /// same loot distribution each time it is entered—but items that were already
+    /// collected remain gone. Previously, everything respawned whenever you
+    /// left and re-entered a chunk (loot duplication).
     /// </summary>
     [RequireComponent(typeof(ProceduralGridGenerator))]
     public class LootSpawner : MonoBehaviour
@@ -26,10 +26,10 @@ namespace WAD.Procedural
         [Header("Seed")]
         public int lootSeed = 54321;
 
-        // Chunk-Koordinate -> Indizes der Spawn-Punkte, deren Loot schon eingesammelt wurde
+        // Chunk coordinate -> indices of spawn points whose loot has already been collected
         private readonly Dictionary<Vector2Int, HashSet<int>> collectedPoints = new Dictionary<Vector2Int, HashSet<int>>();
 
-        // Aktuell erzeugte Pickups je Chunk-Objekt (zum sauberen Aufraeumen beim Despawn)
+        // Currently spawned pickups per chunk object (for clean cleanup on despawn)
         private readonly Dictionary<GameObject, List<GameObject>> spawnedByChunk = new Dictionary<GameObject, List<GameObject>>();
 
         private void Reset()
@@ -67,7 +67,7 @@ namespace WAD.Procedural
 
         private void HandleChunkSpawned(GameObject chunk, Vector2Int coord)
         {
-            // Falls dieser Chunk (aus dem Pool) noch Altlasten hat
+            // If this chunk (from the pool) still has leftovers
             HandleChunkDespawned(chunk, coord);
 
             if (lootTable == null || lootTable.entries.Count == 0) return;
@@ -84,8 +84,8 @@ namespace WAD.Procedural
             {
                 var point = spawnPoints[i];
 
-                // WICHTIG: Die Zufallswuerfe werden IMMER gezogen - auch fuer bereits
-                // gepluenderte Punkte -, damit alle anderen Punkte stabil bleiben.
+                // IMPORTANT: Random rolls are ALWAYS drawn—even for already
+                // looted points—so all other points remain stable.
                 if (rng.NextDouble() > point.spawnChance) continue;
 
                 var entry = lootTable.RollWeighted(rng);

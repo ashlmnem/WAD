@@ -3,40 +3,40 @@ using UnityEngine;
 namespace WAD.Player
 {
     /// <summary>
-    /// Taktisches Lehnen um Ecken (Q = links, E = rechts), wie in Tarkov/Insurgency.
-    /// Bewegt NICHT den ganzen Player-Body, sondern nur die Kamera + einen Pivot,
-    /// damit Kollision separat geprueft werden kann (kein Clipping durch Waende).
+    /// Tactical leaning around corners (Q = left, E = right), as in Tarkov/Insurgency.
+    /// It does NOT move the entire player body, only the camera and pivot,
+    /// so collisions can be checked separately (no clipping through walls).
     ///
-    /// Setup: Liegt auf einem "LeanPivot"-Objekt, das zwischen Player-Root und
-    /// Kamera sitzt: Player > LeanPivot > Main Camera.
+    /// Setup: attached to a "LeanPivot" object between the player root and
+    /// camera: Player > LeanPivot > Main Camera.
     /// </summary>
     public class PlayerLean : MonoBehaviour
     {
-        [Header("Referenzen")]
-        [Tooltip("Der Pivot, der tatsaechlich gekippt/verschoben wird (Elternteil der Kamera)")]
+        [Header("References")]
+        [Tooltip("The pivot that is actually tilted/shifted (parent of the camera)")]
         public Transform leanPivot;
         public Transform playerRoot;
 
-        [Header("Einstellungen")]
+        [Header("Settings")]
         public float leanAngle = 15f;
         public float leanSideOffset = 0.5f;
         public float leanSpeed = 8f;
 
-        [Header("Hindernis-Check")]
+        [Header("Obstruction Check")]
         public float obstructionCheckRadius = 0.3f;
         public LayerMask obstructionLayers = ~0;
 
-        private float targetLeanDirection; // -1 links, 0 neutral, 1 rechts
-        private float currentLeanAmount;    // 0 bis 1, geglaettet
+        private float targetLeanDirection; // -1 left, 0 neutral, 1 right
+        private float currentLeanAmount;    // 0 to 1, smoothed
 
-        /// <summary> True, sobald spuerbar gelehnt wird - Grundlage fuer Blindfeuer (Punkt 7). </summary>
+        /// <summary> True once a noticeable lean is active - used as the basis for blind fire (item 7). </summary>
         public bool IsLeaning => Mathf.Abs(currentLeanAmount) > 0.3f;
 
         private void Update()
         {
-            // UI (Inventar/Taskmaster) offen: nicht lehnen und den Pivot nicht
-            // weiterkippen - ein Rest-Lean wuerde sonst die Kamera (Kind der
-            // LeanPivot) waehrend des Menues sichtbar "schweben" lassen.
+            // UI (inventory/Taskmaster) open: do not lean and do not continue
+            // tilting the pivot. Residual lean would otherwise make the camera
+            // (a child of LeanPivot) visibly float while the menu is open.
             if (PlayerControlGate.IsBlocked) return;
 
             HandleLeanInput();
@@ -52,7 +52,7 @@ namespace WAD.Player
             else if (leanRight && !leanLeft) targetLeanDirection = 1f;
             else targetLeanDirection = 0f;
 
-            // Falls Hindernis in die gewuenschte Richtung: nicht weiter lehnen
+            // If an obstacle is in the desired direction, do not lean further
             if (targetLeanDirection != 0f && IsObstructed(targetLeanDirection))
             {
                 targetLeanDirection = 0f;

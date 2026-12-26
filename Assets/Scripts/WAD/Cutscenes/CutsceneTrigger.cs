@@ -5,12 +5,12 @@ using WAD.Player;
 namespace WAD.Cutscenes
 {
     /// <summary>
-    /// Liegt auf einem Trigger-Collider in der Welt. Startet beim Betreten
-    /// durch den Spieler eine Timeline-Cutscene (PlayableDirector) und kann
-    /// waehrenddessen optional Bewegung/Kamera-Steuerung sperren.
+    /// Attached to a trigger collider in the world. Starts a timeline cutscene
+    /// (PlayableDirector) when the player enters and can optionally disable
+    /// movement/camera controls while it plays.
     ///
-    /// Setup: Objekt mit Box Collider (IsTrigger = true) + dieses Skript,
-    /// director = der PlayableDirector deiner Timeline.
+    /// Setup: object with a Box Collider (IsTrigger = true) and this script;
+    /// director = the PlayableDirector for your timeline.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class CutsceneTrigger : MonoBehaviour
@@ -29,7 +29,7 @@ namespace WAD.Cutscenes
         private void OnTriggerEnter(Collider other)
         {
             if (hasTriggered && triggerOnlyOnce) return;
-            if (!other.CompareTag("Player")) return; // Player-Objekt braucht den Tag "Player"
+            if (!other.CompareTag("Player")) return; // Player object needs the "Player" tag
 
             hasTriggered = true;
             PlayCutscene();

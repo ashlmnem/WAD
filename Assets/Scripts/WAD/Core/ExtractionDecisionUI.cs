@@ -5,18 +5,18 @@ using UnityEngine.UI;
 namespace WAD.Core
 {
     /// <summary>
-    /// Die "Weiter erkunden oder extrahieren?"-Entscheidung, die alle 5 Level
-    /// angeboten wird (siehe RunStateManager.AdvanceToLevel).
+    /// The "Explore further or extract?" decision offered after every five levels
+    /// (see RunStateManager.AdvanceToLevel).
     ///
-    /// Das Panel wird zur Laufzeit in einen ScreenSpace-Overlay-Canvas gebaut
-    /// (keine Scene-Kopplung noetig): Titel, zwei Buttons, Kurzanleitung.
-    /// Waehrend des Panels ist der Run pausiert (Time.timeScale = 0) und die
-    /// Maus ist freigegeben; nach der Entscheidung geht es normal weiter.
+    /// The panel is built at runtime in a ScreenSpace-Overlay canvas
+    /// (no scene coupling required): title, two buttons, and brief instructions.
+    /// While the panel is open, the run is paused (Time.timeScale = 0) and the
+    /// mouse is released; after the decision, normal play resumes.
     ///
-    /// Extrahieren sichert den Run-Loot via RunStateManager.OnExtraction() und
-    /// laedt danach das Hauptmenue (oder die konfigurierte Hideout-Szene).
+    /// Extracting secures the run loot via RunStateManager.OnExtraction() and
+    /// then loads the main menu (or the configured hideout scene).
     ///
-    /// Tastatur: E / Esc = Extrahieren, Enter / Leertaste = Weiter erkunden.
+    /// Keyboard: E / Esc = Extract, Enter / Space = Explore further.
     /// </summary>
     public class ExtractionDecisionUI : MonoBehaviour
     {
@@ -52,8 +52,8 @@ namespace WAD.Core
         }
 
         /// <summary>
-        /// Wird von RunStateManager.AdvanceToLevel aufgerufen: Run pausieren,
-        /// Panel einblenden, auf die Entscheidung des Spielers warten.
+        /// Called by RunStateManager.AdvanceToLevel: pause the run,
+        /// show the panel, and wait for the player's decision.
         /// </summary>
         public void PromptDecision()
         {
@@ -64,8 +64,8 @@ namespace WAD.Core
 
         private IEnumerator ShowDecisionRoutine()
         {
-            // Ein Frame warten, damit die AdvanceToLevel-Aufrufe aus diesem
-            // Frame (z.B. LevelExitController) abgeschlossen sind.
+            // Wait one frame so AdvanceToLevel calls from this frame
+            // (e.g. LevelExitController) can finish.
             yield return null;
 
             originalTimeScale = Time.timeScale;
@@ -80,8 +80,8 @@ namespace WAD.Core
 
         private void OnDisable()
         {
-            // Object wurde deaktiviert/zerstoert, waehrend das Panel offen war:
-            // Zustand zuruecksetzen, sonst bleibt der Run pausiert.
+            // The object was disabled/destroyed while the panel was open:
+            // reset the state, otherwise the run remains paused.
             if (decisionOpen) CloseDecision(false);
         }
 
@@ -99,11 +99,11 @@ namespace WAD.Core
             }
         }
 
-        // ---- Entscheidungen ----
+        // ---- Decisions ----
 
         /// <summary>
-        /// "Extrahieren": Run-Loot wird gesichert (Stash), Run-State wird
-        /// zurueckgesetzt und die konfigurierte Hideout-Szene geladen.
+        /// "Extract": Run loot is secured (stash), run state is reset,
+        /// and the configured hideout scene is loaded.
         /// </summary>
         public void OnExtractChosen()
         {
@@ -117,8 +117,8 @@ namespace WAD.Core
 
             if (Application.CanStreamedLevelBeLoaded(hideoutSceneName))
             {
-                // Cursor loslassen, bevor die Szene wechselt - ansonsten
-                // erbt das Hauptmenue den gesperrten Cursor.
+                // Release the cursor before changing scenes; otherwise
+                // the main menu inherits the locked cursor.
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
                 UnityEngine.SceneManagement.SceneManager.LoadScene(hideoutSceneName);
@@ -130,7 +130,7 @@ namespace WAD.Core
             }
         }
 
-        /// <summary> "Weiter erkunden": Run laeuft normal weiter. </summary>
+        /// <summary> "Explore further": The run continues normally. </summary>
         public void OnContinueChosen()
         {
             if (!decisionOpen) return;
@@ -152,15 +152,15 @@ namespace WAD.Core
             }
         }
 
-        // ---- UI-Aufbau (zur Laufzeit, kein Scene-Setup noetig) ----
+        // ---- UI construction (runtime only; no scene setup required) ----
 
         private void BuildUi()
         {
-            // Hintergrund-Canvas
+            // Background canvas
             var canvasObject = new GameObject("ExtractionDecisionCanvas", typeof(Canvas));
             canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = short.MaxValue - 1; // ueber HUD, unter Death-Flash
+            canvas.sortingOrder = short.MaxValue - 1; // above HUD, below death flash
 
             var scaler = canvasObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -168,7 +168,7 @@ namespace WAD.Core
 
             canvasObject.AddComponent<GraphicRaycaster>();
 
-            // Dimming-Hintergrund
+            // Dimming background
             var backdropObject = CreateImage(canvasObject.transform, "Backdrop");
             Stretch(backdropObject.GetComponent<RectTransform>());
             backdropObject.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.72f);
@@ -186,28 +186,28 @@ namespace WAD.Core
             panelOutline.effectColor = new Color(1f, 1f, 1f, 0.35f);
             panelOutline.effectDistance = new Vector2(2f, -2f);
 
-            // Titel
+            // Title
             CreateLabel(panelObject.transform, "Title", "EXTRAKTION", 54f,
                 new Color(0.92f, 0.85f, 0.60f), TextAnchor.MiddleCenter,
                 new Vector2(0f, 130f), new Vector2(0f, 90f));
 
-            // Untertitel
+            // Subtitle
             CreateLabel(panelObject.transform, "Subtitle",
                 "Der Chopper steht bereit. Mit dem Loot aus diesem Run extrahieren, oder weiter in der Zone erkunden?",
                 24f, new Color(0.85f, 0.85f, 0.85f, 1f), TextAnchor.UpperCenter,
                 new Vector2(0f, 30f), new Vector2(-70f, 120f));
 
-            // Button: Extrahieren
+            // Extract button
             extractButton = CreateButton(panelObject.transform, "Btn_Extract",
                 "EXTRAHIEREN  [E]", new Vector2(0f, -90f));
             extractButton.onClick.AddListener(OnExtractChosen);
 
-            // Button: Weiter erkunden
+            // Explore further button
             continueButton = CreateButton(panelObject.transform, "Btn_Continue",
                 "WEITER ERKUNDEN  [ENTER]", new Vector2(0f, -190f));
             continueButton.onClick.AddListener(OnContinueChosen);
 
-            // Fokus-Steal vermeiden, damit die Tastatur ueber Update greift
+            // Avoid stealing focus so keyboard input is handled by Update
             if (UnityEngine.EventSystems.EventSystem.current != null)
                 UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
         }
@@ -254,8 +254,8 @@ namespace WAD.Core
         private static Font uiFont;
 
         /// <summary>
-        /// Dynamische OS-Schrift mit Fallbacks - funktioniert unabhaengig davon,
-        /// welche Builtin-Fonts die jeweilige Unity-Version mitliefert.
+        /// Dynamically loaded OS font with fallbacks - works independently
+        /// of which built-in fonts the current Unity version provides.
         /// </summary>
         private static Font GetUiFont()
         {

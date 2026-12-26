@@ -5,13 +5,13 @@ using WAD.Weapons;
 namespace WAD.Weapons.UI
 {
     /// <summary>
-    /// Simple HUD-Anzeige "12 / 45" (aktuelles Magazin / Reserve-Munition gesamt).
-    /// Auf ein Text-UI-Element in einem HUD-Canvas ziehen, weaponHolder zuweisen.
-    /// Bindet sich automatisch an die jeweils aktive Waffe.
+    /// Simple HUD display "12 / 45" (loaded magazine / total reserve ammunition).
+    /// Attach it to a Text UI element in a HUD canvas and assign weaponHolder.
+    /// It automatically binds to the currently active weapon.
     /// </summary>
     public class AmmoHUD : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public PlayerWeaponHolder weaponHolder;
         public Text ammoText;
 
@@ -27,7 +27,7 @@ namespace WAD.Weapons.UI
                 if (active != null)
                 {
                     active.OnAmmoChanged += UpdateText;
-                    // Sofort aktuellen Stand anzeigen
+                    // Immediately display the current counts
                     int current = active.loadedMagazine != null ? active.loadedMagazine.currentRounds : 0;
                     int reserve = 0;
                     foreach (var mag in active.reserveMagazines) reserve += mag.currentRounds;
@@ -43,8 +43,8 @@ namespace WAD.Weapons.UI
 
         private void OnDestroy()
         {
-            // Ohne dieses Abmelden blieb der Handler auf einer zerstoerten Waffe
-            // haengen (Delegate-Leck).
+            // Without unsubscribing, the handler remained attached to a destroyed weapon
+            // (delegate leak).
             if (currentlySubscribed != null)
             {
                 currentlySubscribed.OnAmmoChanged -= UpdateText;

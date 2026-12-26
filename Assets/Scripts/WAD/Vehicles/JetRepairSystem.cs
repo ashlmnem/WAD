@@ -7,12 +7,12 @@ using WAD.Inventory;
 namespace WAD.Vehicles
 {
     /// <summary>
-    /// Reparatur-Zustand eines Jets. Die benoetigten Teile werden beim Start
-    /// ZUFAELLIG aus einem Pool gezogen - jeder Jet im Level verlangt also
-    /// andere Teile und Mengen.
+    /// Tracks a jet's repair state. The required parts are chosen randomly
+    /// from a pool at startup, so every jet in the level requires
+    /// different parts and quantities.
     ///
-    /// Einrichten ohne Code: im Inspector 'Possible Parts' fuellen, Min/Max
-    /// Mengen und die Anzahl der verschiedenen Teile einstellen.
+    /// No code setup is required: fill in 'Possible Parts' in the Inspector,
+    /// then configure the minimum/maximum quantities and number of different parts.
     /// </summary>
     [RequireComponent(typeof(ActionFeedbackPlayer))]
     public class JetRepairSystem : MonoBehaviour
@@ -46,9 +46,9 @@ namespace WAD.Vehicles
         public bool IsRepaired { get; private set; }
         public IReadOnlyList<ItemRequirement> ActiveRequirements => activeRequirements;
 
-        /// <summary> Wird ausgeloest, sobald alle Teile abgeliefert sind. </summary>
+        /// <summary>Raised once all required parts have been delivered.</summary>
         public event System.Action OnRepaired;
-        /// <summary> Wird bei jeder Teilabgabe ausgeloest. </summary>
+        /// <summary>Raised whenever a part is delivered.</summary>
         public event System.Action OnPartDelivered;
 
         private void Awake()
@@ -57,7 +57,7 @@ namespace WAD.Vehicles
             RollRequirements();
         }
 
-        /// <summary> Zieht die benoetigten Teile zufaellig aus dem Pool. </summary>
+        /// <summary>Draws the required parts randomly from the pool.</summary>
         public void RollRequirements()
         {
             activeRequirements.Clear();
@@ -66,7 +66,7 @@ namespace WAD.Vehicles
 
             if (possibleParts == null || possibleParts.Count == 0)
             {
-                // Ohne Pool gilt der Jet als sofort repariert (Platzhalter-Jet).
+                // Without a pool, the jet is considered immediately repaired (placeholder jet).
                 IsRepaired = true;
                 return;
             }
@@ -115,14 +115,14 @@ namespace WAD.Vehicles
             if (activeRequirements.Count == 0) IsRepaired = true;
         }
 
-        /// <summary> Prompt fuer die Blick-Interaktion. </summary>
+        /// <summary>Prompt used for the look interaction.</summary>
         public string GetRepairPrompt()
         {
             if (IsRepaired) return promptWhenRepaired;
             return $"{promptWhenBroken} ({GetDeliveredCount()}/{GetTotalRequiredCount()})";
         }
 
-        /// <summary> Liefert alle verfuegbaren Teile aus dem Inventar ab. </summary>
+        /// <summary>Delivers every available required part from the inventory.</summary>
         public bool TryDeliverParts(InventoryManager inventory)
         {
             if (IsRepaired || inventory == null) return false;
@@ -194,7 +194,7 @@ namespace WAD.Vehicles
             return total;
         }
 
-        /// <summary> Von aussen (z.B. Item aufheben) pruefen, ob dieser Jet schon fertig ist. </summary>
+        /// <summary>Checks externally (for example, from item pickup) whether this jet is already repaired.</summary>
         public void ForceRepaired()
         {
             IsRepaired = true;

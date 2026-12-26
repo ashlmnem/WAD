@@ -9,9 +9,9 @@ namespace Cheats
 
         void Awake()
         {
-            // WICHTIG: EnableCheats()/DisableCheats() muessen auch im Player-Build
-            // existieren. Vorher lagen sie komplett in '#if UNITY_EDITOR', wodurch
-            // dieser Awake im Build nicht kompilierte (CS0103).
+            // IMPORTANT: EnableCheats()/DisableCheats() must also exist in the player build.
+            // They were previously entirely inside '#if UNITY_EDITOR', which prevented
+            // this Awake method from compiling in a build (CS0103).
             if (are_cheats_enabled_by_default)
             {
                 EnableCheats();
@@ -40,7 +40,7 @@ namespace Cheats
         }
 
 #if UNITY_EDITOR
-        // Inspector-Buttons (siehe ButtonEditor.cs) gibt es nur im Editor.
+        // Inspector buttons (see ButtonEditor.cs) are available only in the Editor.
         [EditorButton("Enable")]
         private void EnableCheatsButton() => EnableCheats();
 

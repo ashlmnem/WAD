@@ -8,12 +8,11 @@ using WAD.Weapons;
 namespace WAD.Inventory
 {
     /// <summary>
-    /// Zeigt pro Koerperteil (Head, Thorax, Armen, Beine) einen Lebensbalken im
-    /// Inventar-Panel an (Punkt 10: "Inventar zeigt ausgeruestete Waffen UND
-    /// Gliedmassen-Gesundheit"). Liest den Zustand aus LimbHealthSystem des
-    /// Spielers (PlayerHealth.limbHealthSystem) und aktualisiert sich bei jedem
-    /// Treffer/Heilen. Das Panel wird prozedural im Canvas aufgebaut, damit es
-    /// ohne manuelle Prefab-Verdrahtung sofort funktioniert.
+    /// Shows a health bar for each body part (head, thorax, arms, legs) in the
+    /// inventory panel (requirement 10: "Inventory shows equipped weapons AND
+    /// limb health"). Reads state from the player's LimbHealthSystem
+    /// (PlayerHealth.limbHealthSystem) and updates on every hit or heal. The panel
+    /// is built procedurally in the canvas so it works immediately without manual prefab wiring.
     /// </summary>
     public class LimbHealthUI : MonoBehaviour
     {
@@ -77,8 +76,8 @@ namespace WAD.Inventory
             if (contentParent != null) rootParent = contentParent;
             else
             {
-                // Kein Content-Parent vorgegeben: erstes Canvas nutzen und unter
-                // der (oberen) linken Ecke einfuegen, um dem Inventar nicht im Weg zu sein.
+                // No content parent supplied: use the first canvas and place it below
+                // the upper-left corner so it does not interfere with the inventory.
                 var canvas = FindAnyObjectByType<Canvas>();
                 if (canvas != null) { contentParent = canvas.transform; rootParent = canvas.transform; }
             }
@@ -94,7 +93,7 @@ namespace WAD.Inventory
                 limbSystem.OnHealed += OnHealed;
             }
 
-            // Magazine-Quelle aufloesen.
+            // Resolve the magazine source.
             if (weaponHolder == null)
             {
                 var inv = FindFirstObjectByType<InventoryManager>();
@@ -139,8 +138,8 @@ namespace WAD.Inventory
             {
                 RectTransform row = null;
 
-                // Manuell platzierte Text-Elemente: DIESE Zeile steht genau dort, wo
-                // der Benutzer sie im Editor hingelegt hat - nichts wird (um)positioniert.
+                // Manually placed text elements: THIS row stays exactly where
+                // the user placed it in the Editor; it is not repositioned.
                 int idx = (int)limb;
                 if (manualLimbTexts != null && idx < manualLimbTexts.Count && manualLimbTexts[idx] != null)
                 {
@@ -173,8 +172,8 @@ namespace WAD.Inventory
 
             var labels = CollectMagazineLabels();
 
-            // Manuelle Magazine-Textfelder verwenden, wenn zugewiesen - der Spieler
-            // positioniert sie selbst; unbenutzte Felder werden ausgeblendet.
+            // Use manually assigned magazine text fields when available; the player
+            // positions them themselves, and unused fields are hidden.
             if (manualMagazineTexts != null && manualMagazineTexts.Count > 0)
             {
                 for (int i = 0; i < manualMagazineTexts.Count; i++)
@@ -190,7 +189,7 @@ namespace WAD.Inventory
                 return;
             }
 
-            int offset = spawnedRows.Count; // Magazine kommen unterhalb der Gliedmassen-Zeilen.
+            int offset = spawnedRows.Count; // Magazines appear below the limb-health rows.
             for (int i = 0; i < labels.Count; i++)
             {
                 string name = $"Mag{offset + i}";
@@ -298,8 +297,8 @@ namespace WAD.Inventory
 
         private RectTransform CreateRow(LimbType limb)
         {
-            // Nur als Fallback, wenn kein rowPrefab zugewiesen ist: einfache
-            // Textzeile "Brustkorb: 85%" - ausreichend, sofort nutzbar.
+            // Used only as a fallback if no rowPrefab is assigned: a simple
+            // text row such as "Thorax: 85%" - sufficient and immediately usable.
             var go = new GameObject("LimbRow", typeof(RectTransform), typeof(Text));
             var rt = (RectTransform)go.transform;
             if (rootParent != null) rt.SetParent(rootParent, false);

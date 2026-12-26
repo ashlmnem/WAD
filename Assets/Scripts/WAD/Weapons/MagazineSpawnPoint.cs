@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace WAD.Procedural
 {
-    /// <summary> Analog zu LootSpawnPoint, aber speziell fuer Magazine. </summary>
+    /// <summary> Similar to LootSpawnPoint, but specifically for magazines. </summary>
     public class MagazineSpawnPoint : MonoBehaviour
     {
         [Range(0f, 1f)] public float spawnChance = 0.3f;

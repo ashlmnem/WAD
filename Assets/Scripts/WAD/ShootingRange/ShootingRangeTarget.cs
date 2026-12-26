@@ -5,14 +5,14 @@ using WAD.Weapons;
 namespace WAD.ShootingRange
 {
     /// <summary>
-    /// Einfaches Schiessstand-Ziel: kippt bei Treffer um, richtet sich nach
-    /// einer Weile wieder auf. Bewusst UNABHAENGIG vom Limb-Health-System,
-    /// da es hier nicht um echten Kampf geht, sondern ums Einschiessen.
+    /// Simple shooting-range target: it tips over when hit and resets after
+    /// a short while. Deliberately independent of the limb-health system,
+    /// since this is for target practice rather than real combat.
     /// </summary>
     public class ShootingRangeTarget : MonoBehaviour, IDamageable
     {
         [Header("Reaktion")]
-        public Transform visualPivot; // das kippende Modell (Kind-Objekt)
+        public Transform visualPivot; // the tipping model (child object)
         public float fallDuration = 0.2f;
         public float resetAfterSeconds = 3f;
         public AudioClip hitSound;
@@ -25,10 +25,9 @@ namespace WAD.ShootingRange
         private bool isDown;
 
         /// <summary>
-        /// Ausgangsrotation des Modells, in Awake gecacht. Vorher richtete die
-        /// Reset-Phase auf Quaternion.identity aus - ein Ziel, dessen Modell
-        /// nicht bei Identitaet startet, verdrehte sich dadurch bei jedem
-        /// Treffer ein Stueck weiter.
+        /// Initial model rotation, cached in Awake. The reset phase previously
+        /// used Quaternion.identity, so a target whose model did not start at
+        /// identity would twist further with every hit.
         /// </summary>
         private Quaternion initialLocalRotation = Quaternion.identity;
 
@@ -49,7 +48,7 @@ namespace WAD.ShootingRange
 
             if (audioSource != null && hitSound != null) audioSource.PlayOneShot(hitSound);
 
-            // StartCoroutine wirft, wenn das Objekt inaktiv ist.
+            // StartCoroutine throws when the object is inactive.
             if (!isDown && isActiveAndEnabled)
             {
                 StartCoroutine(FallAndResetRoutine());
@@ -88,7 +87,7 @@ namespace WAD.ShootingRange
                     yield return null;
                 }
 
-                // Rundungsfehler der Interpolation ausgleichen.
+                // Correct floating-point rounding errors in the interpolation.
                 visualPivot.localRotation = initialLocalRotation;
             }
 

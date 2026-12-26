@@ -15,9 +15,9 @@ namespace WAD.Procedural
     }
 
     /// <summary>
-    /// Gewichtete Loot-Tabelle fuer ein Level. Erstelle im Editor via:
+    /// Weighted loot table for a level. Create it in the editor via:
     /// Assets > Create > WAD > Loot Table
-    /// z.B. "Level1_StormLoot" mit Munition, Rationen, seltenen Entities
+    /// e.g. "Level1_StormLoot" with ammunition, rations, and rare entities
     /// </summary>
     [CreateAssetMenu(fileName = "LootTable_", menuName = "WAD/Loot Table")]
     public class LootTableSO : ScriptableObject

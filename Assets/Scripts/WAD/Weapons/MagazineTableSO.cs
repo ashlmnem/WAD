@@ -16,7 +16,7 @@ namespace WAD.Procedural
     }
 
     /// <summary>
-    /// Gewichtete Magazin-Loot-Tabelle. Erstelle im Editor via:
+    /// Weighted magazine loot table. Create it in the Editor via:
     /// Assets > Create > WAD > Magazine Table
     /// </summary>
     [CreateAssetMenu(fileName = "MagazineTable_", menuName = "WAD/Magazine Table")]

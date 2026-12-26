@@ -4,9 +4,9 @@ using UnityEngine;
 namespace WAD.Audio
 {
     /// <summary>
-    /// Zentrale Musik-/Ambience-Steuerung. Zwei AudioSources fuer sanftes
-    /// Crossfading zwischen Tracks (z.B. Ambient-Loop -> Combat-Sting).
-    /// Singleton mit DontDestroyOnLoad, wie RunStateManager.
+    /// Central music and ambience controller. Uses two AudioSources for smooth
+    /// crossfading between tracks (for example, ambient loop to combat sting).
+    /// Singleton with DontDestroyOnLoad, like RunStateManager.
     /// </summary>
     public class MusicManager : MonoBehaviour
     {
@@ -69,7 +69,7 @@ namespace WAD.Audio
             if (sourceB == null || sourceB == sourceA) sourceB = gameObject.AddComponent<AudioSource>();
         }
 
-        /// <summary> Spielt einen neuen Track mit Crossfade. Bei loop=true wiederholt er sich (z.B. Ambience). </summary>
+        /// <summary> Plays a new track with crossfading. With loop=true, it repeats (for example, ambience). </summary>
         public void PlayTrack(AudioClip clip, bool loop = true)
         {
             if (clip == null || activeSource == null || inactiveSource == null) return;
@@ -109,7 +109,7 @@ namespace WAD.Audio
 
             activeSource.Stop();
 
-            // Rollen tauschen
+            // Swap roles
             var temp = activeSource;
             activeSource = inactiveSource;
             inactiveSource = temp;

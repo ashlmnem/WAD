@@ -7,22 +7,22 @@ using WAD.Weapons.Attachments;
 namespace WAD.Taskmaster
 {
     /// <summary>
-    /// Status einer Aufgabe - wird zur Laufzeit vom TaskmasterController gefuehrt.
+    /// Status of a quest - managed at runtime by TaskmasterController.
     /// </summary>
     public enum QuestStatus
     {
-        /// <summary>Noch nicht angenommen.</summary>
+        /// <summary>Not yet accepted.</summary>
         Available,
-        /// <summary>Angenommen, Anforderungen noch nicht erfuellt.</summary>
+        /// <summary>Accepted, but requirements are not yet met.</summary>
         Active,
-        /// <summary>Alle Anforderungen erfuellt, kann abgegeben werden.</summary>
+        /// <summary>All requirements met; ready to turn in.</summary>
         ReadyToTurnIn,
-        /// <summary>Abgeschlossen (keine Wiederholung).</summary>
+        /// <summary>Completed (no repetition).</summary>
         Completed
     }
 
     /// <summary>
-    /// Eine Aufgabe des Taskmasters. Erstelle im Editor via:
+    /// A Taskmaster quest. Create in the Editor via:
     /// Assets > Create > WAD > Taskmaster Quest
     /// </summary>
     [CreateAssetMenu(fileName = "Quest_", menuName = "WAD/Taskmaster Quest")]
@@ -78,7 +78,7 @@ namespace WAD.Taskmaster
 
         public bool HasValidId => !string.IsNullOrEmpty(questId);
 
-        /// <summary> Kurzzeile fuer die scrollbare Aufgabenliste. </summary>
+        /// <summary> Short line for the scrollable quest list. </summary>
         public string ListLabel => !string.IsNullOrEmpty(listSummary)
             ? listSummary
             : (string.IsNullOrEmpty(title) ? name : title);

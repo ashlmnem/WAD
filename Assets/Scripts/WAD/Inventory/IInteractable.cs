@@ -1,8 +1,8 @@
 namespace WAD.Inventory
 {
     /// <summary>
-    /// Gemeinsames Interface fuer alles, mit dem der Spieler per 'F' interagieren
-    /// kann (Loot, Magazine, Leichen, Stationen, NPCs, lose Waffen).
+    /// Shared interface for everything the player can interact with using 'F'
+    /// (loot, magazines, corpses, stations, NPCs, loose weapons).
     /// </summary>
     public interface IInteractable
     {

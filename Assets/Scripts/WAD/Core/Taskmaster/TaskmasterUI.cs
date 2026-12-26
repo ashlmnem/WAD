@@ -8,14 +8,14 @@ using WAD.Weapons;
 namespace WAD.Taskmaster
 {
     /// <summary>
-    /// Dialogfenster des Taskmasters:
-    ///  - scrollbare Liste ALLER aktuell angebotenen Aufgaben (links)
-    ///  - Detailansicht der gewaehlten Aufgabe (rechts)
-    ///  - "Abgeben"-Button (nur aktiv, wenn die Anforderungen erfuellt sind)
-    ///  - "Schliessen"-Button, der das Fenster schliesst
+    /// Taskmaster dialog window:
+    ///  - scrollable list of ALL currently offered quests (left)
+    ///  - detail view of the selected quest (right)
+    ///  - "Turn In" button (active only when requirements are met)
+    ///  - "Close" button that closes the window
     ///
-    /// Alles im Inspector verdrahten - kein Code noetig. Die Liste wird
-    /// automatisch aus den Quests des Taskmasters gefuellt.
+    /// Wire everything in the Inspector - no code is needed. The list is
+    /// populated automatically from the Taskmaster's quests.
     /// </summary>
     public class TaskmasterUI : MonoBehaviour
     {
@@ -80,9 +80,9 @@ namespace WAD.Taskmaster
         public bool IsOpen { get; private set; }
 
         /// <summary>
-        /// True, solange mindestens ein Taskmaster-Dialog offen ist. Wird von
-        /// Kamera-/Waffen-Animationen abgefragt, damit diese sich waehrend des
-        /// Dialogs vollstaendig einfrieren - sonst "schwebt" die Kamera beim Lesen.
+        /// True while at least one Taskmaster dialog is open. Used by
+        /// camera/weapon animations so they freeze completely while the
+        /// dialog is open; otherwise the camera appears to float while reading.
         /// </summary>
         public static bool AnyOpen { get; private set; }
 
@@ -123,16 +123,16 @@ namespace WAD.Taskmaster
         }
 
         // ------------------------------------------------------------------
-        //  Oeffnen / Schliessen
+        //  Open / Close
         // ------------------------------------------------------------------
 
         /// <summary>
-        /// Stellt sicher, dass die TaskmasterUI ein sichtbares Panel besitzt.
-        /// Ist 'panelRoot' (oder wichtige Text-/Button-Referenzen) in der Szene
-        /// nicht verdrahtet - das fuehrte zum "unsichtbaren Menue", das zwar
-        /// "Oeffnet" aber nichts anzeigt - wird ein komplettes, funktionsfaehiges
-        /// Panel prozedural im Canvas erzeugt und alle Referenzen gesetzt.
-        /// Ein bereits sauber verdrahtetes Panel wird nicht angefasst.
+        /// Ensures that the TaskmasterUI has a visible panel.
+        /// If 'panelRoot' (or important text/button references) is not wired
+        /// in the scene - which previously produced an "invisible menu" that
+        /// "opened" but showed nothing - a complete, functional panel is
+        /// generated procedurally in the canvas and all references are assigned.
+        /// A panel that is already correctly wired is left untouched.
         /// </summary>
         private void EnsurePanelBuilt()
         {
@@ -152,7 +152,7 @@ namespace WAD.Taskmaster
 
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
-            // ---- Root-Panel ----
+            // ---- Root panel ----
             panelRoot = new GameObject("TaskmasterDialog_Panel", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
             var panelRect = (RectTransform)panelRoot.transform;
             panelRoot.transform.SetParent(canvas.transform, false);
@@ -163,12 +163,12 @@ namespace WAD.Taskmaster
             panelRoot.GetComponent<Image>().color = new Color(0.07f, 0.07f, 0.08f, 0.97f);
             panelRoot.SetActive(false);
 
-            // ---- Titel ----
+            // ---- Title ----
             titleText = UiMakeText(panelRect, "Titel", font, 26, TextAnchor.UpperLeft,
                 new Vector2(0.015f, 0.88f), new Vector2(0.98f, 0.995f));
             titleText.color = new Color(0.9f, 0.75f, 0.35f);
 
-            // ---- Linke Spalte: Aufgabenliste ----
+            // ---- Left column: quest list ----
             RectTransform listArea = UiMakeRect(panelRect, "QuestList", new Vector2(0.015f, 0.10f), new Vector2(0.40f, 0.86f));
             RectTransform listContentRect = UiMakeRect(listArea, "Content", new Vector2(0f, 1f), new Vector2(1f, 1f));
             listContentRect.anchoredPosition = new Vector2(0f, 0f);
@@ -182,7 +182,7 @@ namespace WAD.Taskmaster
             var contentFitter = questListContent.gameObject.AddComponent<ContentSizeFitter>();
             contentFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            // Quest-Eintrag-Prefab (ein Button + Text) fuer RebuildQuestList
+            // Quest-entry prefab (a button and text) for RebuildQuestList
             var entryGo = new GameObject("QuestEntry", typeof(RectTransform), typeof(Image), typeof(Button));
             var entryRect = (RectTransform)entryGo.transform;
             questEntryPrefab = entryGo;
@@ -195,9 +195,9 @@ namespace WAD.Taskmaster
             var entryUI = questEntryPrefab.AddComponent<QuestListEntryUI>();
             entryUI.button = entryGo.GetComponent<Button>();
             entryUI.titleText = entryTitleText;
-            questEntryPrefab.SetActive(false); // wird pro Eintrag instanziiert/aktiviert
+            questEntryPrefab.SetActive(false); // instantiated/activated once per entry
 
-            // ---- Rechte Spalte: Detail ----
+            // ---- Right column: details ----
             descriptionText = UiMakeText(panelRect, "Beschreibung", font, 17, TextAnchor.UpperLeft,
                 new Vector2(0.42f, 0.55f), new Vector2(0.98f, 0.86f));
             requirementsText = UiMakeText(panelRect, "Anforderungen", font, 15, TextAnchor.UpperLeft,
@@ -208,12 +208,12 @@ namespace WAD.Taskmaster
                 new Vector2(0.42f, 0.94f), new Vector2(0.98f, 0.99f));
             dialogueText.color = new Color(0.8f, 0.8f, 0.9f);
 
-            // ---- Buttons (unten links) ----
+            // ---- Buttons (bottom left) ----
             acceptButton = UiMakeButton(panelRect, "Annehmen", font, new Vector2(0.015f, 0.005f), new Vector2(0.19f, 0.09f));
             turnInButton = UiMakeButton(panelRect, "Abgeben", font, new Vector2(0.21f, 0.005f), new Vector2(0.19f, 0.09f));
             closeButton = UiMakeButton(panelRect, "Schliessen (E)", font, new Vector2(0.40f, 0.005f), new Vector2(0.19f, 0.09f));
 
-            // Buttons verdrahten (Start() lief evtl. vor dem Bauen).
+            // Wire the buttons (Start() may have run before construction).
             closeButton.onClick.RemoveAllListeners();
             closeButton.onClick.AddListener(Close);
             acceptButton.onClick.RemoveAllListeners();
@@ -224,7 +224,7 @@ namespace WAD.Taskmaster
             panelRoot.SetActive(false);
         }
 
-        /// <summary> Fuegt fehlende Text-Referenzen in ein bereits verdrahtetes Panel ein. </summary>
+        /// <summary> Adds missing text references to an already-wired panel. </summary>
         private void FillMissingTextUnderPanel(RectTransform root)
         {
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -294,9 +294,9 @@ namespace WAD.Taskmaster
             currentTaskmaster = taskmaster;
             currentQuest = null;
 
-            // Fallback: Falls die Szene keine verdrahtete TaskmasterUI hat (leerer
-            // panelRoot/Text-Referenzen), wird ein selbstgebautes Panel erzeugt,
-            // damit der Dialog IMMER sichtbar ist - kein ungeschriebener Code noetig.
+            // Fallback: If the scene has no wired TaskmasterUI (empty
+            // panelRoot/text references), build a panel procedurally so
+            // the dialog is ALWAYS visible - no additional code is needed.
             EnsurePanelBuilt();
 
             SetOpen(true);
@@ -312,12 +312,12 @@ namespace WAD.Taskmaster
             }
         }
 
-        /// <summary> Schliesst das Dialogfenster. Am 'Schliessen'-Button verknuepft. </summary>
+        /// <summary> Closes the dialog window. Connected to the Close button. </summary>
         public void Close()
         {
             if (currentQuest != null && currentTaskmaster != null)
             {
-                // Fortschritt gilt als angesehen
+                // Progress is considered viewed
             }
 
             currentTaskmaster?.NotifyDialogueClosed();
@@ -405,7 +405,7 @@ namespace WAD.Taskmaster
         }
 
         // ------------------------------------------------------------------
-        //  Aufgabenliste
+        //  Quest list
         // ------------------------------------------------------------------
 
         public void RebuildQuestList()
@@ -439,7 +439,7 @@ namespace WAD.Taskmaster
                     quest,
                     StatusLabel(status, unlocked),
                     StatusColor(entry, status, unlocked),
-                    interactable: true, // auch gesperrte Aufgaben anklickbar, damit man sie lesen kann
+                    interactable: true, // locked quests remain clickable so they can be inspected
                     clickHandler: SelectQuest);
 
                 spawnedEntries.Add(entryObj);
@@ -484,10 +484,10 @@ namespace WAD.Taskmaster
         }
 
         // ------------------------------------------------------------------
-        //  Detailansicht
+        //  Detail view
         // ------------------------------------------------------------------
 
-        /// <summary> Wird von einem Listen-Eintrag aufgerufen. </summary>
+        /// <summary> Called by a list entry. </summary>
         public void SelectQuest(TaskmasterQuestSO quest)
         {
             currentQuest = quest;
@@ -568,7 +568,7 @@ namespace WAD.Taskmaster
                 descriptionText.text = $"{description}\n\n{dialogueLine}";
             }
 
-            // Anforderungen
+            // Requirements
             if (requirementsText != null)
             {
                 string reqs = "";
@@ -612,7 +612,7 @@ namespace WAD.Taskmaster
                 requirementsText.text = reqs;
             }
 
-            // Belohnungen
+            // Rewards
             if (rewardsText != null)
             {
                 string rewards = "";
@@ -664,7 +664,7 @@ namespace WAD.Taskmaster
 
             if (acceptButton != null && !sharedActionButton)
             {
-                // Der "Annehmen"-Button ist nur sinnvoll, wenn die Aufgabe noch nicht laeuft
+                // The "Accept" button is useful only if the quest is not already active
                 acceptButton.gameObject.SetActive(!completed && status == QuestStatus.Available && unlocked);
             }
         }
@@ -712,7 +712,7 @@ namespace WAD.Taskmaster
 
         private void OnDestroy()
         {
-            // Statisches Flag sauber halten, falls dieses Panel im Scene-Wechsel zerstoert wird.
+            // Keep the static flag clean if this panel is destroyed during a scene change.
             TaskmasterUI.AnyOpen = AnyOtherOpen();
         }
     }

@@ -4,9 +4,9 @@ using WAD.Audio;
 namespace WAD.Levels
 {
     /// <summary>
-    /// In jede Level-Szene legen. Startet beim Laden automatisch den
-    /// Level-Track ueber den persistenten MusicManager - der Crossfade
-    /// blendet dabei automatisch die vorherige Musik (z.B. Main-Menu-Track) aus.
+    /// Place in every level scene. Automatically starts the level track through
+    /// the persistent MusicManager when loaded; the crossfade automatically
+    /// fades out the previous music (for example, the main-menu track).
     /// </summary>
     public class LevelMusicStarter : MonoBehaviour
     {

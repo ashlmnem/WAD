@@ -5,16 +5,16 @@ using Unity.AI.Navigation;
 namespace WAD.Procedural
 {
     /// <summary>
-    /// Chunk-basierte prozedurale Welt.
-    /// Erzeugt Chunks rund um den Spieler, setzt automatisch den Layer und
-    /// backt EIN NavMesh pro Chunk-Instanz (wird beim Wiederverwenden aus dem
-    /// Pool nur verschoben, nicht neu berechnet).
+    /// Chunk-based procedural world.
+    /// Creates chunks around the player, automatically assigns the layer, and
+    /// bakes ONE NavMesh per chunk instance (when reused from the
+    /// pool, it is only moved, not recalculated).
     ///
     /// Performance:
-    /// - Nur Chunks im Radius 'immediateRadiusInChunks' werden sofort erzeugt,
-    ///   alle weiter entfernten werden ueber mehrere Frames verteilt
-    ///   ('maxChunksPerFrame'), statt bis zu 49 Chunks + NavMeshes in einem Frame.
-    /// - Chunk-Instanzen werden gepoolt und beim Wiederverwenden nicht neu gebackt.
+    /// - Only chunks within the 'immediateRadiusInChunks' radius are created immediately;
+    ///   all farther chunks are spread across multiple frames
+    ///   ('maxChunksPerFrame') instead of baking up to 49 chunks and NavMeshes in one frame.
+    /// - Chunk instances are pooled and are not baked again when reused.
     /// </summary>
     public class ProceduralGridGenerator : MonoBehaviour
     {
@@ -41,21 +41,21 @@ namespace WAD.Procedural
         [Header("Chunk Prefabs")]
         public List<WeightedChunkPrefab> chunkPrefabs = new List<WeightedChunkPrefab>();
 
-        /// <summary> Der tatsaechlich benutzte Seed dieses Levels (Basis fuer Chunks, Loot und Gegner). </summary>
+        /// <summary> The seed actually used by this level (basis for chunks, loot, and enemies). </summary>
         public int ActiveSeed { get; private set; }
 
         /// <summary>
-        /// Halbe Kantenlaenge des geladenen Chunk-Rasters um den Spieler, in Welt-Einheiten.
-        /// Wird von Welt-Spawnern genutzt, um Loot ueber das GESAMTE Level zu verteilen
-        /// statt sie nur um den Spieler-Spawn zu buendeln.
+        /// Half the side length of the loaded chunk grid around the player, in world units.
+        /// Used by world spawners to distribute loot across the ENTIRE level
+        /// instead of clustering it around the player spawn.
         /// </summary>
         public float SpawnHalfExtent => Mathf.Max(1f, viewDistanceInChunks) * chunkSize;
 
         /// <summary>
-        /// Liefert eine zufaellige Welt-Koordinate (XZ) gleichverteilt ueber das aufgebaute
-        /// Chunk-Raster um den Spieler. Nutzt die aktuelle Spielerposition als Mittelpunkt,
-        /// damit Loot auch im bereits geladenen Level verteilt bleibt, wenn der Spieler sich
-        /// bewegt hat. Fallback: 0.
+        /// Returns a random world coordinate (XZ), uniformly distributed across the loaded
+        /// chunk grid around the player. Uses the current player position as the center,
+        /// so loot stays distributed throughout the loaded level if the player
+        /// has moved. Fallback: zero.
         /// </summary>
         public Vector3 GetRandomGridCoordinate(System.Random rng)
         {
@@ -78,10 +78,10 @@ namespace WAD.Procedural
         private Vector2Int lastPlayerChunk;
         private bool initialized;
 
-        /// <summary> Wird NACH dem Aktivieren, Positionieren und Backen eines Chunks ausgeloest. </summary>
+        /// <summary> Raised AFTER activating, positioning, and baking a chunk. </summary>
         public event System.Action<GameObject, Vector2Int> OnChunkSpawned;
 
-        /// <summary> Wird unmittelbar VOR dem Deaktivieren eines Chunks ausgeloest (Gegner/Loot aufraeumen). </summary>
+        /// <summary> Raised immediately BEFORE a chunk is deactivated (clean up enemies and loot). </summary>
         public event System.Action<GameObject, Vector2Int> OnChunkDespawned;
 
         private void Awake()
@@ -149,7 +149,7 @@ namespace WAD.Procedural
                 }
             }
 
-            // Nicht mehr benoetigte Chunks zurueck in den Pool
+            // Return chunks that are no longer needed to the pool
             removeBuffer.Clear();
             foreach (var pair in activeChunks)
             {
@@ -158,8 +158,8 @@ namespace WAD.Procedural
 
             foreach (Vector2Int coord in removeBuffer) DespawnChunk(coord);
 
-            // Veraltete Eintraege aus der Warteschlange werfen und den Rest
-            // nach Abstand sortieren: nahe Chunks zuerst.
+            // Remove stale entries from the queue and sort the remaining
+            // entries by distance: nearby chunks first.
             spawnQueue.RemoveAll(c =>
             {
                 bool stale = !neededChunks.Contains(c) || activeChunks.ContainsKey(c);
@@ -246,9 +246,9 @@ namespace WAD.Procedural
                 return null;
             }
 
-            // Direkt an der Zielposition erzeugen: Awake/OnEnable der Chunk-
-            // Komponenten laufen sonst am Ursprung und das NavMesh wuerde dort
-            // registriert, bevor der Chunk verschoben wird.
+            // Create directly at the target position: otherwise, Awake/OnEnable for the chunk
+            // components run at the origin and the NavMesh would be
+            // registered before the chunk was moved.
             GameObject instance = Instantiate(prefab, position, prefab.transform.rotation, transform);
 
             var tag = instance.GetComponent<ChunkPrefabTag>();
@@ -262,14 +262,14 @@ namespace WAD.Procedural
         }
 
         // =====================================================
-        // LAYER SYSTEM (einmal pro Chunk-Instanz)
+        // LAYER SYSTEM (once per chunk instance)
         // =====================================================
 
         private void AssignChunkLayer(GameObject chunk)
         {
             string layerName = null;
 
-            // Bevorzugt die Komponente am Prefab (robust gegen Umbenennen) ...
+            // Prefer the component on the prefab (robust against renaming) ...
             var layerComponent = chunk.GetComponent<ProceduralChunkLayer>();
             if (layerComponent != null)
             {
@@ -277,7 +277,7 @@ namespace WAD.Procedural
             }
             else
             {
-                // ... sonst wie bisher ueber den Prefab-Namen.
+                // ... otherwise, use the prefab name as before.
                 string name = chunk.name.Replace("(Clone)", "").Trim();
                 switch (name)
                 {
@@ -310,7 +310,7 @@ namespace WAD.Procedural
         }
 
         // =====================================================
-        // CHUNK NAVMESH (einmal pro Chunk-Instanz)
+        // CHUNK NAVMESH (once per chunk instance)
         // =====================================================
 
         private static void BuildChunkNavMesh(GameObject chunk)
@@ -320,9 +320,9 @@ namespace WAD.Procedural
 
             surface.collectObjects = CollectObjects.Children;
 
-            // Collider-basierte statt Mesh-basierte Geometrie: vermeidet
-            // "does not allow read access" bei Meshes ohne Read/Write Enabled
-            // (z.B. importierte Modelle wie "Mag", "Houses")
+            // Collider-based instead of mesh-based geometry: avoids
+            // "does not allow read access" for meshes without Read/Write Enabled
+            // (e.g. imported models such as "Mag" and "Houses")
             surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
 
             Physics.SyncTransforms();
@@ -363,8 +363,8 @@ namespace WAD.Procedural
         }
 
         /// <summary>
-        /// Deterministischer Seed fuer einen Chunk. 'salt' trennt die Zufallsstroeme
-        /// (Chunk-Wahl, Loot, Gegner) voneinander; der Welt-Seed fliesst immer ein.
+        /// Deterministic seed for a chunk. 'salt' separates the random streams
+        /// (chunk selection, loot, enemies) from one another; the world seed always flows in.
         /// </summary>
         public int GetChunkSeed(int salt, Vector2Int coord)
         {
@@ -374,7 +374,7 @@ namespace WAD.Procedural
                 hash = hash * 486187739 + coord.x;
                 hash = hash * 486187739 + coord.y;
 
-                // Avalanche-Schritt: benachbarte Koordinaten liefern sonst sehr aehnliche Seeds
+                // Avalanche step: nearby coordinates would otherwise produce very similar seeds
                 hash ^= hash >> 15;
                 hash *= 0x2c1b3c6d;
                 hash ^= hash >> 12;

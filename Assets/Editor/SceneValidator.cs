@@ -8,14 +8,13 @@ using UnityEngine;
 namespace WAD.EditorTools
 {
     /// <summary>
-    /// Batch-Validierung: laedt jede Szene und prueft
-    ///  1) alle Debug-Error/Exception/Warning-Logs beim Laden,
-    ///  2) "Missing Script" - MonoBehaviours,
-    ///  3) BROKEN IN-SCENE REFERENCES: jede {fileID, guid:<SceneGuid>} -Referenz
-    ///     (also jede Objektreferenz INSIDE der Szene) muss auf ein existierendes
-    ///     Objekt der geladenen Szene zeigen. Damit werden null-/verwaiste
-    ///     serialized Referenzen gefunden, die zur Laufzeit NullReferenceException
-    ///     werfen wuerden - ohne Awake-False-Positives.
+    /// Batch validation: loads every scene and checks
+    ///  1) all Debug error/exception/warning logs during loading,
+    ///  2) "Missing Script" MonoBehaviours,
+    ///  3) broken in-scene references: every {fileID, guid:<SceneGuid>} reference
+    ///     (that is, every object reference inside the scene) must point to an
+    ///     existing object in the loaded scene. This finds null or orphaned serialized
+    ///     references that would throw NullReferenceException at runtime, without Awake false positives.
     /// Aufruf: Unity -batchmode -nographics -executeMethod WAD.EditorTools.SceneValidator.ValidateAll
     /// </summary>
     public static class SceneValidator
@@ -125,7 +124,7 @@ namespace WAD.EditorTools
                     queue.Enqueue(go.transform.GetChild(i).gameObject);
                 foreach (var mb in go.GetComponents<MonoBehaviour>())
                 {
-                    // Missing Script: der Typ ist exakt MonoBehaviour (kein abgeleitetes).
+                    // Missing Script: the type is exactly MonoBehaviour (not a derived type).
                     if (mb != null && mb.GetType() == typeof(MonoBehaviour))
                     {
                         missing++;
@@ -137,9 +136,9 @@ namespace WAD.EditorTools
             return missing;
         }
 
-        /// <summary> Geht die YAML-Datei der Szene durch und prueft jede Referenz,
-        /// deren guid auf die Szene selbst zeigt (in-scene Objektreferenz). Zeigt
-        /// sie auf ein fileID, das nicht existiert => broken reference.
+        /// <summary> Reads the scene YAML file and checks every reference whose GUID
+        /// points to the scene itself (an in-scene object reference). If it points
+        /// to a fileID that does not exist, it is a broken reference.
         /// </summary>
         private static (int broken, string report) FindBrokenSceneRefs(string scenePath)
         {
@@ -147,7 +146,7 @@ namespace WAD.EditorTools
             string full = Path.GetFullPath(scenePath);
             string content = File.ReadAllText(full);
 
-            // 1) Eigener GUID der Szene (aus der .meta-Datei)
+            // 1) Scene's own GUID (from the .meta file)
             string sceneGuid = ReadGuidFromMeta(full + ".meta");
             if (sceneGuid == null)
             {
@@ -155,16 +154,16 @@ namespace WAD.EditorTools
                 return (0, sb.ToString());
             }
 
-            // 2) Alle existierenden Objekt-IDs (fileIDs) der geladenen Szene sammeln.
-            //    Wir nehmen die scene-GUID als Referenz und ermitteln gueltige IDs aus
-            //    den Objekt-Headern der YAML ("--- !u!<classid> &<fileID>").
+            // 2) Collect all existing object IDs (fileIDs) in the loaded scene.
+            //    Use the scene GUID as the reference and derive valid IDs from the
+            //    YAML object headers ("--- !u!<classid> &<fileID>").
             var validIds = new HashSet<long>();
             var headerRe = new System.Text.RegularExpressions.Regex(@"^--- !u!\d+ &(\d+)", System.Text.RegularExpressions.RegexOptions.Multiline);
             foreach (System.Text.RegularExpressions.Match m in headerRe.Matches(content))
                 validIds.Add(long.Parse(m.Groups[1].Value));
 
-            // 3) Jede in-scene Referenz pruefen: "{fileID: X, guid: <sceneGuid>...".
-            //    Referenzen auf die Szene selbst koennen NUR auf Szene-Objekte zeigen.
+            // 3) Check every in-scene reference: "{fileID: X, guid: <sceneGuid>...".
+            //    References to the scene itself can point only to scene objects.
             var refRe = new System.Text.RegularExpressions.Regex(
                 @"fileID:\s*(\d+),\s*guid:\s*" + System.Text.RegularExpressions.Regex.Escape(sceneGuid));
             int broken = 0;
@@ -172,10 +171,10 @@ namespace WAD.EditorTools
             foreach (System.Text.RegularExpressions.Match m in refRe.Matches(content))
             {
                 long id = long.Parse(m.Groups[1].Value);
-                if (id == 0) continue; // null-Referenz, ok
+                if (id == 0) continue; // Null reference, okay
                 if (validIds.Contains(id)) continue;
                 broken++;
-                // Kontext: 200 Zeichen vorher, damit die Feld-/Objekt-Zeile sichtbar ist
+                // Context: 200 characters before to keep the field/object line visible
                 int ctxStart = System.Math.Max(0, m.Index - 220);
                 string ctx = content.Substring(ctxStart, System.Math.Min(240, m.Index - ctxStart))
                                   .Replace('\n', '|').Trim();

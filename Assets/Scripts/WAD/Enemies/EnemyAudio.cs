@@ -4,12 +4,12 @@ using WAD.Feedback;
 namespace WAD.Enemies
 {
     /// <summary>
-    /// Liegt auf demselben Objekt wie EnemyController. Spielt passende Sounds
-    /// bei Idle (zufaellig, periodisch), Sichtkontakt zum Spieler, Schaden und Tod.
+    /// Attached to the same object as EnemyController. Plays appropriate sounds
+    /// for idle (random and periodic), player contact, damage, and death.
     ///
-    /// Sounds laufen bevorzugt ueber den ActionFeedbackPlayer (pro Aktion im
-    /// Inspector eintragbar). Solange dort nichts steht, gelten die Clip-Listen
-    /// auf dieser Komponente.
+    /// Sounds are preferably routed through ActionFeedbackPlayer (configurable
+    /// per action in the Inspector). While no entries exist there, the clip lists
+    /// on this component remain in use.
     /// </summary>
     [RequireComponent(typeof(EnemyController))]
     [RequireComponent(typeof(AudioSource))]
@@ -17,7 +17,7 @@ namespace WAD.Enemies
     {
         [Header("Sounds (Altbestand - wird vom Feedback-System ueberstimmt, sobald dort eingetragen)")]
         public AudioClip[] idleSounds;
-        public AudioClip[] spottedPlayerSounds; // z.B. "telepathischer Schrei" laut Design
+        public AudioClip[] spottedPlayerSounds; // for example, a "telepathic scream" per design
         public AudioClip[] damagedSounds;
         public AudioClip[] deathSounds;
 
@@ -57,7 +57,7 @@ namespace WAD.Enemies
             enemy.OnDamaged += HandleDamaged;
             enemy.OnDeath += HandleDeath;
 
-            // Unterdrueckung (Near-Miss) -> eigener Sound-Slot
+            // Suppression (Near-Miss) -> dedicated sound slot
             var suppression = GetComponent<EnemySuppressionController>();
             if (suppression != null) suppression.OnSuppressed += HandleSuppressed;
         }
@@ -74,7 +74,7 @@ namespace WAD.Enemies
 
         private void Update()
         {
-            if (enemy.CurrentState != EnemyState.Patrol) return; // nur im Idle/Patrol zufaellige Laute
+            if (enemy.CurrentState != EnemyState.Patrol) return; // random sounds only during idle/patrol
 
             idleTimer += Time.deltaTime;
             if (idleTimer >= nextIdleDelay)
@@ -87,7 +87,7 @@ namespace WAD.Enemies
 
         private void SetNextIdleDelay()
         {
-            // Random.Range wirft, wenn min > max (Im-Inspector vertauscht) - sicherstellen:
+            // Random.Range fails if min > max (swapped in the Inspector), so ensure:
             float lo = Mathf.Min(minIdleInterval, maxIdleInterval);
             float hi = Mathf.Max(minIdleInterval, maxIdleInterval);
             if (hi <= lo) hi = lo + 1f;
@@ -99,20 +99,20 @@ namespace WAD.Enemies
         private void HandleDeath(EnemyController e) => PlayOrFallback(ActionId.EnemyDeath, deathSounds);
         private void HandleSuppressed() => PlayOrFallback(ActionId.EnemySuppressed, suppressedSounds);
 
-        /// <summary> Vom Kampf-System aufgerufen, wenn der Gegner feuert. </summary>
+        /// <summary>Called by the combat system when the enemy fires.</summary>
         public void NotifyAttack()
         {
             PlayOrFallback(ActionId.EnemyAttackRanged, attackSounds);
         }
 
-        /// <summary> Vom Kampf-System aufgerufen, wenn der Gegner alarmiert wird. </summary>
+        /// <summary>Called by the combat system when the enemy becomes alerted.</summary>
         public void NotifyAlerted()
         {
             PlayOrFallback(ActionId.EnemyAlerted, alertedSounds);
         }
 
-        /// <summary> Vom Waffen-System aufgerufen, wenn der Gegner nachlaedt (lautes,
-        /// richtungsweisendes Geraeusch). </summary>
+        /// <summary>Called by the weapon system when the enemy reloads (audible
+        /// directional warning sound). </summary>
         public void NotifyReload()
         {
             PlayOrFallback(ActionId.EnemyReload, reloadSounds);

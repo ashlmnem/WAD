@@ -6,9 +6,9 @@ using WAD.Weapons;
 namespace WAD.ShootingRange
 {
     /// <summary>
-    /// Einfache Trefferstatistik fuer den Schiessstand: zaehlt globale Schuesse
-    /// (ueber WeaponController.GlobalOnFired) und Treffer (ueber alle
-    /// ShootingRangeTarget-Objekte in der Szene), zeigt Trefferquote an.
+    /// Simple hit statistics for the shooting range: counts global shots
+    /// (through WeaponController.GlobalOnFired) and hits (through all
+    /// ShootingRangeTarget objects in the scene), and shows hit accuracy.
     /// </summary>
     public class RangeStatsUI : MonoBehaviour
     {
@@ -18,9 +18,9 @@ namespace WAD.ShootingRange
         private int hits;
 
         /// <summary>
-        /// Merkt sich genau die Targets, die abonniert wurden. Vorher hat OnDisable
-        /// die Szene NEU abgefragt - dadurch blieben Handler auf Targets haengen,
-        /// die waehrend der Laufzeit erzeugt oder zerstoert wurden.
+        /// Keeps exactly the targets that were subscribed to. Previously, OnDisable
+        /// queried the scene again, leaving handlers attached to targets that were
+        /// created or destroyed during runtime.
         /// </summary>
         private readonly List<ShootingRangeTarget> subscribedTargets = new List<ShootingRangeTarget>();
 
@@ -67,7 +67,7 @@ namespace WAD.ShootingRange
             statsText.text = $"Schüsse: {shotsFired}   Treffer: {hits}   Genauigkeit: {accuracy:F0}%";
         }
 
-        /// <summary> Fuer einen "Reset"-Button im Range-UI. </summary>
+        /// <summary> For a "Reset" button in the range UI. </summary>
         public void ResetStats()
         {
             shotsFired = 0;

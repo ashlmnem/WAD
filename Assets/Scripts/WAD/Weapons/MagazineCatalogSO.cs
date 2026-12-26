@@ -4,14 +4,14 @@ using UnityEngine;
 namespace WAD.Weapons
 {
     /// <summary>
-    /// Zentraler Katalog aller Magazin-Typen im Spiel, gruppiert nach Kaliber.
-    /// Wird von Loot-Spawnern und vom Inspect-Fenster (V) benutzt.
+    /// Central catalog of all magazine types in the game, grouped by caliber.
+    /// Used by loot spawners and the inspect window (V).
     ///
-    /// Neues Magazin hinzufuegen: Asset vom Typ MagazineTypeSO erstellen und
-    /// hier in die Liste ziehen. Danach ist es automatisch Katalog-, Loot- und
-    /// UI-Inhalt. Kein Code noetig.
+    /// To add a new magazine: create a MagazineTypeSO asset and
+    /// drag it into this list. It then becomes catalog, loot, and UI
+    /// content automatically. No code is needed.
     ///
-    /// Erstelle im Editor via: Assets > Create > WAD > Magazine Catalog
+    /// Create it in the Editor via: Assets > Create > WAD > Magazine Catalog
     /// </summary>
     [CreateAssetMenu(fileName = "MagazineCatalog", menuName = "WAD/Magazine Catalog")]
     public class MagazineCatalogSO : ScriptableObject
@@ -20,10 +20,10 @@ namespace WAD.Weapons
         public List<MagazineTypeSO> allMagazineTypes = new List<MagazineTypeSO>();
 
         /// <summary>
-        /// Zuletzt geladener Katalog. ScriptableObjects sind keine
-        /// Szenen-Objekte, deshalb kann man sie nicht per FindFirstObjectByType
-        /// finden - dieser Zeiger erlaubt Systemen wie dem Loot-Spawner den
-        /// Zugriff, ohne dass manuell verdrahtet werden muss.
+        /// Most recently loaded catalog. ScriptableObjects are not
+        /// scene objects, so they cannot be found with FindFirstObjectByType.
+        /// This reference lets systems such as the loot spawner access it
+        /// without manual wiring.
         /// </summary>
         public static MagazineCatalogSO Instance { get; private set; }
 
@@ -37,7 +37,7 @@ namespace WAD.Weapons
             if (Instance == this) Instance = null;
         }
 
-        /// <summary> Alle Magazine, die zu diesem Kaliber passen. </summary>
+        /// <summary> All magazines that fit this caliber. </summary>
         public List<MagazineTypeSO> GetMagazinesForCaliber(AmmoTypeSO ammoType)
         {
             var result = new List<MagazineTypeSO>();
@@ -50,7 +50,7 @@ namespace WAD.Weapons
             return result;
         }
 
-        /// <summary> Alle Magazine, die diese Waffe laden kann (alle Kaliber der Waffe). </summary>
+        /// <summary> All magazines this weapon can load (all weapon calibers). </summary>
         public List<MagazineTypeSO> GetMagazinesForWeapon(WeaponSO weapon)
         {
             var result = new List<MagazineTypeSO>();
@@ -63,7 +63,7 @@ namespace WAD.Weapons
             return result;
         }
 
-        /// <summary> Alle Magazine einer Grobklasse (z.B. nur Trommelmagazine). </summary>
+        /// <summary> All magazines of a broad class (for example, drum magazines only). </summary>
         public List<MagazineTypeSO> GetMagazinesOfClass(MagazineClass magazineClass)
         {
             var result = new List<MagazineTypeSO>();
@@ -74,7 +74,7 @@ namespace WAD.Weapons
             return result;
         }
 
-        /// <summary> Alle im Katalog vorkommenden Kaliber (fuer Filter-Dropdowns). </summary>
+        /// <summary> All calibers present in the catalog (for filter dropdowns). </summary>
         public List<AmmoTypeSO> GetAllCalibers()
         {
             var result = new List<AmmoTypeSO>();
@@ -85,7 +85,7 @@ namespace WAD.Weapons
             return result;
         }
 
-        /// <summary> Zufaelliges Magazin, optional auf ein Kaliber eingeschraenkt (fuer Loot). </summary>
+        /// <summary> Random magazine, optionally restricted to a caliber (for loot). </summary>
         public MagazineTypeSO GetRandomMagazine(AmmoTypeSO ammoTypeFilter = null, MagazineClass? classFilter = null)
         {
             var pool = new List<MagazineTypeSO>();

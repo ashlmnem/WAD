@@ -4,9 +4,9 @@ using UnityEngine.Playables;
 namespace WAD.Cutscenes
 {
     /// <summary>
-    /// Dritter Outro-Trigger von Level 1. Wird per Trigger() aufgerufen
-    /// (z.B. aus einem UnityEvent oder einem anderen Skript).
-    /// Dateiname und Klassenname muessen identisch sein.
+    /// Third outro trigger for Level 1. Called through Trigger()
+    /// (for example, by a UnityEvent or another script).
+    /// The file name and class name must match.
     /// </summary>
     public class FirstLevelThirdExitTrigger : MonoBehaviour
     {

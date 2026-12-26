@@ -4,12 +4,12 @@ using WAD.Procedural;
 namespace WAD.Levels.Level1
 {
     /// <summary>
-    /// Level 1 "The Storm": Der Sandsturm wird staerker, je weiter sich der
-    /// Spieler vom Spawn-Zentrum entfernt (siehe Design: "the storm
+    /// Level 1 "The Storm": The sandstorm becomes stronger as the player
+    /// moves farther from the spawn center (see design: "the storm
     /// intensifies the further one moves from the center").
     ///
-    /// Steuert Fog, Partikel-Wind-Intensitaet und optional Audio ueber
-    /// eine einfache Distanz-Kurve, die im Inspector einstellbar ist.
+    /// Controls fog, particle wind intensity, and optional audio through
+    /// a simple distance curve that can be configured in the Inspector.
     /// </summary>
     [RequireComponent(typeof(ProceduralGridGenerator))]
     public class DesertStormIntensity : MonoBehaviour

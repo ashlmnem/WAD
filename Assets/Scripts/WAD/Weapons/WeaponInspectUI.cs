@@ -7,17 +7,17 @@ using WAD.Weapons;
 namespace WAD.Weapons.UI
 {
     /// <summary>
-    /// Zeigt Munitionsinfo NUR waehrend 'V' gehalten wird.
+    /// Displays ammunition information ONLY while 'V' is held.
     ///
     /// Zeigt:
-    ///  - geladenes Magazin (Typ, Fuellstand, Kapazitaet)
-    ///  - ALLE Reserve-Magazine einzeln mit Typ-Namen und Fuellstand
-    ///  - optional den kompletten Magazin-Katalog (alle im Spiel existierenden
-    ///    Magazin-Typen) in einem scrollbaren Fenster
+    ///  - loaded magazine (type, fill level, capacity)
+    ///  - ALL reserve magazines individually with type name and fill level
+    ///  - optionally the complete magazine catalog (all magazine types existing
+    ///    in the game) in a scrollable window
     ///
-    /// Voraussetzung fuer die Liste: ein 'content' Transform mit LayoutGroup
-    /// und ein optionales Zeilen-Prefab. Ohne Prefab werden einfache Textzeilen
-    /// automatisch erzeugt.
+    /// Requirements for the list: a 'content' Transform with LayoutGroup
+    /// and an optional row prefab. Without a prefab, simple text rows
+    /// are generated automatically.
     /// </summary>
     public class WeaponInspectUI : MonoBehaviour
     {
@@ -59,8 +59,8 @@ namespace WAD.Weapons.UI
         private bool? lastVisible;
 
         /// <summary>
-        /// Wie beim Inventar: das Skript existiert im Canvas-Prefab UND auf dem Spieler-Prefab.
-        /// Zwei Instanzen steuerten dasselbe Panel; die im Canvas liegende gewinnt.
+        /// As with the inventory: the script exists in both the canvas prefab and player prefab.
+        /// Two instances control the same panel; the one on the canvas wins.
         /// </summary>
         private void Awake()
         {
@@ -112,10 +112,9 @@ namespace WAD.Weapons.UI
         }
 
         /// <summary>
-        /// Dieses Skript sitzt auf dem Spieler-Prefab, die Anzeige-Texte liegen
-        /// aber im Canvas-Prefab. Eine solche Cross-Prefab-Referenz kann Unity
-        /// nicht speichern - deshalb blieben alle Felder leer und 'V' zeigte
-        /// nichts an. Hier wird zur Laufzeit im Canvas gesucht.
+        /// This script is on the player prefab, but the display text elements are
+        /// in the canvas prefab. Unity cannot store such a cross-prefab reference,
+        /// so all fields remained empty and 'V' showed nothing. This searches the canvas at runtime.
         /// </summary>
         private void ResolveMissingReferences()
         {
@@ -126,9 +125,9 @@ namespace WAD.Weapons.UI
             if (magazineFillText == null) magazineFillText = FindTextByName("Text_MagFill");
             if (reserveMagazinesText == null) reserveMagazinesText = FindTextByName("Text_ReserveMags");
 
-            // Panel automatisch bestimmen: gemeinsamer Elternknoten aller gefundenen Text-Elemente.
-            // (Frueher lief die Suche bis zur Hierarchie-Wurzel hoch, wenn kein Objekt "InspectPanel..."
-            // hiess - und deaktivierte dann das GESAMTE Canvas: HUD, Fadenkreuz, Magazin-Anzeige, Inventar.)
+            // Determine the panel automatically: common parent of all discovered text elements.
+            // Previously, the search climbed to the hierarchy root if no object was named "InspectPanel...",
+            // then it disabled the ENTIRE canvas: HUD, reticle, magazine display, inventory.
             if (panelRoot == null)
             {
                 Transform common = FindCommonParent(weaponNameText, ammoTypeText, magazineFillText, reserveMagazinesText);
@@ -166,11 +165,11 @@ namespace WAD.Weapons.UI
             if (lastVisible.HasValue && lastVisible.Value == visible) return;
             lastVisible = visible;
 
-            // Liegt dieses Skript im Panel selbst, wird per CanvasGroup ausgeblendet statt per SetActive.
+            // If this script is on the panel itself, hide it with CanvasGroup instead of SetActive.
             UiPanelVisibility.Set(panelRoot, visible, this);
         }
 
-        /// <summary> Naechster gemeinsamer Elternknoten aller uebergebenen (nicht-null) Elemente. </summary>
+        /// <summary> Nearest common parent of all supplied non-null elements. </summary>
         private static Transform FindCommonParent(params Text[] texts)
         {
             Transform common = null;
@@ -189,7 +188,7 @@ namespace WAD.Weapons.UI
                 if (common == null) return null;
             }
 
-            // Nur ein einziges Text-Element gefunden: dessen Elternknoten (nicht das Element selbst) ist das Panel.
+            // Only one text element was found: its parent (not the element itself) is the panel.
             if (common != null && common.GetComponent<Text>() != null) common = common.parent;
 
             return common;
@@ -212,7 +211,7 @@ namespace WAD.Weapons.UI
 
             if (weaponNameText != null) weaponNameText.text = active.weaponData.displayName;
 
-            // --- Geladenes Magazin ---
+            // --- Loaded Magazine ---
             if (active.loadedMagazine != null && active.loadedMagazine.magazineType != null)
             {
                 var mt = active.loadedMagazine.magazineType;
@@ -232,7 +231,7 @@ namespace WAD.Weapons.UI
                 if (magazineFillText != null) magazineFillText.text = capacityUnknown;
             }
 
-            // --- Reserve als einfacher Text ---
+            // --- Reserve as simple text ---
             if (reserveMagazinesText != null)
             {
                 if (active.reserveMagazines.Count == 0)
@@ -253,7 +252,7 @@ namespace WAD.Weapons.UI
                 }
             }
 
-            // --- Scrollbare Liste ---
+            // --- Scrollable List ---
             if (reserveListContent != null)
             {
                 if (!rebuildOnlyOnWeaponChange || lastBuiltFor != active)
@@ -298,7 +297,7 @@ namespace WAD.Weapons.UI
             {
                 if (mt == null) continue;
 
-                // Markieren, ob dieser Typ gerade im Inventar ist
+                // Mark whether this type is currently in the inventory
                 bool inReserve = false;
                 foreach (var held in active.reserveMagazines)
                 {
@@ -325,7 +324,7 @@ namespace WAD.Weapons.UI
             }
             else
             {
-                // Ohne Prefab: einfache Textzeile automatisch erzeugen
+                // Without a prefab: generate a simple text row automatically
                 row = new GameObject("Row", typeof(RectTransform), typeof(Text));
                 row.transform.SetParent(parent, false);
 
@@ -351,7 +350,7 @@ namespace WAD.Weapons.UI
             registry.Clear();
         }
 
-        /// <summary> Sucht ein Text-Element, dessen GameObject so heisst (auch inaktive). </summary>
+        /// <summary> Searches for a text element whose GameObject has this name (including inactive objects). </summary>
         private static Text FindTextByName(string exactName)
         {
             foreach (var text in FindObjectsByType<Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))

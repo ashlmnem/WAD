@@ -4,10 +4,9 @@ using UnityEngine.AI;
 namespace WAD.Taskmaster
 {
     /// <summary>
-    /// Platziert den Taskmaster einmalig beim Levelstart an einer zufaelligen,
-    /// per NavMesh erreichbaren Stelle innerhalb eines Radius um den Spieler-
-    /// Spawn-Punkt. Wartet kurz, damit umliegende Chunks/NavMesh-Daten zuerst
-    /// existieren (siehe ChunkNavMeshBaker).
+    /// Places the Taskmaster once at level start at a random NavMesh-accessible
+    /// location within a radius of the player spawn point. Waits briefly so
+    /// surrounding chunks/NavMesh data exist first (see ChunkNavMeshBaker).
     /// </summary>
     public class TaskmasterSpawner : MonoBehaviour
     {
@@ -36,9 +35,9 @@ namespace WAD.Taskmaster
             if (taskmasterPrefab == null && (gridGenerator == null || playerSpawnPoint == null)) return;
             if (playerSpawnPoint == null && gridGenerator != null) playerSpawnPoint = gridGenerator.transform;
 
-            // Level ist ein prozedurales Chunk-Raster um den Spieler: Spawn-Radius ist
-            // auf das GELADENE Gebiet begrenzt. Ausserhalb existiert kein NavMesh/Chunk,
-            // sonst findet 'SamplePosition' nie einen Punkt und der Taskmaster fehlt.
+            // The level is a procedural chunk grid around the player: the spawn radius
+            // is limited to the LOADED area. Outside it, no NavMesh/chunk exists,
+            // so 'SamplePosition' would never find a point and the Taskmaster would be missing.
             float maxDist = gridGenerator != null ? gridGenerator.SpawnHalfExtent : maxDistance;
             float effectiveMin = Mathf.Min(minDistance, maxDist * 0.4f);
 
@@ -56,8 +55,8 @@ namespace WAD.Taskmaster
                 }
             }
 
-            // Fallback: direkt am Spieler-Spawn (NavMesh existiert dort nahezu sicher)
-            // und in die Chunk-Szene legen, damit er erreicht werden kann.
+            // Fallback: place it directly at the player spawn (NavMesh almost certainly
+            // exists there) inside the chunk scene so it can be reached.
             Debug.LogWarning("[TaskmasterSpawner] Kein NavMesh-Punkt im Radius gefunden - Taskmaster direkt beim Spieler-Spawn positioniert.");
             if (playerSpawnPoint != null)
             {

@@ -4,8 +4,8 @@ using UnityEngine.Playables;
 namespace WAD.Cutscenes
 {
     /// <summary>
-    /// Zweiter Outro-Trigger von Level 1. Dateiname und Klassenname muessen
-    /// identisch sein, sonst kann Unity die Komponente nicht laden.
+    /// Second outro trigger for Level 1. The file name and class name must
+    /// match, otherwise Unity cannot load the component.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class FirstLevelSecondExitTrigger : MonoBehaviour

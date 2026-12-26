@@ -5,15 +5,14 @@ using UnityEngine;
 namespace WAD.Core
 {
     /// <summary>
-    /// Verwaltet alle im aktuellen Run eingesammelten Lore-Eintraege (punkt 8).
-    /// Bietet einen Auflistungs- und UI/Event-Kanal, damit ein HUD oder eine
-    /// Journal-Anzeige das Sammeln anzeigen und das Audio des Entry abspielen kann.
+    /// Manages all lore entries collected during the current run (item 8).
+    /// Provides a collection and UI/event channel so a HUD or journal display
+    /// can show collection progress and play the entry's audio.
     ///
-    /// Das Audio des Eintrags wird - falls das Eintrag-Audio als unskippable
-    /// markiert ist (LoreEntrySO.audioUnskippable) - ueber den Umweg eines
-    /// eigenen AudioSource abgespielt, exchange mit einem globalen AudioManager.
-    /// Falls kein expliziter LoreDisplay registriert ist, wird das Audio direkt
-    /// ueber einen temporaeren AudioSource-Clip abgespielt.
+    /// The entry audio is played through a dedicated AudioSource - without
+    /// exchanging with a global AudioManager - if the entry's audio is marked
+    /// unskippable (LoreEntrySO.audioUnskippable). If no explicit LoreDisplay
+    /// is registered, the audio is played directly through a temporary AudioSource clip.
     /// </summary>
     public class LoreManager : MonoBehaviour
     {
@@ -33,11 +32,11 @@ namespace WAD.Core
 
         public IReadOnlyList<LoreEntrySO> CollectedEntries => collectedEntries;
 
-        /// <summary> Dauerhaft verhindern, dass derselbe Eintrag doppelt wirkt. </summary>
+        /// <summary> Permanently prevent the same entry from taking effect twice. </summary>
         public bool RegisterCollection(LoreEntrySO entry)
         {
             if (entry == null) return false;
-            if (!collected.Add(entry.loreId)) return false; // schon vorhanden
+            if (!collected.Add(entry.loreId)) return false; // already present
 
             collectedEntries.Add(entry);
             OnLoreCollected?.Invoke(entry.title);
@@ -61,7 +60,7 @@ namespace WAD.Core
 
             AudioSource src = GetComponent<AudioSource>();
             if (src == null) src = gameObject.AddComponent<AudioSource>();
-            src.spatialBlend = 0f; // 2D-Audio, Raumposition egal
+            src.spatialBlend = 0f; // 2D audio; spatial position is irrelevant
             src.playOnAwake = false;
             audioSource = src;
         }

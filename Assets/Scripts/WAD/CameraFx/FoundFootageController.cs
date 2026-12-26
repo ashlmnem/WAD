@@ -7,33 +7,32 @@ using UnityEngine.Rendering;
 namespace WAD.CameraFx
 {
     /// <summary>
-    /// Wendet ein FoundFootageProfile auf einen URP-Volume-Stack an und sorgt
-    /// fuer den "Found Footage"-Look (Korn, Vignette, Farbstich, Artefakte).
+    /// Applies a FoundFootageProfile to a URP volume stack and creates
+    /// the "Found Footage" look (grain, vignette, color cast, artifacts).
     ///
-    /// Zugriff auf die URP-Overrides erfolgt ueber Reflexion, damit das Skript
-    /// auch nach einem URP-Update weiter kompiliert (die URP-Volumes-API hat
-    /// sich zwischen Versionen mehrfach geaendert).
+    /// URP overrides are accessed through reflection so the script continues
+    /// to compile after URP updates (the URP volume API has changed repeatedly).
     ///
-    /// Verwendung: auf ein GameObject im Level legen und ein Profil zuweisen.
-    /// Fuer Cutscenes kann per PlayProfile()/BlendBack() umgeschaltet werden.
+    /// Usage: place this on a GameObject in the level and assign a profile.
+    /// For cutscenes, switch with PlayProfile()/BlendBack().
     /// </summary>
     [RequireComponent(typeof(Volume))]
     public class FoundFootageController : MonoBehaviour
     {
-        [Header("Profil")]
-        [Tooltip("Standard-Look dieses Levels")]
+        [Header("Profile")]
+        [Tooltip("Default look for this level")]
         public FoundFootageProfile profile;
 
-        [Header("Verhalten")]
-        [Tooltip("Beim Start automatisch anwenden")]
+        [Header("Behavior")]
+        [Tooltip("Apply automatically at startup")]
         public bool applyOnStart = true;
-        [Tooltip("Beim Zerstoeren die Overrides wieder entfernen (z.B. beim Szenenwechsel)")]
+        [Tooltip("Remove overrides on destruction (for example, during a scene change)")]
         public bool cleanupOnDestroy = true;
-        [Tooltip("Prioritaet des erzeugten Volume (hoeher = staerker als das Level-Volume)")]
+        [Tooltip("Priority of the generated volume (higher = stronger than the level volume)")]
         public float volumePriority = 100f;
 
-        [Header("Uebergaenge")]
-        [Tooltip("Dauer fuer weiches Umschalten zwischen Profilen (Sekunden)")]
+        [Header("Transitions")]
+        [Tooltip("Duration for smoothly switching between profiles (seconds)")]
         public float blendDuration = 1.5f;
 
         private Volume volume;
@@ -42,13 +41,13 @@ namespace WAD.CameraFx
         private float blendTimer;
         private bool blending;
 
-        // Alle vom Controller benutzten Override-Komponenten (selbst erzeugte UND im Volume-Profil schon vorhandene)
+        // All override components used by the controller (both created by it and already present in the volume profile)
         private readonly Dictionary<Type, VolumeComponent> createdOverrides = new Dictionary<Type, VolumeComponent>();
 
-        // Davon nur die, die der Controller selbst hinzugefuegt hat - nur diese werden beim Zerstoeren wieder entfernt
+        // Only components that the controller itself added; these are the only ones removed on destruction
         private readonly HashSet<Type> ownedOverrideTypes = new HashSet<Type>();
 
-        // Reflexions-Caches
+        // Reflection caches
         private sealed class OverrideBinding
         {
             public Type Type;
@@ -76,7 +75,7 @@ namespace WAD.CameraFx
 
             foreach (var kvp in createdOverrides)
             {
-                // Bereits vorhandene Komponenten des Level-Volumes gehoeren dem Level und bleiben unangetastet
+                // Components already present in the level volume belong to the level and remain untouched
                 if (kvp.Value != null && ownedOverrideTypes.Contains(kvp.Key)) Destroy(kvp.Value);
             }
             createdOverrides.Clear();
@@ -99,7 +98,7 @@ namespace WAD.CameraFx
             }
         }
 
-        /// <summary> Setzt sofort ein Profil. </summary>
+        /// <summary> Instantly applies a profile. </summary>
         public void ApplyProfile(FoundFootageProfile newProfile, bool instant = false)
         {
             if (instant || blendDuration <= 0f)
@@ -116,12 +115,12 @@ namespace WAD.CameraFx
             blending = true;
         }
 
-        /// <summary> Blendet zu einem Cutscene-Look und spaeter wieder zurueck. </summary>
+        /// <summary> Blends to a cutscene look and later back to the default. </summary>
         public void PlayProfile(FoundFootageProfile cutsceneProfile) => ApplyProfile(cutsceneProfile);
         public void BlendBack() => ApplyProfile(profile);
 
         // ------------------------------------------------------------------
-        //  Anwenden
+        //  Apply
         // ------------------------------------------------------------------
 
         private void ApplyProfileBlended(FoundFootageProfile from, FoundFootageProfile to, float t)
@@ -228,7 +227,7 @@ namespace WAD.CameraFx
         }
 
         // ------------------------------------------------------------------
-        //  Volume-Override-Verwaltung (reflexionsbasiert)
+        //  Volume override management (reflection-based)
         // ------------------------------------------------------------------
 
         private static void EnsureBindings()
@@ -236,7 +235,7 @@ namespace WAD.CameraFx
             if (bindingsReady) return;
             bindingsReady = true;
 
-            // Bekannte URP-Override-Typnamen und ihre Property-Namen
+            // Known URP override type names and their property names
             AddBinding("FilmGrain", "intensity", "response", "type", "texture");
             AddBinding("Vignette", "color", "center", "intensity", "smoothness", "rounded");
             AddBinding("ColorAdjustments", "postExposure", "contrast", "colorFilter", "hueShift", "saturation");
@@ -255,7 +254,7 @@ namespace WAD.CameraFx
 
         private static Type FindOverrideType(string shortName)
         {
-            // In UnityEngine.Rendering.Universal liegt z.B. FilmGrain
+            // For example, FilmGrain is located in UnityEngine.Rendering.Universal
             Type fallback = null;
 
             foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
@@ -270,7 +269,7 @@ namespace WAD.CameraFx
                         fallback ??= t;
                     }
                 }
-                catch { /* Assembly ohne lesbare Typen ueberspringen */ }
+                catch { /* Skip assemblies whose types cannot be read */ }
             }
             return fallback;
         }
@@ -286,8 +285,8 @@ namespace WAD.CameraFx
 
                 if (createdOverrides.TryGetValue(b.Type, out var existing) && existing != null) return existing;
 
-                // VolumeProfile.Add() wirft eine InvalidOperationException, wenn die Komponente schon im
-                // Profil liegt (z.B. wenn das Level-Volume bereits eine Vignette enthaelt). Darum erst suchen.
+                // VolumeProfile.Add() throws an InvalidOperationException if the component is already in
+                // the profile (for example, if the level volume already contains a vignette). Search first.
                 if (!volume.profile.TryGet(b.Type, out VolumeComponent comp) || comp == null)
                 {
                     comp = volume.profile.Add(b.Type, true);
@@ -368,7 +367,7 @@ namespace WAD.CameraFx
             object param = field.GetValue(comp);
             if (param == null) return;
 
-            // BoolParameter heisst ebenfalls m_Value
+            // BoolParameter also uses m_Value
             var valueField = param.GetType().GetField("m_Value", BindingFlags.NonPublic | BindingFlags.Instance);
             if (valueField == null) return;
 
@@ -389,7 +388,7 @@ namespace WAD.CameraFx
 
             ForceOverride(param);
             try { valueField.SetValue(param, Enum.Parse(valueField.FieldType, enumValueName, true)); }
-            catch { /* Enum-Wert existiert in dieser URP-Version nicht */ }
+            catch { /* Enum value does not exist in this URP version */ }
         }
     }
 }

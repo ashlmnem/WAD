@@ -3,11 +3,11 @@ using UnityEngine;
 namespace WAD.Vehicles
 {
     /// <summary>
-    /// Loest die Startsequenz-Cutscene aus, wenn der Spieler einen Jet zum
-    /// ersten Mal besteigt (der "erste Flug"-Moment).
+    /// Triggers the starting cutscene when the player boards a jet for the
+    /// first time (the "first flight" moment).
     ///
-    /// Auf dasselbe Objekt wie JetController legen und eine Cutscene zuweisen.
-    /// Es sind keine Code-Aenderungen noetig, um die Cutscene zu ersetzen.
+    /// Attach this to the same object as JetController and assign a cutscene.
+    /// No code changes are needed to replace the cutscene.
     /// </summary>
     public class JetCutsceneTrigger : MonoBehaviour
     {
@@ -116,8 +116,8 @@ namespace WAD.Vehicles
 
             if (delayControl)
             {
-                // Das Feld 'delayControlUntilCutsceneDone' verspricht, dass das Steuer
-                // erst NACH der Cutscene uebergeben wird - das war vorher tote Code.
+                // The delayControlUntilCutsceneDone field promises that control
+                // will only be restored AFTER the cutscene; that behavior was previously dead code.
                 if (jetController != null) jetController.controlLocked = true;
 
                 if (cutsceneFinishedHandler == null)
@@ -127,8 +127,8 @@ namespace WAD.Vehicles
                         if (jetController != null) jetController.controlLocked = false;
                     };
                 }
-                // Nur einmal anhaengen: Der Pilot kann aussteigen und neu einsteigen -
-                // ein zweites += wuerde denselben Handler doppelt abonnieren.
+                // Attach only once: the pilot can exit and board again, while
+                // a second += would subscribe the same handler twice.
                 if (!controlHandlerSubscribed)
                 {
                     cutscenePlayer.OnCutsceneFinished += cutsceneFinishedHandler;

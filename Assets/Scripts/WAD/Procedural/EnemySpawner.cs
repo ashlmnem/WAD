@@ -6,19 +6,18 @@ using WAD.Procedural;
 namespace WAD.Enemies
 {
     /// <summary>
-    /// Abonniert ProceduralGridGenerator.OnChunkSpawned und verteilt Gegner an
-    /// EnemySpawnPoint-Markierungen - MIT bewusster Begrenzung, damit die Welt
-    /// nicht ueberfuellt wirkt:
+    /// Subscribes to ProceduralGridGenerator.OnChunkSpawned and distributes enemies at
+    /// EnemySpawnPoint markers—with deliberate limits so the world
+    /// does not feel overcrowded:
     ///
-    /// 1) spawnChance: nicht jeder Punkt bekommt einen Gegner
-    /// 2) maxActiveEnemies: globale Obergrenze ueber die GESAMTE Welt gleichzeitig
-    /// 3) minDistanceFromPlayer: kein Spawn direkt neben dem Spieler
+    /// 1) spawnChance: not every point gets an enemy
+    /// 2) maxActiveEnemies: global limit across the ENTIRE world at once
+    /// 3) minDistanceFromPlayer: no spawn directly beside the player
     ///
-    /// Aufraeumen: Gegner (und Leichen) gehoeren zu ihrem Chunk und werden mit
-    /// ihm entfernt. Vorher blieben sie nach dem Despawn des Chunks im Nichts
-    /// stehen (NavMesh weg -> Agent-Fehler), zaehlten aber weiter gegen die
-    /// Obergrenze. Getoetete Gegner kommen beim erneuten Betreten des Chunks
-    /// nicht mehr zurueck.
+    /// Cleanup: enemies (and corpses) belong to their chunk and are removed with
+    /// it. Previously, they remained in the void after the chunk despawned
+    /// (NavMesh gone → agent errors) but still counted toward the
+    /// limit. Defeated enemies do not return when the chunk is entered again.
     /// </summary>
     [RequireComponent(typeof(ProceduralGridGenerator))]
     public class EnemySpawner : MonoBehaviour
@@ -26,7 +25,7 @@ namespace WAD.Enemies
         [Header("Referenzen")]
         public ProceduralGridGenerator gridGenerator;
         public Transform player;
-        public GameObject[] enemyPrefabs; // z.B. Death Insurgency Prefab-Varianten
+        public GameObject[] enemyPrefabs; // e.g. Death Insurgency prefab variants
 
         [Header("Haeufigkeit")]
         [Range(0f, 1f)]
@@ -46,13 +45,13 @@ namespace WAD.Enemies
 
         private readonly List<EnemyController> activeEnemies = new List<EnemyController>();
 
-        // Chunk-Objekt -> aktuelle Koordinate (nur solange der Chunk aktiv ist)
+        // Chunk object -> current coordinate (only while the chunk is active)
         private readonly Dictionary<GameObject, Vector2Int> chunkCoords = new Dictionary<GameObject, Vector2Int>();
 
-        // Chunk-Koordinate -> erzeugte Gegner-Objekte (lebend und tot)
+        // Chunk coordinate -> spawned enemy objects (living and defeated)
         private readonly Dictionary<Vector2Int, List<GameObject>> enemiesByCoord = new Dictionary<Vector2Int, List<GameObject>>();
 
-        // Chunk-Koordinate -> Indizes der Spawn-Punkte, deren Gegner schon getoetet wurde
+        // Chunk coordinate -> indices of spawn points whose enemies have already been defeated
         private readonly Dictionary<Vector2Int, HashSet<int>> killedPoints = new Dictionary<Vector2Int, HashSet<int>>();
 
         private void Reset()
@@ -109,11 +108,11 @@ namespace WAD.Enemies
             if (spawnDelayAfterChunk > 0f) yield return new WaitForSeconds(spawnDelayAfterChunk);
             else yield return null;
 
-            // Chunk wurde inzwischen despawnt oder fuer eine andere Koordinate recycelt?
+            // Has the chunk since despawned or been recycled for another coordinate?
             if (chunk == null || !chunk.activeInHierarchy) yield break;
             if (!chunkCoords.TryGetValue(chunk, out Vector2Int currentCoord) || currentCoord != coord) yield break;
 
-            // Doppelt spawnen verhindern (z.B. Chunk despawnt und innerhalb der Wartezeit erneut gespawnt)
+            // Prevent duplicate spawning (e.g. the chunk despawns and respawns within the wait period)
             if (enemiesByCoord.ContainsKey(coord)) yield break;
 
             var spawnPoints = chunk.GetComponentsInChildren<EnemySpawnPoint>(true);
@@ -124,8 +123,8 @@ namespace WAD.Enemies
 
             for (int i = 0; i < spawnPoints.Length; i++)
             {
-                // Zufallswuerfe IMMER ziehen, damit uebrige Punkte stabil bleiben,
-                // auch wenn ein Punkt wegen Obergrenze/Abstand/Kill ausgelassen wird.
+                // ALWAYS draw random rolls so the remaining points stay stable,
+                // even if a point is skipped due to the limit, distance, or a defeated enemy.
                 bool rolledSpawn = rng.NextDouble() <= spawnChance;
                 int prefabIndex = rng.Next(0, enemyPrefabs.Length);
 
@@ -133,11 +132,11 @@ namespace WAD.Enemies
                 if (killed != null && killed.Contains(i)) continue;
 
                 CleanupDeadReferences();
-                if (activeEnemies.Count >= maxActiveEnemies) break; // globale Obergrenze erreicht
+                if (activeEnemies.Count >= maxActiveEnemies) break; // global limit reached
 
                 var point = spawnPoints[i];
                 if (player != null && Vector3.Distance(point.transform.position, player.position) < minDistanceFromPlayer)
-                    continue; // zu nah am Spieler
+                    continue; // too close to the player
 
                 SpawnEnemyAt(point.transform, enemyPrefabs[prefabIndex], coord, i);
             }

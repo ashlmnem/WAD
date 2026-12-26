@@ -3,73 +3,73 @@ using UnityEngine;
 namespace WAD.Player
 {
     /// <summary>
-    /// Realistisch-taktischer Bewegungscontroller (Tarkov-Referenz):
-    /// - Traege Beschleunigung/Abbremsung statt sofortiger Vollgeschwindigkeit
-    /// - Tragegewicht reduziert Geschwindigkeit, Sprint-Ausdauer und Sprungkraft
-    /// - Begrenzte Sprint-Ausdauer mit Regeneration (langsamer bei hohem Gewicht)
-    /// - Crouch reduziert Geschwindigkeit und (spaeter) Laufgeraeusch-Radius
-    /// - ADS-Zustand (vom Waffensystem gesetzt) verlangsamt zusaetzlich
+    /// Realistic tactical movement controller (Tarkov reference):
+    /// - Inertial acceleration/deceleration instead of instant full speed
+    /// - Carry weight reduces speed, sprint stamina, and jump force
+    /// - Limited sprint stamina with regeneration (slower at high weight)
+    /// - Crouching reduces speed and (later) footstep noise radius
+    /// - ADS state (set by the weapon system) slows movement further
     ///
-    /// Benoetigt CharacterController-Komponente auf demselben Objekt.
+    /// Requires a CharacterController component on the same object.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class TarkovMovementController : MonoBehaviour
     {
-        [Header("Referenzen")]
+        [Header("References")]
         public Transform cameraTransform;
 
-        [Header("Basiswerte (m/s)")]
+        [Header("Base values (m/s)")]
         public float walkSpeed = 2.8f;
         public float sprintSpeed = 5.2f;
         public float crouchSpeed = 1.4f;
         public float adsSpeedMultiplier = 0.5f;
 
-        [Header("Trägheit")]
-        [Tooltip("Wie schnell die aktuelle Geschwindigkeit sich der Zielgeschwindigkeit annaehert. Niedriger = traeger/schwerer.")]
+        [Header("Inertia")]
+        [Tooltip("How quickly current speed approaches target speed. Lower = heavier/inertial.")]
         public float acceleration = 4f;
         public float deceleration = 6f;
 
-        [Header("Sprung & Schwerkraft")]
-        public float jumpHeight = 0.5f; // bewusst niedrig - kein Arcade-Bunny-Hop
+        [Header("Jump & Gravity")]
+        public float jumpHeight = 0.5f; // intentionally low - no arcade bunny hopping
         public float gravity = -18f;
 
-        [Header("Kamera-Höhe (Stehen/Ducken)")]
+        [Header("Camera Height (Standing/Crouching)")]
         public float standingCameraHeight = 1.6f;
         public float crouchingCameraHeight = 0.9f;
         public float cameraHeightTransitionSpeed = 8f;
 
-        [Header("Collider-Höhe (Stehen/Ducken)")]
+        [Header("Collider Height (Standing/Crouching)")]
         public float standingControllerHeight = 1.8f;
         public float crouchingControllerHeight = 1.1f;
         public float controllerHeightTransitionSpeed = 8f;
 
-        [Header("Gewichtssystem")]
-        [Tooltip("Aktuelles Tragegewicht in kg - vom Inventarsystem zu setzen")]
+        [Header("Weight System")]
+        [Tooltip("Current carried weight in kg - set by the inventory system")]
         public float currentWeight = 15f;
-        [Tooltip("Ab diesem Gewicht beginnt spuerbare Verlangsamung")]
+        [Tooltip("Noticeable slowdown begins at this weight")]
         public float weightThreshold = 20f;
-        [Tooltip("Maximal tragbares Gewicht - darueber quasi bewegungsunfaehig")]
+        [Tooltip("Maximum carry weight - beyond this, movement is nearly impossible")]
         public float maxWeight = 40f;
         [Range(0f, 1f)]
-        [Tooltip("Wie stark sich Uebergewicht auf die Geschwindigkeit auswirkt")]
+        [Tooltip("How strongly excess weight affects movement speed")]
         public float weightSpeedPenaltyFactor = 0.6f;
 
-        [Header("Ausdauer (Sprint)")]
+        [Header("Stamina (Sprint)")]
         public float maxStamina = 100f;
         public float staminaDrainPerSecond = 14f;
         public float staminaRegenPerSecond = 8f;
-        [Tooltip("Unter diesem Wert kann Sprint nicht erneut gestartet werden (verhindert Sprint-Stottern bei fast leerer Ausdauer)")]
+        [Tooltip("Sprint cannot restart below this value (prevents sprint stuttering when stamina is nearly empty)")]
         public float minStaminaToStartSprint = 10f;
 
         private CharacterController controller;
-        private Vector3 currentVelocity;      // horizontale, geglaettete Geschwindigkeit
+        private Vector3 currentVelocity;      // horizontal, smoothed velocity
         private float verticalVelocity;
         private float currentStamina;
         private bool isSprintingHeld;
         private bool isCrouching;
         private bool canSprint = true;
 
-        // Vom Waffensystem gesetzt (ADS = Aiming Down Sights)
+        // Set by the weapon system (ADS = Aiming Down Sights)
         [HideInInspector] public bool isAiming;
 
         public float CurrentStamina => currentStamina;
@@ -77,10 +77,10 @@ namespace WAD.Player
         public bool IsSprinting { get; private set; }
         public bool IsCrouching => isCrouching;
 
-        /// <summary> Aktuelle horizontale Geschwindigkeit in m/s (fuer Kamera-Animation, Audio, HUD). </summary>
+        /// <summary> Current horizontal speed in m/s (for camera animation, audio, and HUD). </summary>
         public float CurrentSpeed => currentVelocity.magnitude;
 
-        /// <summary> Gewuenschte Geschwindigkeit dieses Frames in m/s. </summary>
+        /// <summary> Desired speed for this frame in m/s. </summary>
         public float TargetSpeed => CalculateTargetSpeed(GetMoveInput());
 
         private void Awake()
@@ -91,13 +91,13 @@ namespace WAD.Player
 
         private void Update()
         {
-            // Inventar/menue offen: Spieler liest/klickt - keine Bewegung, sonst
-            // gleitet er mit Traegheit weiter, waehrend die Kamera (Cursor frei)
-            // eingefroren ist -> fuehlt sich wie "Joystick/Flugzeug" an.
+            // Inventory/menu open: player reads/clicks - no movement; otherwise
+            // inertia would keep the player gliding while the camera (with a free cursor)
+            // is frozen, creating a joystick/flight-like feel.
             if (PlayerControlGate.IsBlocked)
             {
                 currentVelocity = Vector3.Lerp(currentVelocity, Vector3.zero, deceleration * Time.deltaTime);
-                verticalVelocity = 0f; // keine Rest-Gravitation, die die Kamera wandern laesst
+                verticalVelocity = 0f; // no residual gravity to make the camera drift
                 return;
             }
 
@@ -132,14 +132,14 @@ namespace WAD.Player
         {
             if (Input.GetKeyDown(KeyCode.LeftControl))
             {
-                // Aufstehen nur, wenn ueber dem Kopf Platz ist - sonst steckt man
-                // in der Decke (Depenetration katapultiert den Spieler weg).
+                // Stand only when there is space above. Otherwise, the player
+                // could get stuck in the ceiling (depenetration would launch them away).
                 if (isCrouching && !HasHeadroomToStand()) return;
 
                 isCrouching = !isCrouching;
-                // Hoehe/Center werden nicht mehr instant gesetzt, sondern
-                // in UpdateControllerHeight() sanft angeglichen - vermeidet
-                // Kollisions-Depenetration-Sprung beim Aufstehen.
+                // Height/center are no longer set instantly; they are smoothly
+                // adjusted in UpdateControllerHeight(), preventing a collision
+                // depenetration jump when standing up.
             }
         }
 
@@ -158,7 +158,7 @@ namespace WAD.Player
 
             for (int i = 0; i < count; i++)
             {
-                // Eigene Collider (Hitboxen, Waffen, Kamera) zaehlen nicht als Decke
+                // Self colliders (hitboxes, weapon, camera) do not count as ceiling
                 if (headroomHits[i].collider.transform.root == transform.root) continue;
                 return false;
             }
@@ -172,8 +172,8 @@ namespace WAD.Player
             float newHeight = Mathf.Lerp(controller.height, targetHeight, controllerHeightTransitionSpeed * Time.deltaTime);
 
             controller.height = newHeight;
-            // Center bleibt immer bei height/2, damit die Kapsel-Unterkante konstant bei 0 bleibt
-            // (Fuesse bewegen sich nicht, nur der Kopf hebt/senkt sich) - verhindert Einsacken.
+            // Center remains at height/2 so the capsule bottom stays at 0.
+            // The feet remain fixed while only the head rises/lowers, preventing sinking.
             controller.center = new Vector3(0f, newHeight * 0.5f, 0f);
         }
 
@@ -189,7 +189,7 @@ namespace WAD.Player
 
             if (!IsSprinting)
             {
-                // Sprint darf nur starten, wenn genug Ausdauer da ist
+                // Sprint may start only when enough stamina is available
                 if (currentStamina >= minStaminaToStartSprint && canSprint)
                 {
                     IsSprinting = true;
@@ -198,7 +198,7 @@ namespace WAD.Player
             else if (currentStamina <= 0f)
             {
                 IsSprinting = false;
-                canSprint = false; // muss sich erst etwas erholen, bevor erneut gesprintet werden kann
+                canSprint = false; // must recover before sprinting again
             }
         }
 
@@ -219,9 +219,9 @@ namespace WAD.Player
         }
 
         /// <summary>
-        /// Unterhalb von weightThreshold: kein Malus.
-        /// Zwischen Threshold und maxWeight: linear abnehmend bis auf (1 - weightSpeedPenaltyFactor).
-        /// Ueber maxWeight: stark bestraft (nahezu Stillstand), simuliert Ueberladung.
+        /// Below weightThreshold: no penalty.
+        /// Between threshold and maxWeight: linearly decreases to (1 - weightSpeedPenaltyFactor).
+        /// Above maxWeight: heavily penalized (near standstill), simulating overload.
         /// </summary>
         private float GetWeightSpeedMultiplier()
         {
@@ -232,9 +232,9 @@ namespace WAD.Player
                 return Mathf.Max(0.05f, 1f - weightSpeedPenaltyFactor - 0.2f);
             }
 
-            // InverseLerp statt eigener Division: liefert bei
-            // maxWeight == weightThreshold kein NaN (das haette ueber
-            // controller.Move(NaN) den Transform zerstoert).
+            // Use InverseLerp instead of manual division: if
+            // maxWeight == weightThreshold, it does not produce NaN (which would
+            // destroy the transform through controller.Move(NaN)).
             float t = Mathf.InverseLerp(weightThreshold, maxWeight, currentWeight);
             return Mathf.Lerp(1f, 1f - weightSpeedPenaltyFactor, t);
         }
@@ -243,14 +243,14 @@ namespace WAD.Player
         {
             if (IsSprinting && moveInput.sqrMagnitude > 0.01f)
             {
-                // Hoeheres Gewicht = schnellerer Ausdauerverlust
+                // Higher weight = faster stamina loss
                 float weightDrainMultiplier = Mathf.Lerp(1f, 1.8f, Mathf.InverseLerp(weightThreshold, maxWeight, currentWeight));
                 currentStamina -= staminaDrainPerSecond * weightDrainMultiplier * Time.deltaTime;
                 currentStamina = Mathf.Max(0f, currentStamina);
             }
             else
             {
-                // Regeneration langsamer bei hohem Gewicht
+                // Regeneration is slower at high weight
                 float weightRegenMultiplier = Mathf.Lerp(1f, 0.5f, Mathf.InverseLerp(weightThreshold, maxWeight, currentWeight));
                 currentStamina += staminaRegenPerSecond * weightRegenMultiplier * Time.deltaTime;
                 currentStamina = Mathf.Min(maxStamina, currentStamina);
@@ -276,13 +276,13 @@ namespace WAD.Player
         {
             if (controller.isGrounded)
             {
-                if (verticalVelocity < 0f) verticalVelocity = -2f; // haelt Charakter am Boden "geklebt"
+                if (verticalVelocity < 0f) verticalVelocity = -2f;                 // Keeps the character attached to the ground
 
                 bool canJump = currentWeight < maxWeight && currentStamina > 15f;
                 if (Input.GetButtonDown("Jump") && canJump && !isCrouching)
                 {
                     verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
-                    currentStamina = Mathf.Max(0f, currentStamina - 10f); // Springen kostet Ausdauer, wie in Tarkov
+                    currentStamina = Mathf.Max(0f, currentStamina - 10f); // Jumping costs stamina, as in Tarkov
                 }
             }
             else

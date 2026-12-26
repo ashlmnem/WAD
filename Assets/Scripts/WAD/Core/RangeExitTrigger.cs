@@ -4,9 +4,9 @@ using UnityEngine.SceneManagement;
 namespace WAD.ShootingRange
 {
     /// <summary>
-    /// Trigger-Collider am Ausgang des Schiessstands - bringt zurueck ins Main Menu.
-    /// Alternativ kannst du stattdessen einen simplen UI-Button mit
-    /// SceneManager.LoadScene("MainMenu") verknuepfen.
+    /// Trigger collider at the exit of the shooting range - returns to the main menu.
+    /// Alternatively, link a simple UI button to
+    /// SceneManager.LoadScene("MainMenu") instead.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class RangeExitTrigger : MonoBehaviour

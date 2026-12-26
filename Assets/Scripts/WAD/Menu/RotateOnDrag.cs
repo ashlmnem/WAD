@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace WAD.Menu
 {
-    /// <summary> Liegt auf dem Pedestal/Root-Objekt der Waffen-Vorschau im Loadout-Menue. </summary>
+    /// <summary> Attached to the pedestal/root object of the weapon preview in the loadout menu. </summary>
     public class RotateOnDrag : MonoBehaviour
     {
         public float rotationSpeed = 5f;

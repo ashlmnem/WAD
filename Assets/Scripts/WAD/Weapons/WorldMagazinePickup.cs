@@ -4,10 +4,10 @@ using WAD.Weapons;
 namespace WAD.Inventory
 {
     /// <summary>
-    /// Liegt auf einem Magazin-Objekt in der Welt. Referenziert jetzt einen
-    /// MagazineTypeSO (Punkt 6+7+8) - beim Aufheben wird geprueft, welche
-    /// ausgeruestete Waffe diesen TYP akzeptiert (nicht mehr nur "gleicher
-    /// Munitionstyp", sondern explizit ueber WeaponSO.compatibleMagazineTypes).
+    /// Attached to a magazine object in the world. It now references a
+    /// MagazineTypeSO (items 6+7+8). When picked up, it checks which
+    /// equipped weapon accepts this TYPE (no longer only "the same ammunition
+    /// type," but explicitly through WeaponSO.compatibleMagazineTypes).
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class WorldMagazinePickup : MonoBehaviour, IInteractable
@@ -17,7 +17,7 @@ namespace WAD.Inventory
         [Tooltip("-1 = voll. Sonst exakte Anzahl Patronen in diesem gefundenen Magazin.")]
         public int currentRounds = -1;
 
-        /// <summary> Wird kurz vor dem Zerstoeren ausgeloest, wenn das Magazin aufgenommen wurde. </summary>
+        /// <summary> Raised shortly before destruction when the magazine is picked up. </summary>
         public event System.Action<WorldMagazinePickup> PickedUp;
 
         public string InteractionPrompt => $"F - Magazin ({magazineType?.displayName}) aufheben";
@@ -37,7 +37,7 @@ namespace WAD.Inventory
                 {
                     var magazine = new Magazine(magazineType, currentRounds);
                     weapon.reserveMagazines.Add(magazine);
-                    weapon.NotifyAmmoChanged(); // HUD sofort aktualisieren, nicht erst beim naechsten Schuss
+                    weapon.NotifyAmmoChanged(); // Update the HUD immediately, not only on the next shot
                     PickedUp?.Invoke(this);
                     Destroy(gameObject);
                     return true;

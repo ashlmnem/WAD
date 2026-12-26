@@ -5,9 +5,9 @@ using WAD.Inventory;
 namespace WAD.Core
 {
     /// <summary>
-    /// Weltobjekt einer sammelbaren Lore-Notiz (Punkt 8). Wird mit 'F' eingesammelt:
-    /// registriert den Eintrag im LoreManager (persistiert im Run), zeigt den
-    /// Notiz-Text an und spielt das Audio. Danach verschwindet das Objekt.
+    /// World object for a collectible lore note (item 8). Collected with 'F':
+    /// registers the entry in LoreManager (persisted for the run), shows the
+    /// note text, and plays its audio. The object then disappears.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class LoreEntryPickup : MonoBehaviour, IInteractable
@@ -27,7 +27,7 @@ namespace WAD.Core
             var loreManager = FindFirstObjectByType<LoreManager>();
             if (loreManager != null && loreManager.IsCollected(loreEntry.loreId))
             {
-                // Bereits gesammelt: zeigt weiterhin den Text an, tut sonst nichts.
+                // Already collected: show the text again, but do nothing else.
                 if (LoreEntryDisplay.Instance != null) LoreEntryDisplay.Instance.Show(loreEntry);
                 return;
             }

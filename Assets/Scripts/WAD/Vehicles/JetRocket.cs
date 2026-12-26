@@ -3,8 +3,8 @@ using UnityEngine;
 namespace WAD.Vehicles
 {
     /// <summary>
-    /// Ein fliegendes Geschoss (Rakete) des Jets. Wird von JetWeaponSystem
-    /// erzeugt und konfiguriert. Alle Werte kommen aus dem Waffenplatz.
+    /// A projectile (rocket) fired by a jet. It is created and configured
+    /// by JetWeaponSystem; all values come from the weapon mount.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class JetRocket : MonoBehaviour
@@ -63,7 +63,7 @@ namespace WAD.Vehicles
                 return;
             }
 
-            // Leichte Zielverfolgung auf das Ziel unter dem Fadenkreuz
+            // Apply light target tracking toward the target under the crosshair.
             if (homingStrength > 0f)
             {
                 if (homingTarget == null && Physics.Raycast(transform.position, direction, out RaycastHit scan, 600f, hittableLayers))
@@ -86,7 +86,7 @@ namespace WAD.Vehicles
 
             if (Physics.SphereCast(transform.position, 0.25f, direction, out RaycastHit hit, step, hittableLayers))
             {
-                // Eigenen Jet nicht treffen
+                // Do not hit the player's own jet.
                 if (owner == null || hit.collider.transform.root != owner.transform.root)
                 {
                     Detonate(hit.point);

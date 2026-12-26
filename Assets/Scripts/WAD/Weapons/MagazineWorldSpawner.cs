@@ -7,12 +7,12 @@ using WAD.Procedural;
 namespace WAD.Weapons
 {
     /// <summary>
-    /// Verteilt Magazine als Weltloot in der Umgebung. Ergänzt den
-    /// vorhandenen MagazineSpawner (der an Chunk-Markierungen hängt) um eine
-    /// freie, zufällige Platzierung im Level - ähnlich dem JetSpawner.
+    /// Distributes magazines as world loot throughout the environment. It supplements
+    /// the existing MagazineSpawner (which attaches to chunk markers) with
+    /// free, random placement in the level - similar to JetSpawner.
     ///
-    /// Ein leeres Objekt in die Level-Szene legen, Katalog zuweisen und
-    /// Anzahl/Kaliber einstellen. Kein Code nötig.
+    /// Place an empty object in the level scene, assign a catalog, and
+    /// configure the count/caliber. No code is needed.
     /// </summary>
     public class MagazineWorldSpawner : MonoBehaviour
     {
@@ -160,7 +160,7 @@ namespace WAD.Weapons
             Debug.Log($"[MagazineWorldSpawner:{name}] {spawned} von {count} Magazinen platziert.");
         }
 
-        /// <summary> Baut die Auswahlliste aus Katalog bzw. fester Liste inkl. Filter. </summary>
+        /// <summary> Builds the selection list from the catalog or fixed list, including filters. </summary>
         private List<MagazineTypeSO> BuildPool()
         {
             var pool = new List<MagazineTypeSO>();
@@ -174,7 +174,7 @@ namespace WAD.Weapons
             foreach (var mag in source)
             {
                 if (mag == null) continue;
-                if (mag.groundModelPrefab == null) continue; // ohne Modell nicht sichtbar/aufhebbar
+                if (mag.groundModelPrefab == null) continue; // without a model it is not visible or collectible
 
                 if (allowedCalibers.Count > 0 && !allowedCalibers.Contains(mag.ammoType)) continue;
                 if (allowedClasses.Count > 0 && !allowedClasses.Contains(mag.magazineClass)) continue;
@@ -186,9 +186,9 @@ namespace WAD.Weapons
         }
 
         /// <summary>
-        /// Erzeugt ein aufhebbares Magazin aus dem Ground-Model-Prefab.
-        /// Hat das Prefab bereits ein WorldMagazinePickup, wird nur der
-        /// Magazin-Typ gesetzt; sonst werden Komponente und Collider ergaenzt.
+        /// Creates a collectible magazine from the ground-model prefab.
+        /// If the prefab already has a WorldMagazinePickup, only the
+        /// magazine type is set; otherwise the component and collider are added.
         /// </summary>
         private GameObject CreatePickup(MagazineTypeSO type, Vector3 position, Quaternion rotation, System.Random rng)
         {
@@ -196,8 +196,8 @@ namespace WAD.Weapons
 
             GameObject instance = Instantiate(type.groundModelPrefab, position, rotation);
 
-            // GetComponentInChildren(true) findet auch inaktive Kinder -
-            // ohne das wuerde ein deaktiviertes Pickup unbrauchbar bleiben.
+            // GetComponentInChildren(true) also finds inactive children.
+            // Without it, a deactivated pickup would remain unusable.
             var pickup = instance.GetComponentInChildren<WorldMagazinePickup>(true);
             if (pickup == null)
             {
@@ -206,7 +206,7 @@ namespace WAD.Weapons
 
             pickup.magazineType = type;
 
-            // Collider sicherstellen, sonst kann der Blick-Raycast nichts treffen
+            // Ensure a collider; otherwise the view raycast cannot hit anything
             if (pickup.GetComponentInChildren<Collider>(true) == null && instance.GetComponentInChildren<Collider>(true) == null)
             {
                 var col = instance.AddComponent<BoxCollider>();
@@ -220,7 +220,7 @@ namespace WAD.Weapons
             }
             else
             {
-                pickup.currentRounds = -1; // voll
+                pickup.currentRounds = -1; // full
             }
 
             if (logPlacements) Debug.Log($"[MagazineWorldSpawner] '{type.displayName}' platziert bei {position}.");
@@ -234,8 +234,8 @@ namespace WAD.Weapons
             {
                 Vector3 candidate;
 
-                // Ueber das GESAMTE geladene Chunk-Raster verteilen statt einen Ball
-                // um den Spieler-Spawn zu buendeln (Punkt 4: Magazine ueberall im Level).
+                // Distribute across the ENTIRE loaded chunk grid instead of clustering
+                // magazines around the player spawn (item 4: magazines throughout the level).
                 if (gridGenerator != null)
                 {
                     candidate = gridGenerator.GetRandomGridCoordinate(rng);

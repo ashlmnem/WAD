@@ -8,12 +8,12 @@ using WAD.Weapons.Attachments;
 namespace WAD.Taskmaster
 {
     /// <summary>
-    /// Liegt auf dem Taskmaster-NPC-Objekt. Haelt eine Liste moeglicher
-    /// Aufgaben, prueft ob der Spieler die Anforderungen erfuellt und
-    /// verteilt Belohnungen bei Abgabe.
+    /// Attached to the Taskmaster NPC object. Holds a list of available
+    /// quests, checks whether the player has met their requirements,
+    /// and distributes rewards when they are turned in.
     ///
-    /// Neue Aufgaben hinzufuegen: Quest-Asset erstellen und in
-    /// 'Available Quests' ziehen - kein Code noetig.
+    /// To add new quests, create a quest asset and drag it into
+    /// 'Available Quests'; no code is needed.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class TaskmasterController : MonoBehaviour, WAD.Inventory.IInteractable
@@ -55,7 +55,7 @@ namespace WAD.Taskmaster
             ValidateQuests();
         }
 
-        /// <summary> Meldet fehlerhaft konfigurierte Aufgaben direkt beim Start. </summary>
+        /// <summary> Reports incorrectly configured quests directly at startup. </summary>
         private void ValidateQuests()
         {
             if (availableQuests == null) availableQuests = new List<TaskmasterQuestSO>();
@@ -134,9 +134,9 @@ namespace WAD.Taskmaster
                 return;
             }
 
-            // Erneut unter das HUD-Canvas haengen: zum Oeffnungs-Zeitpunkt ist das
-            // Canvas auf jeden Fall geladen (bei Awake ggf. noch nicht verfuegbar).
-            // Ohne Canvas-Vorfahr bleibt das Panel unsichtbar.
+            // Attach it below the HUD canvas again: at opening time, the canvas
+            // is definitely loaded (it may not have been available in Awake).
+            // Without a canvas ancestor, the panel remains invisible.
             EnsureUIUnderCanvas(taskmasterUI);
 
             taskmasterUI.Open(this);
@@ -159,11 +159,11 @@ namespace WAD.Taskmaster
                 taskmasterUI = FindFirstObjectByType<TaskmasterUI>(FindObjectsInactive.Include);
             }
 
-            // KRITISCH: Das TaskmasterUI-Prefab ist als freistehender Root entworfen
-            // (kein Canvas-Vorfahr). So instanziiert bleibt der RectTransform OHNE
-            // Canvas in der Ahnenkette -> das Panel wird vom Canvas-Renderer nie gerendert,
-            // also im GameView unsichtbar, obwohl es in der Hierarchy steht.
-            // Deshalb wird die Instanz unter das Screen-Space-Overlay-HUD-Canvas gehaengt.
+            // CRITICAL: The TaskmasterUI prefab is designed as a standalone root
+            // (no canvas ancestor). In that state, the RectTransform has NO canvas
+            // in its ancestry, so CanvasRenderer never renders the panel, making it
+            // invisible in Game view even though it appears in the hierarchy.
+            // Therefore, the instance is attached beneath the Screen-Space-Overlay HUD canvas.
             EnsureUIUnderCanvas(taskmasterUI);
         }
 
@@ -173,11 +173,11 @@ namespace WAD.Taskmaster
 
             Transform root = ui.transform;
 
-            // Panel hat bereits einen aktiven Canvas-Vorfahr -> sichtbar, nichts tun.
+            // The panel already has an active canvas ancestor -> visible; do nothing.
             if (root.GetComponentInParent<Canvas>(true) != null) return;
 
             Canvas overlay = null;
-            // Bevorzugt ein Overlay-HUD-Canvas, sonst das erste Canvas ueberhaupt.
+            // Prefer an overlay HUD canvas, otherwise use the first available canvas.
             foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
             {
                 if (c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay)
@@ -197,14 +197,14 @@ namespace WAD.Taskmaster
             root.SetParent(overlay.transform, false);
         }
 
-        /// <summary> Wird von der UI aufgerufen, wenn der Schliessen-Button gedrueckt wird. </summary>
+        /// <summary> Called by the UI when the Close button is pressed. </summary>
         public void NotifyDialogueClosed()
         {
-            // Platzhalter fuer spaetere Logik (z.B. Sound, Flag setzen)
+            // Placeholder for later logic (e.g. sound or setting a flag)
         }
 
         // ------------------------------------------------------------------
-        //  Aufgaben-Status
+        //  Quest status
         // ------------------------------------------------------------------
 
         public bool IsCompleted(TaskmasterQuestSO quest)
@@ -213,7 +213,7 @@ namespace WAD.Taskmaster
             return completedQuestIds.Contains(quest.questId);
         }
 
-        /// <summary> Ist die Aufgabe ueberhaupt sichtbar (Voraussetzungen erfuellt)? </summary>
+        /// <summary> Is the quest visible at all (prerequisites met)? </summary>
         public bool IsUnlocked(TaskmasterQuestSO quest)
         {
             if (quest == null) return false;
@@ -251,12 +251,12 @@ namespace WAD.Taskmaster
             return acceptedQuestIds.Add(quest.questId);
         }
 
-        /// <summary> Alle Anforderungen inkl. Kills und Flags erfuellt? </summary>
+        /// <summary> Are all requirements, including kills and flags, met? </summary>
         private bool AreRequirementsMet(TaskmasterQuestSO quest, InventoryManager inventory)
         {
             if (quest == null) return false;
 
-            // Item-Anforderungen
+            // Item requirements
             if (quest.requirements != null)
             {
                 PlayerWeaponHolder holder = inventory != null && inventory.weaponHolder != null
@@ -295,7 +295,7 @@ namespace WAD.Taskmaster
                 }
             }
 
-            // Kill-Anforderung
+            // Kill requirement
             if (quest.requiredKills > 0)
             {
                 var run = RunStateManager.Instance;
@@ -303,7 +303,7 @@ namespace WAD.Taskmaster
                 if (kills < quest.requiredKills) return false;
             }
 
-            // Flag-Anforderung
+            // Flag requirement
             if (!string.IsNullOrEmpty(quest.requiredFlag))
             {
                 var run = RunStateManager.Instance;
@@ -313,7 +313,7 @@ namespace WAD.Taskmaster
             return true;
         }
 
-        /// <summary> Prueft, ob der Spieler alle Anforderungen einer Aufgabe erfuellt. </summary>
+        /// <summary> Checks whether the player has met all requirements of a quest. </summary>
         public bool CanTurnIn(TaskmasterQuestSO quest, InventoryManager inventory)
         {
             if (quest == null) return false;
@@ -356,7 +356,7 @@ namespace WAD.Taskmaster
             return true;
         }
 
-        /// <summary> Gibt die Aufgabe ab: entfernt Anforderungen, gewaehrt Belohnungen. </summary>
+        /// <summary> Turns in the quest: removes requirements and grants rewards. </summary>
         public bool TurnIn(TaskmasterQuestSO quest, InventoryManager inventory, PlayerWeaponHolder weaponHolder)
         {
             if (!CanTurnIn(quest, inventory)) return false;
@@ -429,7 +429,7 @@ namespace WAD.Taskmaster
             return true;
         }
 
-        /// <summary> Aufgaben, die im UI angezeigt werden sollen (optional gefiltert). </summary>
+        /// <summary> Quests that should be shown in the UI (optionally filtered). </summary>
         public List<TaskmasterQuestSO> GetDisplayableQuests()
         {
             var result = new List<TaskmasterQuestSO>();

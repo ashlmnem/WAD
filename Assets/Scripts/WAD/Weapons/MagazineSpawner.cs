@@ -5,11 +5,11 @@ using WAD.Inventory;
 namespace WAD.Procedural
 {
     /// <summary>
-    /// Verteilt Magazine an MagazineSpawnPoint-Markierungen. Modell/Munition/
-    /// Kapazitaet kommen komplett aus MagazineTypeSO.
+    /// Distributes magazines at MagazineSpawnPoint markers. Model, ammunition,
+    /// and capacity all come from MagazineTypeSO.
     ///
-    /// Wie beim LootSpawner: deterministisch pro Chunk, aber bereits
-    /// aufgenommene Magazine tauchen beim erneuten Betreten nicht wieder auf.
+    /// Like LootSpawner: deterministic per chunk, but magazines already
+    /// picked up do not reappear after re-entering.
     /// </summary>
     [RequireComponent(typeof(ProceduralGridGenerator))]
     public class MagazineSpawner : MonoBehaviour
@@ -80,7 +80,7 @@ namespace WAD.Procedural
                 var entry = magazineTable.RollWeighted(rng);
                 if (entry == null || entry.magazineType == null) continue;
 
-                // Fuellstand IMMER wuerfeln, damit andere Punkte stabil bleiben
+                // ALWAYS randomize the fill level so other points remain stable
                 float fillPercent = (float)(rng.NextDouble() * (entry.maxFillPercent - entry.minFillPercent) + entry.minFillPercent);
 
                 if (collected != null && collected.Contains(i)) continue;

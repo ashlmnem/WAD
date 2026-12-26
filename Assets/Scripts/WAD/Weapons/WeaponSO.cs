@@ -11,7 +11,7 @@ namespace WAD.Weapons
     }
 
     /// <summary>
-    /// Waffen-Datenobjekt. Erstelle im Editor via: Assets > Create > WAD > Weapon
+    /// Weapon data object. Create it in the Editor via: Assets > Create > WAD > Weapon
     /// </summary>
     [CreateAssetMenu(fileName = "Weapon_", menuName = "WAD/Weapon")]
     public class WeaponSO : ScriptableObject
@@ -22,28 +22,28 @@ namespace WAD.Weapons
         public GameObject viewmodelPrefab;
         public GameObject worldModelPrefab;
 
-        [Header("Feuerverhalten")]
+        [Header("Firing Behavior")]
         public FireMode fireMode = FireMode.Semi;
         public float roundsPerMinute = 600f;
         public float boltActionCycleTime = 1.2f;
 
-        [Header("Kompatible Magazine")]
+        [Header("Compatible Magazines")]
         [Tooltip("Liste aller Magazin-Typen, die diese Waffe laden kann - der erste Eintrag ist der Standard beim Erstausruesten. Mehrere Waffen koennen denselben MagazineTypeSO in ihrer Liste haben (z.B. Staccato-9 + M27 teilen sich das gleiche Magazin).")]
         public List<MagazineTypeSO> compatibleMagazineTypes = new List<MagazineTypeSO>();
         public MagazineTypeSO DefaultMagazineType => compatibleMagazineTypes.Count > 0 ? compatibleMagazineTypes[0] : null;
 
         /// <summary>
-        /// Nimmt diese Waffe das Magazin an?
-        /// Zuerst die explizite Liste (Sonderfaelle wie geteilte Magazine),
-        /// danach das Kaliber - so funktionieren neue Magazin-Typen
-        /// (Trommel, Kurz, Lang) automatisch, ohne sie hier einzutragen.
+        /// Does this weapon accept the magazine?
+        /// It checks the explicit list first (special cases such as shared magazines),
+        /// then caliber, so new magazine types (drum, short, long) work
+        /// automatically without adding them here.
         /// </summary>
         public bool AcceptsMagazine(MagazineTypeSO type)
         {
             if (type == null) return false;
             if (compatibleMagazineTypes.Contains(type)) return true;
 
-            // Kaliber-Abgleich: gleiches AmmoTypeSO = kompatibel
+            // Caliber match: the same AmmoTypeSO is compatible
             foreach (var compatible in compatibleMagazineTypes)
             {
                 if (compatible != null && compatible.ammoType != null && compatible.ammoType == type.ammoType)
@@ -54,22 +54,22 @@ namespace WAD.Weapons
             return false;
         }
 
-        [Header("Nachladen")]
+        [Header("Reloading")]
         public float reloadTimeSeconds = 2.2f;
         public bool requiresChamberAfterReload = false;
 
-        [Header("Genauigkeit & Recoil")]
+        [Header("Accuracy & Recoil")]
         public float baseSpreadDegrees = 0.08f;
         public float adsSpreadDegrees = 0.3f;
         public float recoilPerShot = 1.8f;
         public float horizontalRecoilPerShot = 0.4f;
         public float recoilRecoverySpeed = 4f;
 
-        [Header("Reichweite")]
+        [Header("Range")]
         public float maxRange = 300f;
         public AnimationCurve damageFalloff = AnimationCurve.Linear(0f, 1f, 300f, 0.4f);
 
-        [Header("Gewicht")]
+        [Header("Weight")]
         public float weightKg = 3.2f;
 
         [Header("ADS")]

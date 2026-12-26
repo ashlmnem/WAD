@@ -6,16 +6,15 @@ using System.IO;
 namespace WAD.EditorTools
 {
     /// <summary>
-    /// Erstellt einfache Platzhalter-Chunk-Prefabs (Straße, Ecke, Gebäudeblock)
-    /// aus Unity-Primitives, damit die ProceduralGridGenerator sofort getestet
-    /// werden kann, ohne dass echte 3D-Assets vorhanden sein müssen.
+    /// Creates simple placeholder chunk prefabs (straight road, corner, building block)
+    /// from Unity primitives so ProceduralGridGenerator can be tested immediately
+    /// without real 3D assets.
     ///
-    /// Menü: WAD > Generate Placeholder Chunk Prefabs
+    /// Menu: WAD > Generate Placeholder Chunk Prefabs
     ///
-    /// WICHTIG: Alle Chunks sind exakt chunkSize (Standard 50m) groß und haben
-    /// an allen 4 Seiten eine 8m breite "Straßenöffnung" auf Bodenhöhe, damit
-    /// sie sich beliebig aneinanderreihen lassen, egal welches Prefab an
-    /// welcher Nachbarposition landet.
+    /// IMPORTANT: Every chunk is exactly chunkSize (50 m by default) and has
+    /// an 8 m-wide road opening on ground level on all four sides so it can
+    /// be arranged with any neighboring chunk regardless of prefab position.
     /// </summary>
     public static class PlaceholderChunkGenerator
     {
@@ -57,7 +56,7 @@ namespace WAD.EditorTools
                 AssetDatabase.CreateFolder("Assets/Prefabs", "PlaceholderChunks");
         }
 
-        // Chunk mit gerader Straße durch die Mitte (verbindet Norden<->Süden)
+        // Chunk with a straight road through the middle (connects north <-> south)
         private static void CreateStraightRoadChunk()
         {
             GameObject root = NewChunkRoot("Chunk_StraightRoad");
@@ -65,7 +64,7 @@ namespace WAD.EditorTools
             AddGroundPlane(root, new Color(0.75f, 0.65f, 0.45f)); // Sand
             AddRoadStrip(root, Vector3.zero, new Vector3(RoadWidth, 0.1f, ChunkSize), new Color(0.35f, 0.33f, 0.3f));
 
-            // Ruinen links und rechts der Straße
+            // Ruins to the left and right of the road
             AddRuinBlock(root, new Vector3(-ChunkSize * 0.28f, 0f, ChunkSize * 0.2f));
             AddRuinBlock(root, new Vector3(-ChunkSize * 0.28f, 0f, -ChunkSize * 0.2f));
             AddRuinBlock(root, new Vector3(ChunkSize * 0.28f, 0f, ChunkSize * 0.2f));
@@ -74,7 +73,7 @@ namespace WAD.EditorTools
             SaveAsPrefab(root, "Chunk_StraightRoad");
         }
 
-        // Chunk mit Kreuzung / Ecke (alle 4 Richtungen offen)
+        // Chunk with an intersection/corner (all four directions open)
         private static void CreateCornerChunk()
         {
             GameObject root = NewChunkRoot("Chunk_Crossroad");
@@ -91,7 +90,7 @@ namespace WAD.EditorTools
             SaveAsPrefab(root, "Chunk_Crossroad");
         }
 
-        // Dichter Ruinen-/Gebäudeblock, Straße nur durchgehend N-S (schmalerer Durchgang)
+        // Dense ruin/building block; road runs only north-south (narrower passage)
         private static void CreateBuildingBlockChunk()
         {
             GameObject root = NewChunkRoot("Chunk_BuildingBlock");
@@ -99,7 +98,7 @@ namespace WAD.EditorTools
             AddGroundPlane(root, new Color(0.72f, 0.62f, 0.42f));
             AddRoadStrip(root, Vector3.zero, new Vector3(RoadWidth, 0.1f, ChunkSize), new Color(0.35f, 0.33f, 0.3f));
 
-            // Dichter gepackte Ruinen fuer engeres, bedrohlicheres Gefuehl
+            // Closely packed ruins for a tighter, more threatening feel
             for (int i = -1; i <= 1; i += 2)
             {
                 for (int j = -2; j <= 2; j++)
@@ -112,7 +111,7 @@ namespace WAD.EditorTools
             SaveAsPrefab(root, "Chunk_BuildingBlock");
         }
 
-        // Seltener Chunk: kleine "Basis" mit Fahrzeugen/Loot-Marker (laut Design: niedriges Gewicht in der Verteilung)
+        // Rare chunk: small "base" with vehicles and loot marker (low distribution weight by design)
         private static void CreateOpenSquareChunk()
         {
             GameObject root = NewChunkRoot("Chunk_SmallBase");
@@ -121,13 +120,13 @@ namespace WAD.EditorTools
             AddRoadStrip(root, Vector3.zero, new Vector3(RoadWidth, 0.1f, ChunkSize), new Color(0.35f, 0.33f, 0.3f));
             AddRoadStrip(root, Vector3.zero, new Vector3(ChunkSize, 0.1f, RoadWidth), new Color(0.35f, 0.33f, 0.3f));
 
-            // Platzhalter-Fahrzeug (einfacher Wuerfel-Stack) + Loot-Marker
+            // Placeholder vehicle (simple cube stack) and loot marker
             GameObject vehicle = GameObject.CreatePrimitive(PrimitiveType.Cube);
             vehicle.name = "PlaceholderVehicle";
             vehicle.transform.SetParent(root.transform);
             vehicle.transform.localPosition = new Vector3(ChunkSize * 0.2f, 0.75f, ChunkSize * 0.2f);
             vehicle.transform.localScale = new Vector3(2f, 1.5f, 4.5f);
-            SetColor(vehicle, new Color(0.5f, 0.45f, 0.3f)); // Wuestentarn-Platzhalterfarbe
+            SetColor(vehicle, new Color(0.5f, 0.45f, 0.3f)); // Desert-camouflage placeholder color
 
             GameObject lootMarker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             lootMarker.name = "LootSpawnMarker";
@@ -139,7 +138,7 @@ namespace WAD.EditorTools
             SaveAsPrefab(root, "Chunk_SmallBase");
         }
 
-        // ---- Hilfsfunktionen ----
+        // ---- Helper functions ----
 
         private static GameObject NewChunkRoot(string name)
         {
@@ -153,7 +152,7 @@ namespace WAD.EditorTools
             ground.name = "Ground";
             ground.transform.SetParent(parent.transform);
             ground.transform.localPosition = Vector3.zero;
-            // Unity-Plane ist 10x10 Units -> skalieren auf ChunkSize
+            // Unity planes are 10x10 units; scale them to ChunkSize
             ground.transform.localScale = Vector3.one * (ChunkSize / 10f);
             SetColor(ground, color);
         }

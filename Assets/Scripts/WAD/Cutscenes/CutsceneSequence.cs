@@ -3,22 +3,22 @@ using UnityEngine;
 namespace WAD.Cutscenes
 {
     /// <summary>
-    /// Wie die Kamera in einem Cutscene-Schritt gefuehrt wird.
+    /// How the camera is controlled in a cutscene step.
     /// </summary>
     public enum CutsceneCameraMode
     {
-        /// <summary>Aktuelle Spielerkamera bleibt stehen (nur Untertitel/Sound).</summary>
+        /// <summary>The current player camera remains stationary (subtitles/sound only).</summary>
         HoldPlayerView,
-        /// <summary>Kamera faehrt zwischen zwei Punkten (First-Person-Blick).</summary>
+        /// <summary>The camera moves between two points (first-person view).</summary>
         DollyBetweenPoints,
-        /// <summary>Kamera steht an einem Punkt und schwenkt von Blick A nach Blick B.</summary>
+        /// <summary>The camera stands at one point and pans from view A to view B.</summary>
         PanAtPoint,
-        /// <summary>Kamera folgt einem Objekt in der Szene (z.B. Helikopter).</summary>
+        /// <summary>The camera follows an object in the scene (e.g. helicopter).</summary>
         FollowTarget
     }
 
     /// <summary>
-    /// Ein einzelner Schritt einer Cutscene. Alles im Inspector einstellbar.
+    /// A single cutscene step. Everything is configurable in the Inspector.
     /// </summary>
     [System.Serializable]
     public class CutsceneStep
@@ -75,8 +75,8 @@ namespace WAD.Cutscenes
     }
 
     /// <summary>
-    /// Eine komplette Cutscene: Folge von Schritten in First-Person-Optik.
-    /// Erstelle im Editor via: Assets > Create > WAD > Cutscene Sequence
+    /// A complete cutscene: a sequence of steps in first-person perspective.
+    /// Create in the Editor via: Assets > Create > WAD > Cutscene Sequence
     /// </summary>
     [CreateAssetMenu(fileName = "Cutscene_", menuName = "WAD/Cutscene Sequence")]
     public class CutsceneSequence : ScriptableObject

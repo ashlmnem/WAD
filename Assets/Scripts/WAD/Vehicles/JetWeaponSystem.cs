@@ -5,8 +5,8 @@ using WAD.Weapons;
 namespace WAD.Vehicles
 {
     /// <summary>
-    /// Ein einzelner Waffenplatz am Jet (z.B. zwei Maschinengewehre + Raketen).
-    /// Alles im Inspector einstellbar - kein Code noetig.
+    /// A single weapon mount on the jet (for example, two machine guns or rockets).
+    /// Everything is configurable in the Inspector; no code is needed.
     /// </summary>
     [System.Serializable]
     public class JetWeaponSlot
@@ -57,7 +57,7 @@ namespace WAD.Vehicles
         [Header("Tasten")]
         public KeyCode fireKey = KeyCode.Mouse0;
 
-        // Laufzeit
+        // Runtime
         [System.NonSerialized] public int currentAmmo;
         [System.NonSerialized] public int spare;
         [System.NonSerialized] public float lastFireTime;
@@ -99,9 +99,9 @@ namespace WAD.Vehicles
     }
 
     /// <summary>
-    /// Waffensystem des Jets: mehrere Waffenplaetze (MG, Raketen).
-    /// Wird von JetController.TickPilotInput() aufgerufen, solange der Spieler
-    /// im Cockpit sitzt.
+    /// Jet weapon system: multiple weapon mounts (machine guns and rockets).
+    /// Called by JetController.TickPilotInput() while the player
+    /// is in the cockpit.
     /// </summary>
     [RequireComponent(typeof(ActionFeedbackPlayer))]
     public class JetWeaponSystem : MonoBehaviour
@@ -147,7 +147,7 @@ namespace WAD.Vehicles
             }
         }
 
-        /// <summary> Vom JetController jeden Frame aufgerufen, solange geflogen wird. </summary>
+        /// <summary>Called every frame by JetController while the jet is flying.</summary>
         public void TickPilotInput()
         {
             foreach (var slot in weaponSlots)
@@ -165,7 +165,7 @@ namespace WAD.Vehicles
                 return;
             }
 
-            // MG feuert, solange die Taste gehalten wird
+            // Machine gun fires while the trigger is held.
             if (!slot.isRocket && slot.fireKey != KeyCode.None && Input.GetKey(slot.fireKey))
             {
                 TryFire(slot);
@@ -184,7 +184,7 @@ namespace WAD.Vehicles
             if (slot == null || slot.isReloading) return false;
             if (slot.isRocket && slot.currentAmmo <= 0) { ReloadOrDryFire(slot); return false; }
 
-            // Raketen haben keine Kadenzbegrenzung ausser der Abklingzeit
+            // Rockets have no rate limit other than their cooldown.
             if (!slot.isRocket && Time.time - slot.lastFireTime < SecondsBetweenShots(slot)) return false;
             if (slot.currentAmmo <= 0) { ReloadOrDryFire(slot); return false; }
 
@@ -241,7 +241,7 @@ namespace WAD.Vehicles
 
             if (cam != null && convergeFromCamera)
             {
-                // Vom Kamera-Zielpunkt zur Muendung: Geschoss fliegt dorthin, wo das Fadenkreuz zeigt
+                // From the camera target toward the muzzle: the projectile flies toward the crosshair.
                 Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
                 Vector3 aimPoint = ray.origin + ray.direction * 500f;
                 return (aimPoint - muzzle.position).normalized;
@@ -309,7 +309,7 @@ namespace WAD.Vehicles
                 return;
             }
 
-            // Kein Raketen-Prefab: direkt als Explosion am Einschlagpunkt auswerten
+            // No rocket prefab: resolve the explosion directly at the impact point.
             Vector3 endPoint = muzzle.position + direction * slot.maxRange;
             if (RaycastIgnoringJet(muzzle.position, direction, slot.maxRange, out RaycastHit hit))
             {
@@ -351,7 +351,7 @@ namespace WAD.Vehicles
                 var damageable = col.GetComponentInParent<IDamageable>();
                 if (damageable == null || !processed.Add(damageable)) continue;
 
-                // Schaden faellt mit der Entfernung ab
+                // Damage decreases with distance.
                 float distance = Vector3.Distance(position, col.ClosestPoint(position));
                 float falloff = Mathf.Clamp01(1f - distance / Mathf.Max(0.01f, radius));
                 damageable.ApplyDamage(damage * falloff, position, (col.transform.position - position).normalized);
@@ -365,7 +365,7 @@ namespace WAD.Vehicles
             if (muzzleFlashLifetime > 0f) Destroy(flash, muzzleFlashLifetime);
         }
 
-        /// <summary> Gesamtmunition fuer das HUD. </summary>
+        /// <summary>Total ammunition for the HUD.</summary>
         public int GetTotalAmmo()
         {
             int total = 0;

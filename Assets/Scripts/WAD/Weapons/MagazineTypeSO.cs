@@ -3,9 +3,8 @@ using UnityEngine;
 namespace WAD.Weapons
 {
     /// <summary>
-    /// Grobklasse eines Magazins. Nur fuer UI/Katalog-Filter und zum Gruppieren
-    /// im Inspector - die tatsaechliche Funktion haengt an baseCapacity und
-    /// ammoType.
+    /// Broad class of a magazine. Used only for UI/catalog filtering and grouping
+    /// in the Inspector; actual function depends on baseCapacity and ammoType.
     /// </summary>
     public enum MagazineClass
     {
@@ -20,16 +19,16 @@ namespace WAD.Weapons
     }
 
     /// <summary>
-    /// Ein konkreter MAGAZIN-TYP (nicht ein Munitionstyp!) - z.B. "Glock 17 Mag",
-    /// "STANAG 30rd", "Drum Mag 75rd". Mehrere Waffen koennen denselben
-    /// MagazineTypeSO als kompatibel listen.
+    /// A specific MAGAZINE TYPE (not an ammunition type!) - for example, "Glock 17 Mag",
+    /// "STANAG 30rd", or "Drum Mag 75rd". Multiple weapons can list the same
+    /// MagazineTypeSO as compatible.
     ///
-    /// Fuer ein neues Magazin (Trommel, Kurz, Lang...) einfach ein weiteres
-    /// Asset dieses Typs anlegen und im MagazineCatalogSO eintragen - es ist
-    /// danach automatisch als Weltloot, Reserve-Magazin und Magazin-Attachment
-    /// verwendbar. Kein Code noetig.
+    /// For a new magazine (drum, short, long, etc.), simply create another
+    /// asset of this type and add it to MagazineCatalogSO. It will then
+    /// automatically be usable as world loot, a reserve magazine, and a magazine attachment.
+    /// No code is needed.
     ///
-    /// Erstelle im Editor via: Assets > Create > WAD > Magazine Type
+    /// Create it in the Editor via: Assets > Create > WAD > Magazine Type
     /// </summary>
     [CreateAssetMenu(fileName = "MagType_", menuName = "WAD/Magazine Type")]
     public class MagazineTypeSO : ScriptableObject
@@ -69,10 +68,10 @@ namespace WAD.Weapons
         [Tooltip("Wenn gesetzt, kann dieses Magazin zusaetzlich als Attachment montiert werden (AttachmentSO, Kategorie Magazine).")]
         public GameObject attachmentVisualPrefab;
 
-        /// <summary> Passt dieses Magazin zum angegebenen Kaliber? </summary>
+        /// <summary> Does this magazine fit the specified caliber? </summary>
         public bool IsSameCaliber(AmmoTypeSO other) => other != null && ammoType == other;
 
-        /// <summary> Anzeigename inkl. Kapazitaet, fuer Listen im UI. </summary>
+        /// <summary> Display name including capacity, for UI lists. </summary>
         public string DisplayNameWithCapacity =>
             string.IsNullOrEmpty(displayName) ? $"{name} ({baseCapacity})" : $"{displayName} ({baseCapacity})";
     }

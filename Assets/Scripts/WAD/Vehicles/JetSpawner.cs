@@ -6,13 +6,13 @@ using WAD.Procedural;
 namespace WAD.Vehicles
 {
     /// <summary>
-    /// Verteilt Jets zufaellig in der Welt (mehrere Exemplare, verschiedene
-    /// Bereiche). Legt man dieses Skript einmal in die Level-Szene, spawnt es
-    /// beim Start die konfigurierte Anzahl Jets an zufaelligen, erreichbaren
-    /// Punkten.
+    /// Distributes jets randomly throughout the world (multiple instances
+    /// across different areas). Attach this script once to the level scene,
+    /// and it spawns the configured number of jets at random reachable
+    /// points at startup.
     ///
-    /// Jeder Jet bekommt dabei einen eigenen Zufalls-Seed, wodurch JEDES
-    /// Exemplar andere Ersatzteile verlangt.
+    /// Each jet receives its own random seed, so every
+    /// instance requires different spare parts.
     /// </summary>
     public class JetSpawner : MonoBehaviour
     {
@@ -109,7 +109,7 @@ namespace WAD.Vehicles
             SpawnJets();
         }
 
-        /// <summary> Kann auch manuell (z.B. per Button/Taste) ausgeloest werden. </summary>
+        /// <summary>Can also be triggered manually (for example, by a button or key).</summary>
         [ContextMenu("Jets jetzt spawnen")]
         public void SpawnJets()
         {
@@ -141,7 +141,7 @@ namespace WAD.Vehicles
                     GameObject jet = Instantiate(prefab, position, rotation, parentToThis ? transform : null);
                     jet.name = $"{prefab.name}_Instance{i + 1}";
 
-                    // Eigenen Reparatur-Seed setzen, damit jeder Jet andere Teile verlangt
+                    // Set a separate repair seed so each jet requires different parts.
                     var repair = jet.GetComponentInChildren<JetRepairSystem>(true);
                     if (repair != null)
                     {
@@ -191,8 +191,8 @@ namespace WAD.Vehicles
         {
             for (int attempt = 0; attempt < placementAttempts; attempt++)
             {
-                // Ueber das GESAMTE geladene Chunk-Raster verteilen statt einen Ball
-                // um den Spieler-Spawn zu buendeln (Punkt 4: Jets ueberall im Level).
+                // Distribute across the ENTIRE loaded chunk grid instead of clustering
+                // around the player spawn (point 4: jets throughout the level).
                 Vector3 candidate;
                 if (gridGenerator != null)
                 {
@@ -205,10 +205,10 @@ namespace WAD.Vehicles
                     candidate = center + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
                 }
 
-                // Abstand zum Spieler pruefen
+                // Check the distance from the player.
                 if (player != null && Vector3.Distance(candidate, player.position) < minDistanceFromPlayer) continue;
 
-                // Abstand zu anderen Jets pruefen
+                // Check the distance from other jets.
                 bool tooClose = false;
                 foreach (var other in placedPositions)
                 {
@@ -216,7 +216,7 @@ namespace WAD.Vehicles
                 }
                 if (tooClose) continue;
 
-                // Boden finden
+                // Find the ground.
                 Vector3 rayStart = candidate + Vector3.up * raycastStartHeight;
                 if (!Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit,
                     Mathf.Max(1f, raycastStartHeight * 2f), groundLayers, QueryTriggerInteraction.Ignore))
@@ -224,7 +224,7 @@ namespace WAD.Vehicles
                     continue;
                 }
 
-                // Steigung pruefen
+                // Check the slope.
                 float slope = Vector3.Angle(hit.normal, Vector3.up);
                 if (slope > maxGroundSlope) continue;
 

@@ -4,23 +4,23 @@ using WAD.Inventory;
 namespace WAD.Core
 {
     /// <summary>
-    /// Basis-Datenobjekt fuer eine Entity (z.B. Entity-001srp, Entity-003mn).
-    /// Erstelle im Editor via: Assets > Create > WAD > Entity
+    /// Base data object for an Entity (e.g. Entity-001srp, Entity-003mn).
+    /// Create in the Editor via: Assets > Create > WAD > Entity
     ///
-    /// Die eigentliche Sonderlogik (z.B. "verwandelt sich in M27 nach erstem Schuss",
-    /// "ruft Helikopter") kommt NICHT hierher, sondern in eigene MonoBehaviour-
-    /// Komponenten auf dem World-Object bzw. Waffen-Prefab. Dieses SO ist nur
-    /// die Dateninstanz zur Identifikation + Inventar-Anzeige.
+    /// The actual special logic (e.g. "turns into M27 after the first shot",
+    /// "calls helicopter") does NOT belong here, but in dedicated MonoBehaviour
+    /// components on the world object or weapon prefab. This SO is only
+    /// the data instance for identification and inventory display.
     ///
-    /// Implementiert IInventoryItem, damit Entities direkt im generischen
-    /// Inventarsystem (siehe InventoryManager) landen koennen.
+    /// Implements IInventoryItem so entities can be used directly by the generic
+    /// inventory system (see InventoryManager).
     /// </summary>
     [CreateAssetMenu(fileName = "Entity_", menuName = "WAD/Entity")]
     public class EntitySO : ScriptableObject, IInventoryItem
     {
         [Header("Identifikation")]
-        public string entityId;          // z.B. "Entity-001srp"
-        public string displayName;       // z.B. "Handheld Flare Gun"
+        public string entityId;          // e.g. "Entity-001srp"
+        public string displayName;       // e.g. "Handheld Flare Gun"
         [TextArea(3, 8)]
         public string description;
 
@@ -28,8 +28,8 @@ namespace WAD.Core
         public int discoveredOnLevel = 1;
 
         [Header("Visuals")]
-        public GameObject worldPrefab;   // Aufsammel-Prefab in der Welt
-        public Sprite icon;              // Inventar-Icon
+        public GameObject worldPrefab;   // Pickup prefab in the world
+        public Sprite icon;              // Inventory icon
 
         public enum EntityCategory
         {

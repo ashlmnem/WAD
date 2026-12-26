@@ -4,12 +4,12 @@ using UnityEngine;
 namespace WAD.Core
 {
     /// <summary>
-    /// Liegt einmal pro Level-Szene in der Welt. Kennt alle Exit-Bedingungen
-    /// dieses Levels (aus LevelSO) und prueft sie laufend. Sobald eine erfuellt
-    /// ist, wird automatisch der Levelwechsel ausgeloest.
+    /// One instance exists in each level scene. It knows all exit conditions
+    /// for this level (from LevelSO) and checks them continuously. As soon as
+    /// one is satisfied, it automatically triggers the level transition.
     ///
-    /// Fuer Level 1 konkret: 2 aktiv geprüfte Exits (Distanz, Höhe) + 1 durch
-    /// Entity-001srp ausgeloester Exit (siehe EntityUseExit + Entity001srp.cs).
+    /// Specifically for Level 1: 2 actively checked exits (distance, altitude)
+    /// + 1 exit triggered by Entity-001srp (see EntityUseExit + Entity001srp.cs).
     /// </summary>
     public class LevelExitController : MonoBehaviour
     {
@@ -30,9 +30,9 @@ namespace WAD.Core
         public string hideoutSceneName = "MainMenu";
 
         /// <summary>
-        /// Merkt sich, welche Exits in DIESEM Level bereits ausgeloest haben.
-        /// Vorher war das ein einzelnes globales bool, wodurch der erste
-        /// ausgeloeste Exit alle anderen Exits des Levels dauerhaft deaktiviert hat.
+        /// Tracks which exits have already fired in THIS level.
+        /// Previously, this was a single global bool, so the first triggered exit
+        /// permanently disabled all other exits in the level.
         /// </summary>
         private readonly HashSet<ExitCondition> firedExits = new HashSet<ExitCondition>();
 
@@ -51,8 +51,8 @@ namespace WAD.Core
         }
 
         /// <summary>
-        /// Spielt die Intro-Cutscene und gibt die Exits erst danach frei -
-        /// sonst koennte ein Exit waehrend der Cutscene feuern.
+        /// Plays the intro cutscene and only then arms the exits; otherwise,
+        /// an exit could fire during the cutscene.
         /// </summary>
         private System.Collections.IEnumerator PlayIntroThenArm()
         {
@@ -60,7 +60,7 @@ namespace WAD.Core
             {
                 cutscenePlayer.Play(introCutscene);
 
-                // Warten, bis die Cutscene fertig ist
+                // Wait until the cutscene finishes
                 while (cutscenePlayer.IsPlaying) yield return null;
             }
 
@@ -68,9 +68,9 @@ namespace WAD.Core
         }
 
         /// <summary>
-        /// Setzt den Laufzeit-Zustand aller Exits zurueck. Noetig, weil die
-        /// Bedingungen ScriptableObjects sind und Unity deren Felder im Editor
-        /// ueber Play-Sessions hinweg speichert.
+        /// Resets the runtime state of all exits. This is necessary because
+        /// the conditions are ScriptableObjects and Unity persists their fields
+        /// across Play sessions in the Editor.
         /// </summary>
         private void ResetExitStates()
         {
@@ -135,8 +135,8 @@ namespace WAD.Core
                         TriggerExit(exit);
                     break;
 
-                // ChanceBasedExit wird NICHT hier automatisch geprueft - der wird
-                // manuell von der Interaktion ausgeloest (z.B. "Russisches Roulette"-Trigger-Skript).
+                // ChanceBasedExit is NOT checked automatically here; it is
+                // triggered manually by the interaction (e.g. "Russian Roulette" trigger script).
             }
         }
 
@@ -150,9 +150,9 @@ namespace WAD.Core
         }
 
         /// <summary>
-        /// Fuehrt den Exit aus: erst die Outro-Cutscene (falls gesetzt), dann
-        /// den Run-State, dann - falls konfiguriert - den Szenenwechsel.
-        /// Vorher war der Szenenwechsel nur ein TODO und nichts passierte.
+        /// Executes the exit: first the outro cutscene (if set), then
+        /// the run state, and finally - if configured - the scene transition.
+        /// Previously, the scene transition was only a TODO and nothing happened.
         /// </summary>
         private System.Collections.IEnumerator RunExitSequence(ExitCondition exit)
         {
@@ -175,7 +175,7 @@ namespace WAD.Core
 
             exit.OnTriggered(RunStateManager.Instance);
 
-            // Szenenwechsel nur, wenn ausdruecklich konfiguriert
+            // Change scenes only when explicitly configured
             string target = exit.returnsToHideout ? hideoutSceneName : nextSceneName;
 
             if (!string.IsNullOrEmpty(target))
@@ -183,7 +183,7 @@ namespace WAD.Core
                 if (Application.CanStreamedLevelBeLoaded(target))
                 {
                     UnityEngine.SceneManagement.SceneManager.LoadScene(target);
-                    yield break; // Szenenwechsel beendet diese Coroutine
+                    yield break; // Scene change ends this coroutine
                 }
 
                 Debug.LogError($"[LevelExit] Szene '{target}' ist nicht ladbar - bitte in File > Build Settings aufnehmen. " +

@@ -4,8 +4,8 @@ using UnityEngine;
 namespace WAD.Weapons.Attachments
 {
     /// <summary>
-    /// Liegt auf demselben Objekt wie WeaponController. Verwaltet montierte
-    /// Attachments PRO RAIL und stellt aggregierte Stat-Multiplikatoren bereit.
+    /// Attached to the same object as WeaponController. Manages mounted
+    /// attachments PER RAIL and provides aggregated stat multipliers.
     /// </summary>
     public class WeaponAttachmentManager : MonoBehaviour
     {
@@ -36,7 +36,7 @@ namespace WAD.Weapons.Attachments
                 return false;
             }
 
-            // Waffen-Kompatibilitaet pruefen (falls im Attachment eingeschraenkt)
+            // Check weapon compatibility (if restricted in the attachment)
             if (attachment != null)
             {
                 var weapon = GetComponent<WeaponController>();
@@ -75,9 +75,9 @@ namespace WAD.Weapons.Attachments
 
                 if (attachment.category == AttachmentCategory.Laser)
                 {
-                    // GetComponentInChildren: in manchen Optik/Laser-Prefabs sitzt
-                    // der Controller tiefer als auf der Visual-Wurzel - ein
-                    // Wurzel-Check wuerde ihn uebersehen und duplizieren.
+                    // GetComponentInChildren: in some optic/laser prefabs the controller
+                    // sits deeper than the visual root. A root check would miss it
+                    // and duplicate it.
                     var laser = visual.GetComponentInChildren<LaserAttachmentController>(true);
                     if (laser == null) laser = visual.AddComponent<LaserAttachmentController>();
                     laser.Configure(attachment, GetComponent<WeaponController>(), visual.transform);
@@ -99,10 +99,9 @@ namespace WAD.Weapons.Attachments
         }
 
         /// <summary>
-        /// Entfernt ein Attachment OHNE das Changed-Event auszuloesen.
-        /// Wird intern benutzt, damit ein Wechsel das Event nur EINMAL feuert -
-        /// vorher lief WeaponController.ApplyMagazineTypeOverride zweimal und
-        /// konnte dabei Patronen verlieren.
+        /// Removes an attachment WITHOUT raising the Changed event.
+        /// Used internally so a swap raises the event only ONCE. Previously,
+        /// WeaponController.ApplyMagazineTypeOverride ran twice and could lose rounds.
         /// </summary>
         private void RemoveAttachmentInternal(string railId)
         {
@@ -148,10 +147,9 @@ namespace WAD.Weapons.Attachments
         }
 
         /// <summary>
-        /// Liefert die aktive Hand-Pose (Punkt 1): die Pose des zuerst gefundenen,
-        /// montierten Anbauteils mit 'attachmentPoseOverride'. Falls keines eine
-        /// Pose definiert, wird null geliefert - der Aufrufer faellt dann auf die
-        /// Waffen-Basis-Pose zurueck.
+        /// Returns the active hand pose (item 1): the pose of the first mounted
+        /// attachment with 'attachmentPoseOverride'. If none defines a pose,
+        /// it returns null and the caller falls back to the weapon base pose.
         /// </summary>
         public WeaponHandPose GetHandPoseOverride()
         {
@@ -164,21 +162,21 @@ namespace WAD.Weapons.Attachments
         }
 
         /// <summary>
-        /// Findet den "ADS_AimPoint" der aktuell montierten Optik - auch wenn er
-        /// TIEFER in der Optik-Hierarchie liegt.
+        /// Finds the "ADS_AimPoint" of the currently mounted optic - even if it
+        /// is DEEPER in the optic hierarchy.
         ///
-        /// WICHTIG: Die Optik-Prefabs sind selbst Prefab-Instanzen (z.B. T-1 mit
-        /// Riser). Deren Wurzel-Transform ist beim Instanziieren "stripped",
-        /// wodurch das eigentliche Optik-Modell eine Ebene UNTER dem Visual-Root
-        /// liegt und "ADS_AimPoint" erst in der zweiten Ebene haengt.
-        /// Transform.Find() sucht nur DIREKTE Kinder und lieferte deshalb NULL -
-        /// die Waffe fiel auf die offene Visierung zurueck und man zielte durch
-        /// Kimme/Korn statt durch die Optik.
+        /// IMPORTANT: Optic prefabs are themselves prefab instances (for example, T-1 with
+        /// a riser). Their root transform is "stripped" during instantiation,
+        /// leaving the actual optic model one level below the visual root and placing
+        /// "ADS_AimPoint" on the second level.
+        /// Transform.Find() searches only DIRECT children, so it returned NULL.
+        /// The weapon fell back to the open sight and aiming went through the
+        /// rear/front sights instead of the optic.
         /// </summary>
         public Transform GetOpticAimPoint()
         {
             string opticRailId = FindOpticRailId();
-            if (opticRailId == null) return null; // keine Optik montiert - kein Fehler, einfach kein Aim Point
+            if (opticRailId == null) return null; // no optic mounted - no error, simply no aim point
 
             if (!spawnedVisuals.TryGetValue(opticRailId, out var visual) || visual == null) return null;
 
@@ -186,8 +184,8 @@ namespace WAD.Weapons.Attachments
 
             if (aimPoint == null)
             {
-                // Nur EINMAL loggen - diese Methode laeuft bei aktivem Zielen
-                // jedes Frame (vorher: Konsolen-Flut pro Frame).
+                // Log only ONCE - this method runs every frame while aiming
+                // (previously: console spam each frame).
                 if (!loggedMissingAimPoint)
                 {
                     loggedMissingAimPoint = true;
@@ -205,8 +203,8 @@ namespace WAD.Weapons.Attachments
         }
 
         /// <summary>
-        /// Wurzel des montierten Optik-Modells (dessen Ursprung liegt bei allen Optiken auf der
-        /// Mittellinie der Visierung) oder null, wenn keine Optik montiert ist.
+        /// Root of the mounted optic model (its origin lies on the sight centerline
+        /// for all optics), or null if no optic is mounted.
         /// </summary>
         public Transform GetOpticVisualRoot()
         {
@@ -216,7 +214,7 @@ namespace WAD.Weapons.Attachments
             return spawnedVisuals.TryGetValue(opticRailId, out var visual) && visual != null ? visual.transform : null;
         }
 
-        /// <summary> Rekursive Suche nach einem Kindpunkt (Transform.Find sucht nur direkte Kinder). </summary>
+        /// <summary> Recursive search for a child point (Transform.Find searches only direct children). </summary>
         private static Transform FindDescendant(Transform root, string name)
         {
             if (root == null) return null;

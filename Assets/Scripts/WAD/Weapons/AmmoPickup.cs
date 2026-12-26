@@ -4,10 +4,10 @@ using WAD.Inventory;
 namespace WAD.Weapons
 {
     /// <summary>
-    /// Sammelbare lose Munition (Punkt 9). Beim Aufheben mit 'F' wird die
-    /// Patronenmenge zuerst in die am wenigsten vollen Reserve-Magazine aller
-    /// ausgeruesteten Waffen dieser Kalibergruppe gefuellt; was nicht hineinpasst,
-    /// landet stapelbar im Inventar.
+    /// Collectible loose ammunition (item 9). When picked up with 'F', the
+    /// rounds are first added to the least-full reserve magazines of all
+    /// equipped weapons in this caliber group; anything that does not fit
+    /// goes into the inventory as a stackable item.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class AmmoPickup : MonoBehaviour, IInteractable
@@ -32,17 +32,17 @@ namespace WAD.Weapons
             if (ammoType == null) return;
             if (rounds <= 0) { Destroy(gameObject); return; }
 
-            // 1) Zuert Reserve-Magazine der Kalibergruppe nachfuellen.
+            // 1) Refill reserve magazines of the caliber group first.
             int roundsIntoReserves = AmmoReloadService.FillReserveMagazines(interactor.weaponHolder, ammoType, rounds);
 
-            // 2) Was nicht in Reserve-Magazine passt, stapelt im Rucksack als lose Munition.
+            // 2) Anything that does not fit in reserve magazines is stacked in the backpack as loose ammunition.
             int leftover = rounds - roundsIntoReserves;
             if (leftover > 0 && interactor.inventory != null)
             {
                 interactor.inventory.AddItem(ammoType, leftover);
             }
 
-            // 3) Feedback + aufraeumen.
+            // 3) Feedback and cleanup.
             PickedUp?.Invoke(this);
             Destroy(gameObject);
         }

@@ -5,19 +5,19 @@ using UnityEngine;
 namespace WAD.Weapons
 {
     /// <summary>
-    /// Pro-Bone Hand-Pose fuer eine Waffe oder ein Anbauteil (Punkt 1:
-    /// "Haende bewegen sich mit der Waffe, pro Bone justierbar - je Waffe und
-    /// je Anbauteil").
+    /// Per-bone hand pose for a weapon or attachment (item 1:
+    /// "Hands move with the weapon and can be adjusted per bone - per weapon
+    /// and per attachment").
     ///
-    /// Jede Pose besteht aus zwei Teil-Slots (rechte/linke Hand). Jeder Slot
-    /// referenziert einen Bone-Namen am Waffenmodell (z.B. "R_Hand", "R_forearm",
-    /// "hand_r") und gibt Position + Rotation fuer genau dieses Bone an.
-    /// Fuer modellierte Griff-Slot-Transforms (Weg A) kann stattdessen der
-    /// Slot direkt gesetzt werden (slotBoneName leer + Werte auf den Slot).
+    /// Each pose consists of two sub-slots (right/left hand). Each slot
+    /// references a bone name on the weapon model (for example, "R_Hand",
+    /// "R_forearm", or "hand_r") and provides position and rotation for that bone.
+    /// For modeled grip-slot transforms (approach A), the slot itself can instead
+    /// be used directly (empty slotBoneName and values assigned to the slot).
     ///
-    /// Wird von 'WeaponSO' als 'paraphrase zur Waffe' und von 'AttachmentSO'
-    /// als 'Override' genutzt: ist ein Anbauteil mit Pose montiert, gewinnt
-    /// dessen Pose gegen die Waffen-Basis-Pose.
+    /// Used by 'WeaponSO' as a paraphrase for the weapon and by 'AttachmentSO'
+    /// as an override: when an attachment with a pose is mounted, its pose
+    /// takes precedence over the weapon base pose.
     /// </summary>
     [Serializable]
     public class WeaponHandPose
@@ -45,7 +45,7 @@ namespace WAD.Weapons
         public List<HandBonePose> leftHandBones = new List<HandBonePose>();
 
         /// <summary>
-        /// Liefert die Pose fuer den gegebenen Bone-Namen (oder null).
+        /// Returns the pose for the given bone name (or null).
         /// </summary>
         public HandBonePose GetRightBone(string boneName)
         {

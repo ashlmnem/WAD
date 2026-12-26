@@ -11,14 +11,14 @@ namespace WAD.UI
     }
 
     /// <summary>
-    /// Gleitender Kompassstreifen wie in Arma/Tarkov: Buchstaben bewegen sich
-    /// horizontal je nach Blickrichtung der Kamera. Baue die Marker-Objekte
-    /// (Text "N", "E", "S", "W") selbst im Canvas, das Skript positioniert sie nur.
+    /// Sliding compass strip inspired by Arma/Tarkov: letters move horizontally
+    /// based on the camera's viewing direction. Create the marker objects
+    /// (Text "N", "E", "S", "W") in the canvas yourself; the script only positions them.
     /// </summary>
     public class CompassUI : MonoBehaviour
     {
         [Header("Referenzen")]
-        public Transform playerCameraOrRoot; // Kamera oder Player-Root, je nachdem wovon die Blickrichtung kommt
+        public Transform playerCameraOrRoot; // Camera or Player root, depending on what determines the viewing direction
 
         [Header("Marker (N/E/S/W, ggf. auch NE/SE/SW/NW)")]
         public CompassMarker[] markers;
@@ -45,7 +45,7 @@ namespace WAD.UI
                 pos.x = x;
                 marker.rectTransform.anchoredPosition = pos;
 
-                // Ausserhalb des sichtbaren Bereichs ausblenden (falls kein Mask-Objekt genutzt wird)
+                // Hide outside the visible area (if no mask object is used)
                 bool visible = Mathf.Abs(delta) <= visibleDegreesRange * 0.55f;
                 marker.rectTransform.gameObject.SetActive(visible);
             }

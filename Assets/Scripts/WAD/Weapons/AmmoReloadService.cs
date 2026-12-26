@@ -4,19 +4,18 @@ using UnityEngine;
 namespace WAD.Weapons
 {
     /// <summary>
-    /// Dienst fuer Punkt 9: Munition in Reserve-Magazine nachladen.
+    /// Service for item 9: load ammunition into reserve magazines.
     ///
-    /// 'FillReserveMagazines' verteilt Patronen eines Kalibers auf die am
-    /// wenigsten vollen Reserve-Magazine ALLER ausgeruesteten Waffen, die diesen
-    /// Magazin-/Munitionstyp verwenden. Gibt die verbrauchte Patronenzahl zurueck,
-    /// damit ein Aufrufer den Rest (falls kein Platz mehr frei ist) woanders
-    /// unterbringen kann (z.B. stapelbar im Inventar).
+    /// 'FillReserveMagazines' distributes rounds of a caliber across the least-full
+    /// reserve magazines of ALL equipped weapons that use this magazine/ammunition
+    /// type. It returns the number of rounds consumed so a caller can place the remainder
+    /// elsewhere when no space remains (for example, as a stackable inventory item).
     /// </summary>
     public static class AmmoReloadService
     {
         /// <summary>
-        /// Fuellt die am wenigsten vollen, kompatiblen Reserve-Magazine mit
-        /// 'amount' Patronen. Liefert die tatsaechlich verbrauchten Patronen.
+        /// Fills the least-full compatible reserve magazines with
+        /// 'amount' rounds. Returns the number of rounds actually consumed.
         /// </summary>
         public static int FillReserveMagazines(PlayerWeaponHolder weaponHolder, AmmoTypeSO ammo, int amount)
         {
@@ -38,7 +37,7 @@ namespace WAD.Weapons
 
             int used = amount - remaining;
 
-            // HUD unmittelbar aktualisieren (Munitionsanzeige/Rueckmeldung).
+            // Update the HUD immediately (ammunition display/feedback).
             if (used > 0)
             {
                 foreach (var weapon in weaponHolder.equippedWeapons)
@@ -51,11 +50,11 @@ namespace WAD.Weapons
         }
 
         /// <summary>
-        /// Laedt lose Munition aus dem Inventar in ALLE Magazine der ausgeruesteten
-        /// Waffen, die zu dem Kaliber der Patrone passen - zuerst in das GELADENE
-        /// (aktive) Magazin, danach in die Reserve-Magazine (leerste zuerst).
-        /// Verbraucht genau so viele Patronen, wie tatsaechlich aufgenommen werden
-        /// konnten. Liefert die verbrauchte Anzahl zurueck (0 = nichts geladen).
+        /// Loads loose ammunition from the inventory into ALL magazines of equipped
+        /// weapons that fit the caliber of the round - first into the LOADED
+        /// (active) magazine, then into reserve magazines (emptiest first).
+        /// Consumes exactly as many rounds as can actually be loaded.
+        /// Returns the consumed amount (0 = nothing loaded).
         /// </summary>
         public static int LoadAmmoFromInventory(WAD.Inventory.InventoryManager inventory,
             PlayerWeaponHolder weaponHolder, AmmoTypeSO ammo)
@@ -67,7 +66,7 @@ namespace WAD.Weapons
 
             var targets = new List<Magazine>();
 
-            // 1) GELADENES Magazin zuerst (nur wenn kompatibel & volles Thema des Features).
+            // 1) Loaded magazine first (only when compatible).
             if (weaponHolder.equippedWeapons != null)
             {
                 foreach (var weapon in weaponHolder.equippedWeapons)
@@ -81,7 +80,7 @@ namespace WAD.Weapons
                 }
             }
 
-            // 2) Reserve-Magazine (leerste zuerst).
+            // 2) Reserve magazines (emptiest first).
             targets.AddRange(CollectFillableReserves(weaponHolder.equippedWeapons, ammo));
 
             int requested = Mathf.Min(available, 999);
@@ -99,7 +98,7 @@ namespace WAD.Weapons
             int used = requested - remaining;
             if (used <= 0) return 0;
 
-            // Nur die tatsaechlich verbrauchten Patronen aus dem Inventar ziehen.
+            // Remove only the rounds actually consumed from the inventory.
             inventory.RemoveItem(ammo.ItemId, used);
 
             foreach (var weapon in weaponHolder.equippedWeapons)
@@ -116,9 +115,9 @@ namespace WAD.Weapons
         }
 
         /// <summary>
-        /// Sammelt alle nicht-vollen Reserve-Magazine, deren Typ zum gegebenen
-        /// Kaliber passt, geordnet nach Fuellmenge (wenigste Patronen zuerst),
-        /// damit zuerst die leersten Magazine befuellt werden.
+        /// Collects all non-full reserve magazines whose type matches the given
+        /// caliber, ordered by fill amount (fewest rounds first),
+        /// so the emptiest magazines are filled first.
         /// </summary>
         private static List<Magazine> CollectFillableReserves(IList<WeaponController> weapons, AmmoTypeSO ammo)
         {

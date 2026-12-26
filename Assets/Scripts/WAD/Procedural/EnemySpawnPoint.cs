@@ -3,8 +3,8 @@ using UnityEngine;
 namespace WAD.Enemies
 {
     /// <summary>
-    /// Platziere dieses Skript auf leere Kind-Objekte in Chunk-Prefabs, um
-    /// moegliche Gegner-Spawn-Positionen zu markieren. Analog zu LootSpawnPoint.
+    /// Place this script on empty child objects in chunk prefabs to mark
+    /// possible enemy spawn positions. Analogous to LootSpawnPoint.
     /// </summary>
     public class EnemySpawnPoint : MonoBehaviour
     {

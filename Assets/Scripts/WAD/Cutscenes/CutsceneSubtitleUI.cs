@@ -5,9 +5,9 @@ using TMP_Text = TMPro.TMP_Text;
 namespace WAD.Cutscenes
 {
     /// <summary>
-    /// Zeigt Untertitel/Dialogzeilen fuer Cutscenes an. Unterstuetzt sowohl
-    /// TextMeshPro- als auch klassische UI-Text-Elemente - einfach das passende
-    /// Feld belegen. Alles im Inspector einstellbar.
+    /// Displays subtitle/dialog lines for cutscenes. Supports both
+    /// TextMeshPro and classic UI text elements; simply assign the appropriate
+    /// field. Everything is configurable in the Inspector.
     /// </summary>
     public class CutsceneSubtitleUI : MonoBehaviour
     {
@@ -46,7 +46,7 @@ namespace WAD.Cutscenes
             SetActive(false);
         }
 
-        /// <summary> Zeigt eine Zeile. duration &lt;= 0 = bleibt bis Clear(). </summary>
+        /// <summary> Shows a line. duration &lt;= 0 keeps it visible until Clear(). </summary>
         public void Show(string text, float duration = 0f)
         {
             fullText = text ?? "";
@@ -79,7 +79,7 @@ namespace WAD.Cutscenes
         {
             if (string.IsNullOrEmpty(fullText)) return;
 
-            // Schreibmaschinen-Effekt
+            // Typewriter effect
             if (typewriterSpeed > 0f && GetText().Length < fullText.Length)
             {
                 typewriterTimer += Time.unscaledDeltaTime * typewriterSpeed;
@@ -87,14 +87,14 @@ namespace WAD.Cutscenes
                 SetText(fullText.Substring(0, chars));
             }
 
-            // Auto-Ausblenden
+            // Auto-hide
             if (hideTimer > 0f)
             {
                 hideTimer -= Time.deltaTime;
                 if (hideTimer <= 0f) Clear();
             }
 
-            // Weiches Einblenden
+            // Soft fade-in
             if (canvasGroup != null && canvasGroup.alpha < 1f && fadeDuration > 0f)
             {
                 SetAlpha(Mathf.MoveTowards(canvasGroup.alpha, 1f, Time.deltaTime / fadeDuration));

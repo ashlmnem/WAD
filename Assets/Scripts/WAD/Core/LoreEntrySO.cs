@@ -3,10 +3,10 @@ using UnityEngine;
 namespace WAD.Core
 {
     /// <summary>
-    /// Sammelbarkeit "Lore-Eintrag" (Punkt 8). Ein Eintrag besteht aus Titel,
-    /// lesbarem Text und optionalem Audio. Wird per 'F' als Weltobjekt
-    /// (LoreEntryPickup) eingesammelt und dauerhaft im Run festgehalten
-    /// (LoreManager). Im Editor erstellen via: Assets > Create > WAD > Lore Entry.
+    /// Collectibility for "Lore Entry" (item 8). An entry consists of a title,
+    /// readable text, and optional audio. It is collected from the world object
+    /// (LoreEntryPickup) with 'F' and permanently retained for the run
+    /// (LoreManager). Create in the Editor via: Assets > Create > WAD > Lore Entry.
     /// </summary>
     [CreateAssetMenu(fileName = "LoreEntry_", menuName = "WAD/Lore Entry")]
     public class LoreEntrySO : ScriptableObject

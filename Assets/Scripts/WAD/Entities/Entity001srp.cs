@@ -6,15 +6,14 @@ using WAD.Player;
 namespace WAD.Entities
 {
     /// <summary>
-    /// Entity-001srp: Beim ersten Schuss wird eine Leuchtrakete verschossen
-    /// (ruft Helikopter -> Exit 1 auf Level 1), danach verwandelt sich die
-    /// Waffe selbst: 75% M27-Pistole, 25% "Staccato-9".
+    /// Entity-001srp: the first shot fires a flare
+    /// (calls the helicopter -> Exit 1 on Level 1), after which the
+    /// weapon transforms: 75% M27 pistol, 25% "Staccato-9".
     ///
-    /// WICHTIG: weaponHolder/cameraLook werden NICHT im Prefab manuell
-    /// zugewiesen (geht nicht - Cross-Prefab-Referenz auf Szenen-Objekte ist
-    /// in Unity nicht erlaubt), sondern automatisch von
-    /// PlayerWeaponHolder.PickUpWeapon() ueber AutoWireReferences() gesetzt,
-    /// sobald die Waffe tatsaechlich ausgeruestet wird.
+    /// IMPORTANT: weaponHolder/cameraLook are NOT assigned manually in the prefab
+    /// (cross-prefab references to scene objects are not allowed in Unity).
+    /// PlayerWeaponHolder.PickUpWeapon() assigns them through AutoWireReferences()
+    /// as soon as the weapon is actually equipped.
     /// </summary>
     [RequireComponent(typeof(WeaponController))]
     public class Entity001srp : MonoBehaviour
@@ -50,7 +49,7 @@ namespace WAD.Entities
         [Tooltip("Kleine zufaellige Streuung um den Spawn-Punkt je Gegner.")]
         public float insurgentSpawnSpread = 6f;
 
-        // Werden automatisch von PlayerWeaponHolder.PickUpWeapon() gesetzt - NICHT im Inspector befuellen.
+        // Assigned automatically by PlayerWeaponHolder.PickUpWeapon(); do not populate these in the Inspector.
         private PlayerWeaponHolder weaponHolder;
         private FirstPersonCameraLook cameraLook;
 
@@ -66,9 +65,9 @@ namespace WAD.Entities
         {
             if (weaponController == null) weaponController = GetComponent<WeaponController>();
 
-            // Ohne diese Pruefung wirft OnEnable eine NullReferenceException, wenn
-            // die Komponente ohne WeaponController aktiviert wird; danach bliebe die
-            // Waffe zudem dauerhaft von OnFire abgekoppelt.
+            // Without this check, OnEnable throws a NullReferenceException when
+            // the component is activated without a WeaponController, and the
+            // weapon remains permanently disconnected from OnFire.
             if (weaponController == null)
             {
                 Debug.LogWarning($"[Entity001srp:{gameObject.name}] Kein WeaponController auf demselben Objekt - Entity-Logik ist deaktiviert.");
@@ -84,7 +83,7 @@ namespace WAD.Entities
             if (weaponController != null) weaponController.OnFired -= OnFire;
         }
 
-        /// <summary> Von PlayerWeaponHolder beim Ausruesten aufgerufen - siehe Klassenkommentar. </summary>
+        /// <summary>Called by PlayerWeaponHolder while unequipping; see the class comment.</summary>
         public void AutoWireReferences(PlayerWeaponHolder holder)
         {
             weaponHolder = holder;
@@ -115,10 +114,10 @@ namespace WAD.Entities
                 }
                 catch (System.Exception ex)
                 {
-                    // Abrueckender (aber selten): Ein Ctor-Fehler beim Instantiate darf die
-                    // Flare-Sequenz nicht lautlos killen (sonst landete der Heli sofort und
-                    // die Gegnergruppe spawnete nie). Fehlermeldung mit Wurzelursache zeigen
-                    // und trotzdem weiter versuchen, den Controller zu verdrahten.
+                    // Defensive fallback (rare): an exception from Instantiate must not
+                    // silently abort the flare sequence (otherwise the helicopter would land
+                    // immediately and the enemy group would never spawn). Report the cause
+                    // and continue wiring the controller.
                     Debug.LogError($"[Entity001srp:{gameObject.name}] Instantiate(Heli) fehlgeschlagen: {ex}");
                 }
                 if (heli == null)
@@ -127,9 +126,9 @@ namespace WAD.Entities
                     return;
                 }
 
-                // Abstieg -> Einsteigen -> Flug zum Nord-Exit: Controller sicherstellen
-                // und mit der Exit-Bedingung verdrahten. Der Exit wird erst beim
-                // Ankommen am Ziel markiert (nicht sofort).
+                // Descent -> boarding -> flight to the northern exit: ensure the controller
+                // exists and wire the exit condition. The exit is marked only when the
+                // destination is reached, not immediately.
                 var extraction = heli.GetComponentInChildren<HelicopterExtractionController>();
                 if (extraction == null) extraction = heli.AddComponent<HelicopterExtractionController>();
                 if (extraction != null)
@@ -138,23 +137,23 @@ namespace WAD.Entities
                     if (northExitPoint != null) extraction.northExitPoint = northExitPoint;
                 }
 
-                // Feuerunterstuetzung sicherstellen (parallel zum Abstieg moeglich).
+                // Ensure fire support is present (it can run in parallel with descent).
                 var fireSupport = heli.GetComponentInChildren<HelicopterFireSupport>();
                 if (fireSupport == null) fireSupport = heli.AddComponent<HelicopterFireSupport>();
 
                 Vector3 playerPos = GetPlayerPosition();
                 Transform playerTrans = weaponHolder != null ? weaponHolder.transform : null;
 
-                // Angreifende Death-Insurgency-Gruppe nach kurzer Verzoegerung spawnen;
-                // der Heli darf erst landen, wenn diese Gruppe besiegt ist. Die Spawn-
-                // Koroutine laeuft auf dem Heli (nicht auf dieser Flare-Gun), weil dieses
-                // Objekt direkt danach zerstoert wird (TransformIntoRandomWeapon) und eine
-                // Koroutine auf einem zerstoerten Objekt sofort stirbt - deshalb wuerde die
-                // Gruppe sonst nie erscheinen.
+                // Spawn the attacking Death Insurgency group after a short delay;
+                // the helicopter may land only after the group is defeated. The spawn
+                // coroutine runs on the helicopter (not on this flare gun), because this
+                // object is destroyed immediately afterward by TransformIntoRandomWeapon.
+                // A coroutine on the destroyed object would stop instantly, preventing
+                // the group from ever appearing.
                 if (insurgentCount > 0 && insurgentPrefab != null)
                 {
-                    // Gate sofort sperren (Bodenlandung verhindern), bevor der Heli
-                    // die Landepruefung erreichen kann; besiegt nach Spawn-Zyklus.
+                    // Lock the gate immediately (prevent ground landing) before the
+                    // helicopter reaches its landing check.
                     if (extraction != null)
                     {
                         extraction.landingGateEnabled = true;
@@ -169,18 +168,18 @@ namespace WAD.Entities
                 Debug.LogWarning($"[Entity001srp:{gameObject.name}] 'Helicopter Prefab' ist nicht zugewiesen.");
             }
 
-            // WICHTIG: MarkUsed() wird NICHT mehr hier gerufen - der Heli ruft es
-            // vom Flug-Controller aus, sobald er am Nord-Exit angekommen ist.
+            // IMPORTANT: MarkUsed() is no longer called here. The flight controller
+            // calls it once the helicopter reaches the northern exit.
         }
 
-        /// <summary> Ohne manuell gesetzten Spawn-Punkt: Helikopter erscheint weit im
-        /// SUEDEN (Spieler + southSpawnOffset) - der Spieler wird dort von der
-        /// Insurgentengruppe angegriffen und der Heli fliegt aus dieser Richtung an. </summary>
+        /// <summary>Without a manually assigned spawn point, the helicopter appears far to
+        /// the SOUTH (player plus southSpawnOffset). The insurgent group attacks the
+        /// player there, and the helicopter approaches from that direction.</summary>
         private Vector3 GetFallbackSpawnPosition()
         {
             Vector3 basePos = GetPlayerPosition();
-            // 'Sueden' gem. Szenen-Konvention fliegt der Heli aus +Z (Heli-Controller).
-            // Der Heli erscheint tief ueber dem Boden (fallbackSpawnHeightAboveGround).
+            // 'South' follows the scene convention: the helicopter approaches from +Z (Heli-Controller).
+            // The helicopter appears high above the ground (fallbackSpawnHeightAboveGround).
             return basePos + Vector3.up * fallbackSpawnHeightAboveGround + Vector3.forward * fallbackSpawnDistance;
         }
 
@@ -190,9 +189,9 @@ namespace WAD.Entities
         }
 
         /// <summary>
-        /// Spawnt die Death-Insurgency-Gruppe ~insurgentSpawnDistance vom Spieler,
-        /// zwingt sie zum Angriff und registriert sie im Heli-Controller als
-        /// Lande-Gate sowie in der Feuerunterstuetzung als Zielvorgabe.
+        /// Spawns the Death Insurgency group approximately insurgentSpawnDistance from the player,
+        /// forces it to attack, and registers it with the helicopter controller
+        /// as the landing gate and with fire support as the target override.
         /// </summary>
         private void TransformIntoRandomWeapon()
         {
@@ -216,16 +215,16 @@ namespace WAD.Entities
 
             if (newController == null)
             {
-                // Ohne Ersatz darf die Flare-Gun NICHT zerstoert werden - sonst
-                // bleibt der Spieler ohne Waffe zurueck.
+                // If no replacement exists, the flare gun must NOT be destroyed,
+                // otherwise the player is left without a weapon.
                 Debug.LogError($"[Entity001srp:{gameObject.name}] Result-Prefab hat keinen WeaponController - Transformation abgebrochen.");
                 Destroy(instance);
                 return;
             }
 
-            // Erst die alte Waffe aus den Slots nehmen (sonst zeigt der Slot auf
-            // ein zerstoertes Objekt und belegt dauerhaft einen Platz), dann die
-            // neue aufnehmen, dann das alte Objekt zerstoeren.
+            // First remove the old weapon from the slots (otherwise the slot would
+            // retain a destroyed object and permanently occupy a position), then
+            // equip the new weapon and destroy the old object.
             weaponHolder.RemoveWeapon(GetComponent<WeaponController>());
             weaponHolder.PickUpWeapon(newController);
 

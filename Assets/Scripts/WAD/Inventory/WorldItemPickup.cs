@@ -3,9 +3,9 @@ using UnityEngine;
 namespace WAD.Inventory
 {
     /// <summary>
-    /// Liegt auf jedem aufsammelbaren Loot-Objekt in der Welt (Essen, Munition,
-    /// Entities). Referenziert das zugehoerige SO (EntitySO / AmmoTypeSO / ItemSO)
-    /// ueber das gemeinsame IInventoryItem-Interface.
+    /// Attached to every collectible loot object in the world (food, ammunition,
+    /// entities). References the associated SO (EntitySO / AmmoTypeSO / ItemSO)
+    /// through the shared IInventoryItem interface.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class WorldItemPickup : MonoBehaviour, IInteractable
@@ -14,7 +14,7 @@ namespace WAD.Inventory
         public UnityEngine.Object itemAsset;
         public int quantity = 1;
 
-        /// <summary> Wird kurz vor dem Zerstoeren ausgeloest, wenn der Spieler das Item aufgesammelt hat (z.B. damit Spawner sich das merken koennen). </summary>
+        /// <summary> Triggered shortly before destruction when the player picks up the item (for example, so spawners can remember it). </summary>
         public event System.Action<WorldItemPickup> PickedUp;
 
         public IInventoryItem Item => itemAsset as IInventoryItem;

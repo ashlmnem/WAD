@@ -3,9 +3,9 @@ using UnityEngine;
 namespace WAD.Enemies
 {
     /// <summary>
-    /// Platziere in der Welt (oder in Chunk-Prefabs) an Stellen, die tatsaechlich
-    /// Deckung vor dem offenen Feld bieten (hinter Ruinen, Mauern etc.).
-    /// EnemyCombatAI sucht sich freie CoverPoints zum Herumhuepfen.
+    /// Place in the world (or in chunk prefabs) at locations that genuinely
+    /// provide cover from open terrain (behind ruins, walls, and so on).
+    /// EnemyCombatAI selects free CoverPoints for cover movement.
     /// </summary>
     public class CoverPoint : MonoBehaviour
     {

@@ -11,28 +11,28 @@ using WAD.Weapons;
 namespace WAD.Entities
 {
     /// <summary>
-    /// Regelt den Absturz-/Abhol-/Exit-Flug eines Helikopters, den Entity-001srp
-    /// nach dem Leuchtraketen-Schuss ruft. Neuer Ablauf (Spieler wird NIE
-    /// geparentet - sein Modell/Kamera bleibt unangetastet):
+    /// Controls the arrival, pickup, and exit flight of a helicopter summoned
+    /// by Entity-001srp after the flare shot. The player is NEVER parented;
+    /// the model and camera remain untouched:
     ///
-    ///   FLYING_IN      - Der Heli erscheint weit im SÜDEN (Spawn in Entity001srp)
-    ///                    und fliegt mit `arrivalDelay` Verzoegerung auf den Spieler zu.
-    ///   FIRE_SUPPORT   - Der Heli schwebt hoch ueber dem Spieler und beschiest
-    ///                    die angreifende Death-Insurgency-Gruppe. Er lander NICHT,
-    ///                    solange diese Gruppe nicht restlos besiegt ist.
-    ///   APPROACHING    - Gruppe besiegt: der Heli sinkt auf `approachHeight` herab
-    ///                    (Landungs-Animation/-Ton), ab jetzt kann der Spieler einsteigen.
-    ///   BOARDING       - Sobald der Spieler innerhalb `seatRadius` am Sitzpunkt
-    ///                    steht und F drueckt, wird er versetzt: Bewegung deaktiviert,
-    ///                    jede Frame folgt seine Position dem `seatOffset`/`seatPoint`
-    ///                    (KEIN SetParent - Modell und Kamera bleiben unversehrt).
-    ///   FLYING_TO_EXIT - Der Heli steigt auf `cruiseAltitude`, fliegt zum Zielpunkt
-    ///                    (northExitPoint oder boardPos + flightDirection*distance).
-    ///   ROPE_DESCENT   - Ueber dem Ziel haengt der Heli ein Seil herunter; der
-    ///                    Spieler rutscht daran zum Boden ab.
-    ///   DONE           - Boden erreicht, exitCondition.MarkUsed() ist ausgeloest.
+    ///   FLYING_IN      - The helicopter appears far to the SOUTH (spawn from Entity001srp)
+    ///                    and approaches the player after `arrivalDelay`.
+    ///   FIRE_SUPPORT   - The helicopter hovers above the player and attacks
+    ///                    the attacking Death Insurgency group. It does NOT land
+    ///                    until that group is completely defeated.
+    ///   APPROACHING    - After the group is defeated, the helicopter descends to `approachHeight`
+    ///                    (landing animation/sound); the player may now board.
+    ///   BOARDING       - When the player stands within `seatRadius` of the seat point
+    ///                    and presses F, movement is disabled and position follows
+    ///                    `seatOffset`/`seatPoint` each frame
+    ///                    (NO SetParent - model and camera remain untouched).
+    ///   FLYING_TO_EXIT - The helicopter climbs to `cruiseAltitude` and flies to the target
+    ///                    (northExitPoint or boardPos + flightDirection*distance).
+    ///   ROPE_DESCENT   - Above the target, the helicopter lowers a rope; the
+    ///                    player slides down it to the ground.
+    ///   DONE           - Ground reached and exitCondition.MarkUsed() is triggered.
     ///
-    /// Alle Werte sind im Inspector einstellbar; kein Code noetig.
+    /// All values are configurable in the Inspector; no code is needed.
     /// </summary>
     public class HelicopterExtractionController : MonoBehaviour, IInteractable
     {
@@ -154,17 +154,17 @@ namespace WAD.Entities
         private WeaponController seatedWeapon;
         private bool seatedWeaponWasEquipped;
 
-        // Seil-Dehnung (autostretchRope): intern gecachter Basis-Zustand, damit ein
-        // Elternteil/öffentlicher localScale des Seils nicht beim Messen verfaelscht wird.
+        // Rope stretching (autostretchRope): caches the base state internally so that
+        // a parent or public localScale on the rope does not distort measurement.
         private Vector3 ropeBaseLocalScale = Vector3.one;
         private Vector3 ropeBaseLocalPosition;
         private float ropeBaseLength;
         private bool ropeMeasureDone;
 
-        // Fester Landepunkt (einmal bei Start bestimmt): der Heli naehert sich diesem
-        // Punkt, setzt dort auf und folgt dem Spieler NICHT. Verhindert, dass der Heli
-        // "auf dem Kopf" des Spielers landet und die Kamera/den Spieler mitnimmt.
-        // Landing-Gate-Kampf und Feuerunterstuetzung laufen separat vom Spieler-Punkt.
+        // Fixed landing point (determined once at startup): the helicopter approaches
+        // this point, lands there, and does not follow the player. This prevents the
+        // helicopter from landing directly on the player's head and carrying the camera/player.
+        // Landing-gate combat and fire support remain separate from the player position.
         private Vector3 fixedLandingSpot;
         private bool landingSpotReady;
 
@@ -183,33 +183,32 @@ namespace WAD.Entities
             movementController = player != null ? player.GetComponent<TarkovMovementController>() : null;
             playerController = player != null ? player.GetComponent<CharacterController>() : null;
 
-            // Der Heli wird rein kinematisch/animiert bewegt (transform.position pro
-            // Frame). Seine grossen Deko-Kollider (Rotor laenger als eine Hauswand)
-            // sind KEINE Solid-Bodies - als statische Collider wuerden sie beim
-            // Heli-Collider-Handling:
-            //  - Grosse Child-Collider (Rumpf-Form, Rotor >20m usw.) werden Trigger,
-            //    damit sie nicht beim schnellen kinematischen Bewegen (transform.position)
-            //    mit Terrain/Gebaeuden in den Kontakt-Resolver geraten und den Heli
-            //    zum Vibrieren bringen (= kein Schueteln beim Seil-Abstieg), aber fuer
-            //    Raycasts jederzeit tatsaechlich vorhanden bleiben.
-            //  - Der ROOT-Collider (falls vorhanden) bleibt dagegen FEST (kein Trigger):
-            //    so hat der Heli spuerbar eine Kollision/Masse und der Spieler kann
-            //    nicht durch die wohlige Hueille laufen. Da der Heli KEIN Rigidbody hat,
-            //    ist der Root-Collider statisch und erzeugt kein eigenes Schueteln.)
-            //    Beispiel: Wird der Heli (falls vorhanden) zuletzt auf Trigger gesetzt,
-            //    so wird der Root-Collider danach wieder auf fest zurueckgesetzt.
+            // The helicopter is moved purely kinematically/through animation (transform.position per
+            // frame). Its large decorative colliders (for example, rotors longer than a house wall)
+            // are NOT solid bodies. As static colliders they would interfere with
+            // helicopter collider handling:
+            //  - Large child colliders (fuselage shape, rotors over 20 m, etc.) become triggers,
+            //    preventing them from entering the contact resolver against terrain/buildings
+            //    during fast kinematic movement (transform.position) and causing vibration
+            //    (which would shake the rope descent). They remain available to raycasts.
+            //  - The ROOT collider (if present) remains solid (not a trigger):
+            //    this gives the helicopter detectable collision/mass and prevents the player
+            //    from walking through its outer hull. Since the helicopter has NO Rigidbody,
+            //    the root collider is static and does not create its own vibration.)
+            //    Example: if the helicopter is added to triggers last, the root collider
+            //    is reset to solid afterward.
             var localColliders = GetComponentsInChildren<Collider>();
             for (int i = 0; i < localColliders.Length; i++) localColliders[i].isTrigger = true;
-            // Root-Collider wieder fest machen (diesen hat der Spieler bereits sichtbar):
+            // Restore the root collider to solid (the player can already see this one):
             Collider rootCol = GetComponent<Collider>();
             if (rootCol != null) rootCol.isTrigger = false;
 
             hoverPos = ComputeHoverPosition(transform.position);
             exitPoint = ComputeExitPoint();
 
-            // FESTEN Landepunkt einmal bestimmen: nah am Spieler, aber versetzt nach
-            // vorn ("in Sicht-/Einstiegsrichtung"), auf validem Boden. Der Heli steuert
-            // diesen Punkt an und bleibt dort - er folgt dem Spieler nicht mehr.
+            // Determine the fixed landing point once: close to the player but offset
+            // forward ("in the visible/boarding direction"), on valid ground. The helicopter
+            // approaches this point and stays there instead of following the player.
             ComputeFixedLandingSpot();
 
             if (engineAudioSource != null && engineAudioSource.clip != null) engineAudioSource.Play();
@@ -248,14 +247,14 @@ namespace WAD.Entities
             }
         }
 
-        #region Anflug + Feuerunterstuetzungs-Gate
+        #region Approach + Fire Support Gate
 
         private void TickFlyingIn()
         {
             stateTimer -= Time.deltaTime;
             if (stateTimer > 0f) return;
 
-            // Anflug von Sueden: horizontal auf den Hoverpunkt ueber dem Spieler zu.
+            // Approach from the south: move horizontally toward the hover point above the player.
             if (player == null) player = FindPlayer();
             if (player == null) { hoverPos = ComputeHoverPosition(transform.position); return; }
 
@@ -264,7 +263,7 @@ namespace WAD.Entities
             Vector3 target = new Vector3(hoverPos.x, hoverPos.y, hoverPos.z);
             transform.position = Vector3.MoveTowards(transform.position, target, approachFlySpeed * Time.deltaTime);
 
-            // Flach-Distanz (sqrt-frei) gegen "am Ziel angekommen" pruefen.
+            // Check horizontal distance against "arrived at target" without a square root.
             if (FlatSqrDistance(transform.position, target) < 16f) // 4^2
             {
                 state = ExtractionState.FireSupportHold;
@@ -289,9 +288,9 @@ namespace WAD.Entities
                         Quaternion.LookRotation(lookDirection), 1f - Mathf.Exp(-2f * Time.deltaTime));
             }
 
-            // Schwebt und gibt Feuerunterstuetzung. Landet NICHT, bis die ganze
-            // Insurgenten-Gruppe besiegt ist. Falls keine Gruppe gesetzt ist,
-            // darf er sofort weiter (robust).
+            // Hovers and provides fire support. It does NOT land until the entire
+            // insurgent group is defeated. If no group is assigned,
+            // it proceeds immediately (defensive fallback).
             if (!IsGroupDefeated()) return;
 
             state = ExtractionState.Approaching;
@@ -300,16 +299,16 @@ namespace WAD.Entities
 
         private bool IsGroupDefeated()
         {
-            // Ohne aktives Lande-Gate immer erlaubt (kein Insurgenten-Kampf konfiguriert).
+            // Always allow landing when no landing gate is active (no insurgent combat configured).
             if (!landingGateEnabled) return true;
 
             if (!insurgentSpawnCompleted) return false;
 
             if (insurgentGroup == null) return true;
 
-            // Referenzen auf zugruende gerichtete Gegner bereinigen; solange noch
-            // ein lebender dabei ist, ist das Gate geschlossen. (Zerstoerte Go entfernt,
-            // Getoetete haben CurrentState == Dead.)
+            // Clean up references to assigned enemies; while a living member remains,
+            // the gate stays closed. (Destroyed GameObjects are removed; defeated enemies
+            // have CurrentState == Dead.)
             insurgentGroup.RemoveAll(g => g == null);
             insurgentGroup.RemoveAll(g => g.CurrentState == EnemyState.Dead);
 
@@ -318,11 +317,11 @@ namespace WAD.Entities
 
         #endregion
 
-        #region Landen / Einsteigen (Sitzpunkt, KEIN Parenting)
+        #region Landing / Boarding (Seat Point, NO Parenting)
 
         private void TickApproaching()
         {
-            // Landungs-Animation/-Ton genau einmal ausloesen.
+            // Trigger the landing animation/sound exactly once.
             if (!hasTriggeredLanding)
             {
                 hasTriggeredLanding = true;
@@ -330,7 +329,7 @@ namespace WAD.Entities
                 PlayClip(landingAudioClip);
             }
 
-            // Sinkt auf approachHeight ueber dem Spieler herab.
+            // Descend to approachHeight above the player.
             if (player == null) player = FindPlayer();
             Vector3 target = ComputeApproachPosition();
             transform.position = Vector3.MoveTowards(transform.position, target, descendSpeed * Time.deltaTime);
@@ -344,13 +343,13 @@ namespace WAD.Entities
 
         private void TickBoarding()
         {
-            // Der Heli BLEIBT an seinem festen Landepunkt stehen und folgt dem Spieler
-            // NICHT. Nur sanft nachfuehren, damit er nicht im Boden oder Weg einsinkt.
+            // The helicopter REMAINS at its fixed landing point and does NOT follow the player.
+            // Apply only gentle corrections so it does not sink into the ground or an obstacle.
             if (player != null)
             {
                 Vector3 holdTarget = ComputeApproachPosition();
                 Vector3 smoothTarget = Vector3.Lerp(transform.position, holdTarget, 4f * Time.deltaTime);
-                // Vertikal nicht abrutschen, horizontal auf den Haltepunkt zentrieren.
+                // Do not drift vertically; center horizontally on the hold point.
                 Vector3 flatHold = new Vector3(holdTarget.x, smoothTarget.y, holdTarget.z);
                 transform.position = flatHold;
             }
@@ -361,18 +360,17 @@ namespace WAD.Entities
                 return;
             }
 
-            // Ist der Spieler nah genug bei der Sitz-Stelle -> F-Aufforderung + Einsteigen.
-            // Wichtig: Der Heli WARTET so lange an seinem Landepunkt, bis der Spieler
-            // eingestiegen ist (F). Er fliegt NIE leer davon - das Einsteigen ist der
-            // einzige Weg, den Transfer zu starten. Ohne Sitzkontakt bleibt er einfach
-            // schweben, statt den Spieler stehen zu lassen.
+            // If the player is close enough to the seat position, show the F prompt and allow boarding.
+            // The helicopter WAITS at its landing point until the player boards (F).
+            // It NEVER flies away empty; boarding is the only way to start the transfer.
+            // Without seat contact, it simply keeps hovering instead of abandoning the player.
             if (PlayerNearSeat())
             {
                 if (Input.GetKeyDown(KeyCode.F)) BecomeSeated();
             }
         }
 
-        /// <summary> F-Prompt wird in der OnGUI-Schicht gezeichnet. </summary>
+        /// <summary>The F prompt is rendered by the OnGUI layer.</summary>
         private bool PlayerNearSeat()
         {
             if (player == null) return false;
@@ -387,7 +385,7 @@ namespace WAD.Entities
             if (player == null) player = FindPlayer();
             if (player == null) return;
 
-            // Bewegung blockieren, OHNE den Transform zu reparentieren.
+            // Block movement WITHOUT reparenting the transform.
             if (movementController == null) movementController = player.GetComponent<TarkovMovementController>();
             if (movementController != null) movementController.enabled = false;
             if (playerController == null) playerController = player.GetComponent<CharacterController>();
@@ -401,8 +399,8 @@ namespace WAD.Entities
 
             isSeated = true;
 
-            // Beim Einsteigen geht der Flug los (Exit-Ziel frisch relativ zur
-            // Einstiegsposition setzen, falls kein northExitPoint gesetzt ist).
+            // The flight starts on boarding (recalculate the exit target relative to
+            // the boarding position if northExitPoint is not set).
             exitPoint = ComputeExitPoint();
             Vector3 landingDirection = flightDirection.normalized;
             if (landingDirection.sqrMagnitude < 0.001f) landingDirection = Vector3.forward;
@@ -413,7 +411,7 @@ namespace WAD.Entities
 
         private void ExitSeat()
         {
-            // Spieler wieder frei bewegen (beim Drop-Off oder durch erneutes F).
+            // Restore player movement (at drop-off or when F is pressed again).
             isSeated = false;
             if (movementController != null) movementController.enabled = true;
             if (playerController != null) playerController.enabled = true;
@@ -424,13 +422,13 @@ namespace WAD.Entities
             seatedWeaponWasEquipped = false;
         }
 
-        /// <summary> Laesst den (gesessenen) Spieler jede Frame der Sitz-Stelle folgen - ohne Parenting. </summary>
+        /// <summary>Moves the seated player to follow the seat position every frame without parenting.</summary>
         private void FollowSeatPoint()
         {
             if (player == null) return;
 
             Vector3 seatPos = SeatWorldPosition();
-            // Sanft nachziehen, damit Kamera/Modell nicht ruckeln.
+            // Follow gently so the camera/model do not jitter.
             player.position = Vector3.Lerp(player.position, seatPos, 10f * Time.deltaTime);
             SetGroundContact(player.position);
         }
@@ -447,10 +445,10 @@ namespace WAD.Entities
 
         private void TickFlyingToExit()
         {
-            // Solange der Spieler sitzt, folgt er dem Heli.
+            // While seated, the player follows the helicopter.
             if (isSeated) FollowSeatPoint();
 
-            // 1) Steigen auf Kreuzfahrt-Hoehe.
+            // 1) Climb to cruise altitude.
             if (transform.position.y < cruiseAltitude)
             {
                 float y = Mathf.MoveTowards(transform.position.y, cruiseAltitude, flySpeed * Time.deltaTime);
@@ -460,27 +458,27 @@ namespace WAD.Entities
                 return;
             }
 
-            // Horizontaler Abstand zum Exit (nur X/Z) - einmal pro Frame, sqrt-frei.
+            // Horizontal distance to the exit (X/Z only), calculated once per frame without a square root.
             float hDistSqr = FlatSqrDistance(transform.position, exitPoint);
             float arrivalDistanceSqr = arrivalDistance * arrivalDistance;
 
-            // 2) Solange noch NICHT im Ankunftsradius: horizontal dem Ziel (ueber
-            // dem Exit) naehern. Sobald drin, NICHT mehr weiterfahren - sonst kaempft
-            // die horizontale/y-Kreuzfahrt jeden Frame mit dem Abstiegssetzen unten
-            // (MoveTowards schraubt y Richtung cruiseAltitude, unten zurueck auf
-            // ropeHoverHeight) und der Heli vibriert am Zielpunkt.
+            // 2) While outside the arrival radius, approach the target horizontally
+            // above the exit. Stop once inside it, otherwise horizontal/cruise
+            // movement would fight the descent adjustment every frame
+            // (MoveTowards sets y toward cruiseAltitude while descent resets it to
+            // ropeHoverHeight), causing vibration at the target.
             if (hDistSqr > arrivalDistanceSqr)
             {
                 Vector3 cruiseTarget = new Vector3(exitPoint.x, cruiseAltitude, exitPoint.z);
                 transform.position = Vector3.MoveTowards(transform.position, cruiseTarget, flySpeed * Time.deltaTime);
             }
 
-            // 3) Ueber dem Ziel angekommen: geschmeidig auf ropeHoverHeight ueber dem
-            // Drop-Punkt absenken. Exponentiell glaetten und am Ende exakt fangen
-            // (kein Oszillieren um die +/-1m-Schwelle = kein Schueteln). Die Ziel-Hoehe
-            // wird JEDEN Frame an den echten Boden unter dem Exit gekoppelt (nicht an
-            // den beim Einsteigen gespeicherten exitPoint.y) - so schwebt der Heli
-            // immer ueber realem Terrain und kollidiert nicht mit Hoehenunterschieden.
+            // 3) Once above the target, descend smoothly to ropeHoverHeight above the
+            // drop point. Smooth with an exponential curve and snap exactly at the end
+            // (no oscillation around the ±1 m threshold or shaking). Recalculate target
+            // height against the real ground below the exit every frame (not against
+            // the exitPoint.y saved when boarding), keeping the helicopter above real
+            // terrain and clear of height differences.
             if (hDistSqr <= arrivalDistanceSqr)
             {
                 float groundAtExit = RealGroundY(exitPoint);
@@ -492,8 +490,8 @@ namespace WAD.Entities
                     newY = targetY;
                     pos.y = targetY;
                     transform.position = pos;
-                    // (Der Heli ist hier NUR, wenn der Spieler tatsaechlich sitzt -
-                    // er fliegt nie leer davon. Deshalb direkt zum Seil-Rutsch.)
+                    // The helicopter reaches this state only while the player is seated;
+                    // it never flies away empty, so proceed directly to rope descent.
                     state = ExtractionState.RopeDescent;
                     ExcitingRope();
                     return;
@@ -505,7 +503,7 @@ namespace WAD.Entities
 
         private void ExcitingRope()
         {
-            // Seil herunterhaengen. Der Abstieg beginnt erst nach Interaktion.
+            // Lower the rope. Descent begins only after interaction.
             if (ropeVisual == null)
             {
                 ropeVisual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
@@ -558,16 +556,14 @@ namespace WAD.Entities
             player.position = new Vector3(ropeTop.x, player.position.y, ropeTop.z);
         }
 
-        // Dehnt das Seil so, dass es vom Seil-Pivot (ropeAttachPoint; wenn leer der
-        // Seil-Position selbst) bis zum echten Boden unter dem Drop-Punkt reicht. Die
-        // reale Bodenhoehe wird per Raycast ermittelt, damit das Seil nie ueber einer
-        // Kante/Luecke "in der Luft endet".
+        // Stretches the rope from the rope pivot (ropeAttachPoint, or the rope transform
+        // itself if empty) to the real ground below the drop point. Ground height is
+        // measured with a raycast so the rope never ends in midair over an edge or gap.
         //
-        // Das Seil-Modell ist ein Center-Pivot-Objekt (z.B. Capsule): der
-        // Seilmittelpunkt wird auf (Anschlagpunkt + Boden) / 2 gesetzt und das Seil
-        // entlang der Seilachse genau so viel wie noetig gestreckt. So haengt das
-        // Seil immer exakt oben am Seil-Pivot und unten am Boden, egal wie der
-        // Heli schwebt oder wo das Modell im Prefab steht.
+        // The rope model uses a center pivot (for example, a capsule). Its midpoint is
+        // placed between the attachment point and ground, then stretched along the rope
+        // axis only as much as required. Thus the rope always ends exactly at the pivot
+        // and ground, regardless of helicopter movement or prefab placement.
         private void AutostretchRope()
         {
             if (!autostretchRope || ropeVisual == null) return;
@@ -587,16 +583,16 @@ namespace WAD.Entities
                 ropeMeasureDone = true;
             }
 
-            // Obere Anschlagposition (Seil-Pivot) und echter Boden unter dem Drop-Punkt.
+            // Upper attachment position (rope pivot) and real ground below the drop point.
             Vector3 top = (ropeAttachPoint != null) ? ropeAttachPoint.position : ropeXform.position;
             float groundY = RealGroundY(exitPoint);
             float needed = Mathf.Max(0.2f, top.y - groundY);
 
-            // Seil-Mittelpunkt haengt genau zwischen Anschlagpunkt und Boden.
+            // Rope midpoint sits exactly between attachment point and ground.
             Vector3 mid = new Vector3(top.x, top.y - needed * 0.5f, top.z);
 
-            // Skaliere nur die dominante Komponente der Seilachse um den Faktor
-            // Benoetigt/Basis; die anderen Komponenten bleiben unveraendert.
+            // Scale only the dominant component of the rope axis by needed/base;
+            // leave the other components unchanged.
             Vector3 local = ropeBaseLocalScale;
             float ax = Mathf.Abs(ropeScaleAxis.x);
             float ay = Mathf.Abs(ropeScaleAxis.y);
@@ -629,16 +625,15 @@ namespace WAD.Entities
                 return;
             }
 
-            // Seil waehrend des Rutschens stets bis zum Boden gestreckt halten
-            // (naechtigt bei groesseren Hoehenaenderungen / Nachsetzen).
+            // Keep the rope stretched to the ground throughout the slide
+            // (it may require re-stretching when height changes or movement is corrected).
             if (ropeVisual != null && ropeVisual.activeSelf) AutostretchRope();
 
             if (player == null) player = FindPlayer();
 
-            // Spieler gleitet am Seil hinab: Hoehe interpolieren, horizontal haelt
-            // er dort, wo das Seil haengt (ueber dem Exit-Punkt). Der Bodenzielwert
-            // wird JEDEN Frame per Raycast auf echten Boden ermittelt, damit er nie
-            // durch ein Loch/ueber einer Kante ins Leere rutscht.
+            // Move the player down the rope: interpolate height while keeping the player
+            // horizontally at the rope position (above the exit point). The ground target
+            // is raycast every frame so the player never slides through a hole or off an edge.
             slideTimer += Time.deltaTime;
             float t = Mathf.Clamp01(slideTimer / Mathf.Max(0.1f, slideDuration));
             float groundY = RealGroundY(exitPoint);
@@ -653,7 +648,7 @@ namespace WAD.Entities
 
             if (t >= 1f)
             {
-                // Boden erreicht: aussteigen lassen und Exit freigeben.
+                // Ground reached: let the player exit and unlock the exit.
                 ExitSeat();
                 if (ropeVisual != null) ropeVisual.SetActive(false);
                 state = ExtractionState.PostDropSupport;
@@ -713,16 +708,16 @@ namespace WAD.Entities
 
         private Vector3 ComputeApproachPosition()
         {
-            // FESTER Landepunkt: der Heli steuert einmalig einen Punkt nah (aber NICHT
-            // auf) dem Spieler an und bleibt dort, statt den Spieler zu verfolgen.
-            // Das verhindert, dass die Maschine "auf dem Kopf" des Spielers landet.
+            // FIXED landing point: the helicopter approaches a point close to (but NOT on)
+            // the player once and stays there instead of following the player.
+            // This prevents the aircraft from landing directly on the player's head.
             if (landingSpotReady)
             {
                 Vector3 ground = ProjectToGround(fixedLandingSpot);
                 return ground + Vector3.up * approachHeight;
             }
 
-            // Fallback (falls Start() noch nicht lief): fester Punkt sofort bestimmen.
+            // Fallback (if Start() has not run yet): determine the fixed point immediately.
             ComputeFixedLandingSpot();
             if (landingSpotReady)
             {
@@ -733,9 +728,9 @@ namespace WAD.Entities
             return transform.position;
         }
 
-        /// <summary> Quadrierte horizontale (X/Z) Distanz zwischen zwei Punkten -
-        /// sqrt-frei, fuer Distanzvergleiche in heissen Flug-Loops (spart eine
-        /// Floating-Point-Wurzel pro Frame im kritischen Heli-Flugzustand). </summary>
+        /// <summary>Squared horizontal (X/Z) distance between two points.
+        /// Uses no square root for distance comparisons in flight loops, saving one
+        /// floating-point root per frame in the critical helicopter flight state.</summary>
         private float FlatSqrDistance(Vector3 a, Vector3 b)
         {
             float dx = a.x - b.x;
@@ -743,27 +738,27 @@ namespace WAD.Entities
             return dx * dx + dz * dz;
         }
 
-        /// <summary> Bestimmt den festen Landepunkt EINMAL: nahe am Spieler, aber um
-        /// landingOffset in Anflugrichtung (vom Sueden) versetzt, auf validem Boden.
-        /// So landet der Heli 'neben' dem Spieler, nicht auf ihm. </summary>
+        /// <summary>Determines the fixed landing point once: close to the player but
+        /// offset by landingOffset in the approach direction (from the south), on valid
+        /// ground. The helicopter lands beside the player, not on them.</summary>
         private void ComputeFixedLandingSpot()
         {
             Vector3 basePos = player != null ? player.position : transform.position;
             Vector3 ground = ProjectToGround(basePos);
 
-            // Anflugrichtung = Richtung, aus der der Heli kommt (suedlich, +flightDirection).
-            // Landepunkt liegt VOR dem Spieler in dieser Richtung, damit die Tuer/der
-            // Sitzplan vom Spieler aus erreichbar bleibt.
+            // Approach direction is the direction from which the helicopter arrives (south, +flightDirection).
+            // The landing point is placed ahead of the player in that direction so the door/seating
+            // area remains accessible to the player.
             Vector3 dir = flightDirection.normalized;
             if (dir.sqrMagnitude < 0.001f) dir = Vector3.forward;
 
-            // Auf den Boden projizieren, damit der Punkt wirklich am Boden liegt.
+            // Project onto the ground so the point is actually at ground level.
             Vector3 spot = ground + dir * Mathf.Max(0f, landingOffset);
             fixedLandingSpot = ProjectToGround(spot);
             landingSpotReady = true;
         }
 
-        /// <summary> Hoverpunkt in Feuerunterstuetzungs-Hoehe ueber einem Bodenpunkt. </summary>
+        /// <summary>Hover point at fire-support altitude above a ground position.</summary>
         private Vector3 ComputeHoverPosition(Vector3 worldPos)
         {
             Vector3 ground = ProjectToGround(worldPos);
@@ -784,8 +779,8 @@ namespace WAD.Entities
             return approx;
         }
 
-        /// <summary> Ermittelt die echte Bodenhoehe an einer Stelle (Raycast nach unten).
-        /// Liefert approx.y, wenn kein Boden gefunden wird - nie tiefer als der Spieler. </summary>
+        /// <summary>Gets the real ground height at a position (downward raycast).
+        /// Returns approx.y when no ground is found, never lower than the player.</summary>
         private float RealGroundY(Vector3 approx)
         {
             if (Physics.Raycast(approx, Vector3.down, out RaycastHit hit, 400f, ~0, QueryTriggerInteraction.Ignore))
@@ -793,15 +788,14 @@ namespace WAD.Entities
             return approx.y;
         }
 
-        /// <summary> HLT den Spieler waagerecht am Boden (verhindert, dass er beim
-        /// Seil/Folgen in die Luft kippt oder durch den Boden faellt), indem er den
-        /// Spieler IMMER auf echten Boden (bzw. seine Hoehe, wenn kein Boden da ist)
-        /// positioniert. </summary>
+        /// <summary>Keeps the player level on the ground (preventing the player from
+        /// lifting into the air or falling through the ground while sliding or following),
+        /// placing the player on real ground (or retaining its height if no ground is found).</summary>
         private void SetGroundContact(Vector3 prepared)
         {
             if (player == null) return;
 
-            // Erst nahen Boden (1.2m) suchen - dann sanft aufsetzen.
+            // Search for nearby ground (1.2 m) first, then land gently.
             if (Physics.Raycast(prepared + Vector3.up * 0.5f, Vector3.down, out RaycastHit nearHit,
                                 1.2f, ~0, QueryTriggerInteraction.Ignore))
             {
@@ -812,11 +806,11 @@ namespace WAD.Entities
                 }
             }
 
-            // Kein Boden in 1.2m: nur dann? Nein - der Spieler darf NIEMALS fallen.
-            // Der Character Controller bleibt eingeschaltet, solange wir nur horizontal
-            // und mit echtem Boden arbeiten. Ohne Boden schwebt er am Sitzpunkt weiter
-            // (gehoert zum "Sitzen"); erst beim Aussteigen setzt TickRopeDescent ihn
-            // auf RealGroundY. Hier nichts Aendern, damit kein Absacken entsteht.
+            // No ground within 1.2 m: the player must NEVER fall.
+            // The CharacterController remains enabled while we only move horizontally
+            // and use real ground. With no ground, keep the player at the seat position
+            // (boarding state); TickRopeDescent sets it to RealGroundY only when exiting.
+            // Do not change this behavior, avoiding unwanted sinking.
         }
 
         private Transform FindPlayer()
@@ -825,12 +819,12 @@ namespace WAD.Entities
             return movement != null ? movement.transform : null;
         }
 
-        // Wiederverwendeter Puffer fuer die Spawn-Erreichbarkeits-Pruefung
-        // (NavMesh.CalculatePath). Vermeidet Allokation pro Kandidaten/Frame.
-        // NICHT als Feld-Initialisierer anlegen: der NavMeshPath-Konstruktor ruft
-        // Unity-API (InitializeNavMeshPath), das in einer MonoBehaviour-Ctor-/
-        // Feld-Initialisierung verboten ist ("UnityException") und den Heli beim
-        // Instantiate kaputt macht. Initialisierung erfolgt stattdessen in Awake().
+        // Reusable buffer for spawn reachability checks
+        // (NavMesh.CalculatePath). Prevents allocation per candidate/frame.
+        // Do NOT create it as a field initializer: the NavMeshPath constructor calls
+        // Unity API (InitializeNavMeshPath), which is forbidden in a MonoBehaviour
+        // constructor or field initializer ("UnityException") and could break the
+        // helicopter on instantiation. Initialize it in Awake() instead.
         private NavMeshPath spawnCheckPath;
 
         private void Awake()
@@ -838,11 +832,11 @@ namespace WAD.Entities
             spawnCheckPath = new NavMeshPath();
         }
 
-        /// <summary> Spawnt die angreifende Death-Insurgency-Gruppe nach kurzer
-        /// Verzoegerung und registriert sie als Lande-Gate (insurgentGroup) sowie
-        /// als Feuerunterstuetzungs-Ziel. Wird von Entity001srp aufgerufen und
-        /// laeuft HIER (auf dem Heli), damit die Gruppe ueberlebt, selbst wenn die
-        /// Flare-Gun. das ruft, sofort zerstoert wird. Siehe Aufrufer. </summary>
+        /// <summary>Spawns the attacking Death Insurgency group after a short
+        /// delay and registers it as the landing gate (insurgentGroup) and
+        /// fire-support target. Called by Entity001srp and run here on the helicopter,
+        /// so the group survives even if the flare gun that called it is destroyed
+        /// immediately afterward. See the caller.</summary>
         public void StartInsurgentGroupSpawn(GameObject prefab, int count, Vector3 center,
             Transform playerTrans, float spawnDistance, float spread, float delay,
             HelicopterFireSupport fireSupport)
@@ -865,28 +859,27 @@ namespace WAD.Entities
             }
             if (delay > 0f) yield return new WaitForSeconds(delay);
 
-            // Defensive: der NavMesh-Puffer darf nie fehlen, sonst wirft jede
-            // Erreichbarkeitspruefung eine NRE und die Gruppe spat - nie.
+            // Defensive check: the NavMesh buffer must exist, otherwise every
+            // reachability check throws an NRE and the group fails to spawn.
             if (spawnCheckPath == null) spawnCheckPath = new NavMeshPath();
 
-            // Jeder Gegner MUSS auf gangbarem, erreichbarem Terrain spawnen:
-            // laegt der Rohe-Pos 'center + forward*spawnDistance' z.B. in einem
-            // Haus, ist sein NavMeshAgent nicht auf dem Mesh (oder er ist vom
-            // Spieler aus nicht erreichbar) und jede SetDestination scheitert -
-            // der Gegner steht dann fuer immer still und keiner kann durch die
-            // Waende hindurchschiessen. Deshalb zuerst eine gueltige Position
-            // suchen (NavMesh + freie Luft + Weg zum Spieler).
+            // Every enemy MUST spawn on reachable, walkable terrain:
+            // if rawPos ('center + forward*spawnDistance') lies inside a house,
+            // its NavMeshAgent may not be on the mesh (or it may be unreachable from
+            // the player), so SetDestination fails. The enemy then stands forever
+            // and cannot be engaged through walls. First find a valid position
+            // (NavMesh + open air + path to the player).
             var group = new List<EnemyController>(count);
             Transform playerFind = FindPlayer();
             Vector3 playerPos = playerTrans != null
                 ? playerTrans.position
                 : (playerFind != null ? playerFind.position : center);
 
-            // Freie-Luft-Pruefung gilt nur, wenn der SPIELER selbst unter freiem
-            // Himmel steht. Steht er in einem Haus, waere die Decke ueber jedem
-            // Kandidaten in seiner Nahe - alle Kandidaten wuerden abgelehnt und
-            // die Rohe-Pos (mglw. im Haus) wuerde als Fallback genommen. Dafur
-            // reichen dann NavMesh + kompletter Weg zum Spieler.
+            // Apply the open-air check only when the PLAYER is under open sky.
+            // If the player is inside a house, a ceiling would cover every nearby
+            // candidate and reject all of them, potentially falling back to the raw
+            // position (possibly inside the house). In that case NavMesh plus a complete
+            // path to the player is sufficient.
             bool playerHasOpenSky = !Physics.Raycast(
                 playerPos + Vector3.up * 0.5f, Vector3.up, 25f, -1);
 
@@ -894,15 +887,14 @@ namespace WAD.Entities
             {
                 Vector3 offset = Random.insideUnitSphere * spread;
                 offset.y = 0f;
-                // Muss-Mindestabstand zum Spieler: die Gruppe soll erkennbar WEIT weg
-                // erscheinen (Spawn-Ring), nicht direkt an der Flare-Position loslegen.
-                // spawnDistance wird deshalb nie unterschritten, nur bei Bedarf minimal
-                // grosszuegig nach aussen erweitert.
+                // Required minimum distance from the player: the group should appear clearly
+                // outside the spawn ring, not directly at the flare position.
+                // spawnDistance is never reduced and is expanded only if needed.
                 float effectiveDistance = Mathf.Max(1f, spawnDistance);
                 Vector3 rawPos = center + Vector3.forward * effectiveDistance + offset;
 
-                // NavMesh/Reachability-Fallback darf den Spawn NIE auf den Spieler
-                // zurueckziehen. MinDist ist eine untere Harte-Grenze zum Spieler.
+                // The NavMesh/reachability fallback must NEVER pull the spawn back toward
+                // the player. MinDist is a hard minimum distance.
                 float minRing = effectiveDistance * 0.85f;
                 Vector3 spawnPos = FindNavMeshSpawnPosition(rawPos, center, playerPos,
                     effectiveDistance, spread, playerHasOpenSky);
@@ -913,9 +905,9 @@ namespace WAD.Entities
                 if (!float.IsFinite(spawnPos.x) || !float.IsFinite(spawnPos.y) || !float.IsFinite(spawnPos.z))
                     continue;
 
-                // Letzte Verteidigung: auch wenn der Fallback eine Position liefert,
-                // zu nah am Spieler (Halbkreis/Spielfehler) wird die Distanz hart nach
-                // aussen gedraengt - hier steht der Player niemals IN der Gruppe.
+                // Final defense: even if the fallback returns a position too close to
+                // the player (half-circle or sampling error), push it outward so the
+                // player never appears inside the group.
                 if (playerPos.y > -9000f)
                 {
                     Vector3 fromPlayer = spawnPos - playerPos;
@@ -924,7 +916,7 @@ namespace WAD.Entities
                     if (pr < minRing && pr > 0.0001f)
                     {
                         spawnPos = playerPos + fromPlayer * (minRing / pr);
-                        // XZ ist jetzt der richtige Ring; Y per NavMesh auf den Boden.
+                        // XZ now has the correct ring; project Y onto the NavMesh ground.
                         if (NavMesh.SamplePosition(spawnPos, out NavMeshHit groundHit, 20f, NavMesh.AllAreas))
                             spawnPos = groundHit.position;
                     }
@@ -948,14 +940,13 @@ namespace WAD.Entities
         }
 
         /// <summary>
-        /// Findet eine gueltige Insurgenten-Spawn-Position. Eine Position gilt nur,
-        /// wenn sie (a) auf dem NavMesh liegt, (b) unter freiem Himmel ist (keine
-        /// Wand/Wanne ueber dem Kopf) und (c) einen kompletten NavMesh-Weg zum
-        /// Spieler hat - sonst wuerde der Gegner in einem Haus stehen und weder
-        /// losruesten koennen, noch k o n n t e man ihn durch die Waende nicht
-        /// erreichen. Suche: erst die Wunsch-Rohe-Pos, danach konzentrische
-        /// Spiralen vom Spawn-Ring nach innen. Fallback: Rohe-Pos (besser spawnen
-        /// als nie).
+        /// Finds a valid insurgent spawn position. A position is valid only if
+        /// (a) it lies on the NavMesh, (b) it is under open sky (no wall or ceiling
+        /// above), and (c) it has a complete NavMesh path to the player.
+        /// Otherwise the enemy could remain inside a house and be impossible to
+        /// reach through walls. Search the preferred raw position first, then
+        /// concentric spirals inward from the spawn ring. Fall back to the raw
+        /// position rather than spawning nowhere.
         /// </summary>
         private Vector3 FindNavMeshSpawnPosition(Vector3 rawPos, Vector3 spawnCenter, Vector3 playerPos,
             float spawnDistance, float spread, bool playerHasOpenSky)
@@ -964,11 +955,11 @@ namespace WAD.Entities
             if (AcceptSpawnCandidate(candidate, playerPos, spread, playerHasOpenSky))
                 return candidate;
 
-            // Spirale: AUSSEN auf/knapp ausserhalb des Spawn-Rings suchen. Die Gruppe
-            // soll erkennbar WEIT vom Spieler stehen (Spawn-Ring), und nie nach innen
-            // auf den Spieler zusammenziehen. Deshalb: kleinster Radius ist die volle
-            // Spawn-Distanz, immer Richtung AUSSEN erweitert. (Alt: Radien sanken auf
-            // 0.3x = ~30 m -> die Gruppe erschien direkt "an der Flare-Position".)
+            // Spiral: search outside or just beyond the spawn ring. The group
+            // must remain clearly far from the player and never pull inward toward
+            // the player. The smallest radius is the full spawn distance, then expand
+            // outward only. (Earlier radii dropped to 0.3x = ~30 m, placing the group
+            // directly at the flare position.)
             float[] radii = {
                 spawnDistance,
                 spawnDistance * 1.15f,
@@ -1012,19 +1003,19 @@ namespace WAD.Entities
             return Vector3.negativeInfinity;
         }
 
-        /// <summary> True, wenn die Position gangbar, unter freiem Himmel und zum
-        /// Spieler erreichbar ist. </summary>
+        /// <summary>True if the position is walkable, under open sky, and reachable
+        /// from the player.</summary>
         private bool AcceptSpawnCandidate(Vector3 candidate, Vector3 playerPos, float spread,
             bool playerHasOpenSky)
         {
-            // (a) Auf dem NavMesh sein (naechsten Punkt nehmen).
+            // (a) Be on the NavMesh (sample the nearest point).
             if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, spread, NavMesh.AllAreas))
                 return false;
 
-            // (b) Freie Luft ueber dem Kopf - schliesst Spawns in geschlossenen
-            // Hausern/Decken aus. NUR wenn der Spieler selbst unter freiem Himmel
-            // steht (sonst waere die Decke ueber ALLEN Kandidaten und alle wuerden
-            // abgelehnt -> Fallback in die Waende). -1 = alle Layer pruefen.
+            // (b) Keep open air above the candidate, preventing spawns inside
+            // enclosed houses or under ceilings. Apply this only when the player
+            // is themselves under open sky (otherwise every candidate could be under
+            // a ceiling and rejected). -1 checks every layer.
             if (playerHasOpenSky)
             {
                 Vector3 probe = hit.position + Vector3.up * 0.5f;
@@ -1032,10 +1023,10 @@ namespace WAD.Entities
                     return false;
             }
 
-            // (c) Kompletter Weg zum Spieler - schliesst abgebaute/geschlossene
-            // Gebiete aus, in die der Agent nie hineinfindet.
-            // Defensive Null-Prüfung: wird Awake() aus irgendeinem Grund noch nicht
-            // ausgeführt, nie gegen einen leeren Puffer rechnen (sonst NRE).
+            // (c) Require a complete path to the player, excluding disconnected or
+            // enclosed areas the agent could never enter.
+            // Defensive null check: if Awake() has not initialized the buffer for
+            // some reason, do not calculate against an empty buffer (it would throw an NRE).
             if (spawnCheckPath == null) spawnCheckPath = new NavMeshPath();
             NavMesh.CalculatePath(hit.position, playerPos, NavMesh.AllAreas, spawnCheckPath);
             return spawnCheckPath.status == NavMeshPathStatus.PathComplete;

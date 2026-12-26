@@ -7,11 +7,11 @@ using UnityEngine;
 
 namespace Cheats
 {
-    // WICHTIG: isFallback=true auf MonoBehaviour (nicht Object). Mit
-    // typeof(Object), isFallback:false beansprucht dieser Editor den Inspector
-    // von ALLEN Objekten im Projekt (sogar Assets). Als Fallback auf MonoBehaviour
-    // gilt er nur dort, wo kein spezifischerer Editor existiert, und fuegt dann
-    // die [EditorButton]-Buttons hinzu.
+    // IMPORTANT: isFallback=true applies to MonoBehaviour (not Object). With
+    // typeof(Object), isFallback:false, this editor claims the Inspector
+    // for ALL objects in the project (including assets). As a MonoBehaviour fallback,
+    // it applies only where no more specific editor exists and then adds
+    // the [EditorButton] buttons.
     [CustomEditor(typeof(MonoBehaviour), true, isFallback = true)]
     [CanEditMultipleObjects]
     public class ButtonEditor : Editor

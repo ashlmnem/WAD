@@ -8,7 +8,7 @@ using WAD.Weapons;
 namespace WAD.Inventory.UI
 {
     /// <summary>
-    /// NEUBAU (v2). Zeigt InventoryManager.stacks als Liste an. Toggle per Tab.
+    /// Reconstruction (v2). Displays InventoryManager.stacks as a list. Toggle with Tab.
     /// </summary>
     public class InventoryUIController : MonoBehaviour
     {
@@ -33,19 +33,20 @@ namespace WAD.Inventory.UI
         private bool isOpen;
 
         /// <summary>
-        /// True, solange irgendein Inventar-Panel offen ist. WeaponController
-        /// blockiert damit Schiessen/Zielen/Nachladen, waehrend der Spieler im
-        /// Inventar klickt - vorher feuerte ein Klick auf einen Slot einen Schuss.
+        /// True while any inventory panel is open. This lets WeaponController
+        /// block firing, aiming, and reloading while the player is clicking in
+        /// the inventory; previously, clicking a slot fired a shot.
         /// </summary>
         public static bool IsOpen { get; private set; }
 
         private bool isDuplicate;
 
         /// <summary>
-        /// Dasselbe Skript liegt im Canvas-Prefab UND (als Altlast) auf dem Spieler-Prefab. Beide
-        /// bedienten dieselben Panels; die Spieler-Kopie hatte in der ShootingRange zudem einen
-        /// ungueltigen 'Slot Prefab'-Verweis (Warnung "Slot Prefab ist nicht zugewiesen") und blieb
-        /// ohne Slots. Es gibt jetzt genau EINE aktive Instanz: bevorzugt die, die in einem Canvas liegt.
+        /// The same script was attached to the canvas prefab and, as a legacy remnant,
+        /// to the player prefab. Both controlled the same panels; the player copy also
+        /// had an invalid 'Slot Prefab' reference in the shooting range (warning:
+        /// "Slot Prefab is not assigned") and remained without slots. There is now
+        /// exactly one active instance, preferably one attached to a canvas.
         /// </summary>
         private void Awake()
         {
@@ -58,8 +59,8 @@ namespace WAD.Inventory.UI
                 if (winner == null || IsPreferredOver(candidate, winner)) winner = candidate;
             }
 
-            // Alle anderen Instanzen ausmustern - auch solche, die schon laenger laufen
-            // (z.B. wenn das Canvas erst nach dem Spieler erzeugt wird).
+            // Retire all other instances, including ones that have already been running
+            // (for example, if the canvas is created after the player).
             foreach (var candidate in all)
             {
                 if (candidate != winner) candidate.RetireAsDuplicate();
@@ -71,7 +72,7 @@ namespace WAD.Inventory.UI
             if (isDuplicate) return;
 
             isDuplicate = true;
-            enabled = false; // verhindert Start/Update
+            enabled = false; // Prevents Start/Update
             Destroy(this);
         }
 
@@ -101,12 +102,11 @@ namespace WAD.Inventory.UI
 
             SetOpen(false);
 
-            // Erster Frame: das Inventar MUSS zu sein. 'SetOpen(false)' kehrt frueh
-            // zurueck, wenn isOpen bereits false ist - dann bliebe das Panel in seiner
-            // Prefab-Sichtbarkeit (manchmal aktiv) und das Inventar waere trotzdem beim
-            // Spawn offen (und der erste Tab wuerde nur scheinbar nichts tun, zwei Tabs
-            // erst schliessen). Daher hier die Sichtbarkeit + den UI-Gate-Zustand hart
-            // auf "zu" setzen.
+            // First frame: the inventory MUST be closed. 'SetOpen(false)' returns early
+            // if isOpen is already false, which would leave the panel in its prefab
+            // visibility (sometimes active) and the inventory open at spawn (and the
+            // first Tab press would appear to do nothing, requiring two Tab presses to
+            // close it). Therefore, force both visibility and the UI gate to "closed" here.
             UiPanelVisibility.Set(panelRoot, false, this);
             if (!isOpen)
             {
@@ -118,9 +118,9 @@ namespace WAD.Inventory.UI
         }
 
         /// <summary>
-        /// Die UI liegt im Canvas-Prefab, der InventoryManager aber auf dem Spieler.
-        /// Diese Referenz kann deshalb nicht im Prefab gespeichert werden; ohne
-        /// diesen Fallback blieb 'inventory' null und es wurde nie ein Slot erzeugt.
+        /// The UI is in the canvas prefab, while the InventoryManager is on the player.
+        /// This reference therefore cannot be stored in the prefab; without this
+        /// fallback, 'inventory' remained null and no slot was ever created.
         /// </summary>
         private void ResolveMissingReferences()
         {
@@ -147,8 +147,8 @@ namespace WAD.Inventory.UI
         {
             if (inventory != null) inventory.OnInventoryChanged -= RebuildSlots;
 
-            // Nicht "IsOpen = false" pauschal, sondern nur den eigenen Beitrag
-            // zuruecknehmen (es koennte mehr als ein Panel geben).
+            // Do not set "IsOpen = false" globally; remove only this panel's own
+            // contribution (there may be more than one panel).
             if (isOpen)
             {
                 isOpen = false;
@@ -172,8 +172,9 @@ namespace WAD.Inventory.UI
             if (open) WAD.Player.PlayerControlGate.Push();
             else WAD.Player.PlayerControlGate.Pop();
 
-            // Sitzt dieses Skript selbst auf dem Panel, darf das Panel nicht per SetActive(false)
-            // deaktiviert werden - sonst laeuft Update() nie wieder und Tab oeffnet nichts mehr.
+            // If this script is attached to the panel itself, the panel must not be
+            // disabled with SetActive(false); otherwise Update() would never run again
+            // and Tab would no longer open it.
             UiPanelVisibility.Set(panelRoot, open, this);
 
             Cursor.lockState = open ? CursorLockMode.None : CursorLockMode.Locked;
@@ -195,11 +196,10 @@ namespace WAD.Inventory.UI
 
         private void HandleSlotClicked(string itemId)
         {
-            // Lose Munition aus dem Inventar in die Magazine einer passenden
-            // ausgeruesteten Waffe laden (gleiches Kaliber). Dazu den Inventar-
-            // Stack nach dem Ammo-Typ suchen und via AmmoReloadService in das
-            // geladene + Reserve-Magazin verlagern. Nur Laden, wenn wir eine
-            // Waffe mit passendem Magazin haben UND aufnehmbare Patronen.
+            // Load loose ammunition from the inventory into the magazines of a compatible
+            // equipped weapon (same caliber). Find the inventory stack by ammunition type
+            // and transfer it through AmmoReloadService to loaded and reserve magazines.
+            // Load only if there is a weapon with a compatible magazine and available ammunition.
             if (inventory != null && weaponHolder != null)
             {
                 var stack = inventory.stacks.Find(s => s.Item != null && s.Item.ItemId == itemId);
@@ -214,6 +214,16 @@ namespace WAD.Inventory.UI
                     ShowStatus($"Keine Waffe mit Kaliber '{ammo.displayName}' vorhanden oder Magazine voll.");
                     return;
                 }
+            }
+
+            var cassetteStack = inventory != null
+                ? inventory.stacks.Find(s => s.Item != null && s.Item.ItemId == itemId)
+                : null;
+            if (cassetteStack?.itemAsset is WAD.Radio.MusicCassetteSO cassette && weaponHolder != null)
+            {
+                weaponHolder.EquipCassette(cassette);
+                ShowStatus("Cassette in Slot 3 eingelegt.");
+                return;
             }
 
             inventory?.UseItem(itemId);

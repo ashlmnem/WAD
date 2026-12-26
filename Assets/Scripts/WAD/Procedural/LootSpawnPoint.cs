@@ -3,8 +3,8 @@ using UnityEngine;
 namespace WAD.Procedural
 {
     /// <summary>
-    /// Platziere dieses Skript auf leere Kind-Objekte in deinen Chunk-Prefabs,
-    /// um moegliche Loot-Spawn-Positionen zu markieren. LootSpawner sucht danach.
+    /// Place this script on empty child objects in your chunk prefabs
+    /// to mark possible loot spawn positions. LootSpawner searches for these.
     /// </summary>
     public class LootSpawnPoint : MonoBehaviour
     {

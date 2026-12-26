@@ -3,10 +3,10 @@ using UnityEngine;
 namespace WAD.Weapons.Casings
 {
     /// <summary>
-    /// Liegt auf demselben Objekt wie WeaponController. Wirft bei jedem Schuss
-    /// eine physisch simulierte Huelse aus dem Auswurfschacht aus - Modell
-    /// kommt aus AmmoTypeSO.casingPrefab, passt sich also automatisch dem
-    /// geladenen Kaliber an (9mm-Huelse sieht anders aus als .308 etc.).
+    /// Attached to the same object as WeaponController. Ejects a physically
+    /// simulated shell casing through the ejection port with every shot.
+    /// The model comes from AmmoTypeSO.casingPrefab and automatically matches
+    /// the loaded caliber (a 9mm casing looks different from .308, etc.).
     /// </summary>
     public class ShellCasingEjector : MonoBehaviour
     {
@@ -26,14 +26,14 @@ namespace WAD.Weapons.Casings
         [Header("Aufraeumen")]
         public float destroyAfterSeconds = 10f;
 
-        // Alle Collider des Spielers (CharacterController, Hitboxen ...): fliegende Huelsen ignorieren sie
+        // All player colliders (CharacterController, hitboxes, etc.): flying casings ignore them
         private Collider[] playerColliders;
 
         private Collider[] GetPlayerColliders()
         {
             if (playerColliders != null && playerColliders.Length > 0 && playerColliders[0] != null) return playerColliders;
 
-            // Die Waffe haengt unter dem Spieler: der CharacterController markiert die Spieler-Wurzel
+            // The weapon hangs below the player: the CharacterController marks the player root
             var controller = GetComponentInParent<CharacterController>();
             if (controller == null) controller = FindFirstObjectByType<CharacterController>();
 
@@ -44,7 +44,7 @@ namespace WAD.Weapons.Casings
             return playerColliders;
         }
 
-        /// <summary> Von WeaponController nach jedem Schuss aufgerufen. </summary>
+        /// <summary> Called by WeaponController after every shot. </summary>
         public void EjectCasing(GameObject casingPrefab)
         {
             if (casingPrefab == null || ejectionPort == null) return;
@@ -54,7 +54,7 @@ namespace WAD.Weapons.Casings
             var rb = casing.GetComponent<Rigidbody>();
             if (rb == null) rb = casing.AddComponent<Rigidbody>();
 
-            // Spieler-Kollision regeln (fliegende Huelsen duerfen weder als Plattform dienen noch den Spieler schieben)
+            // Configure player collision (flying casings must neither act as platforms nor push the player)
             var behaviour = casing.GetComponent<ShellCasingBehaviour>();
             if (behaviour == null) behaviour = casing.AddComponent<ShellCasingBehaviour>();
             behaviour.BeginFlight(GetPlayerColliders());

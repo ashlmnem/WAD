@@ -8,16 +8,16 @@ using WAD.Core;
 namespace WAD.EditorTools
 {
     /// <summary>
-    /// Runtime-Smoke-Test im Playmode (batchmode): laedt SampleScene, ruft die
-    /// Extraktions-Entscheidung auf und prueft Panel-Aufbau, Run-Pause,
-    /// "Weiter erkunden"-Pfad und "Extrahieren"-Pfad (inkl. Szenenwechsel +
-    /// Run-State-Reset + Cursor). Start mit:
+    /// Runtime smoke test in play mode (batch mode): loads SampleScene, invokes
+    /// extraction decisions, and checks panel construction, run pausing,
+    /// "Explore further" and "Extract" paths (including scene changes,
+    /// run-state reset, and cursor). Start with:
     ///   Unity.exe -quit -batchmode -nographics -projectPath . -executeMethod WAD.EditorTools.SmokeTestExtractionUI.Run
     /// </summary>
     public static class SmokeTestExtractionUI
     {
         static List<string> failures = new List<string>();
-        static int frame;                 // eigener Frame-Zaehler (Time.frameCount friert bei timeScale 0)
+        static int frame;                 // independent frame counter (Time.frameCount freezes at timeScale 0)
         static int step;
         static int updatesInScene;
         static string pendingScene;
@@ -58,7 +58,7 @@ namespace WAD.EditorTools
             else
                 Debug.Log($"[SMOKE] RESULT: {failures.Count} FAILURE(S)");
 
-            EditorApplication.Exit(0); // ausserhalb des Playmodes => echtes Beenden
+            EditorApplication.Exit(0); // outside play mode => actual exit
         }
 
         static void Update()
@@ -66,8 +66,8 @@ namespace WAD.EditorTools
             if (!EditorApplication.isPlaying) return;
             frame++;
 
-            // Sicherheitsnetz gegen ein Aufhaengen (in Batchmode koennen Updates
-            // schneller laufen als 60/s, dafuer ist der Zaehler groedimserdig.)
+            // Safety net against a hang (in batch mode, updates can run faster
+            // than 60/s, hence the larger counter).
             if (frame > 3000)
             {
                 Fail($"Smoke test hat sich aufgehangen (Step {step})");

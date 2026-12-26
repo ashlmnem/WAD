@@ -7,17 +7,17 @@ using WAD.Inventory;
 namespace WAD.Player
 {
     /// <summary>
-    /// Macht den Spieler zu einem gueltigen IDamageable-Ziel und ist die
-    /// EINZIGE Stelle, die den Tod des Spielers ausloest.
+    /// Makes the player a valid IDamageable target and is the ONLY component
+    /// that triggers the player's death.
     ///
-    /// WICHTIG: Der eigentliche Treffer-Code laeuft ueber LimbHealthSystem
-    /// (BodyPartHitbox-Collider). EnemyController ruft
-    /// LimbHealthSystem.ApplyDamageToLimb(...) auf - NICHT PlayerHealth.
-    /// Vorher waren beide Systeme komplett entkoppelt: der Spieler konnte
-    /// "sterben" (LimbHealthSystem.IsDead) ohne dass etwas passierte, und
-    /// PlayerHealth.Die() wurde nie erreicht. Diese Klasse uebernimmt deshalb
-    /// die Fuehrung: LimbHealthSystem ist die Quelle der Wahrheit fuer HP,
-    /// PlayerHealth spiegelt sie und feuert den Todespfad.
+    /// IMPORTANT: The actual hit logic runs through LimbHealthSystem
+    /// (BodyPartHitbox colliders). EnemyController calls
+    /// LimbHealthSystem.ApplyDamageToLimb(...) - NOT PlayerHealth.
+    /// Previously, the two systems were completely disconnected: the player could
+    /// "die" (LimbHealthSystem.IsDead) without anything happening, and
+    /// PlayerHealth.Die() was never reached. This class takes the lead:
+    /// LimbHealthSystem is the source of truth for HP, and PlayerHealth mirrors
+    /// it and triggers the death sequence.
     /// </summary>
     [RequireComponent(typeof(PlayerDeathSequence))]
     public class PlayerHealth : MonoBehaviour, IDamageable
@@ -70,9 +70,9 @@ namespace WAD.Player
         }
 
         /// <summary>
-        /// Spiegelt den Gesamtzustand der Koerperteile auf die flachen HP.
-        /// Dadurch funktionieren HUD/UI und die Low-Health-Musik weiterhin,
-        /// obwohl die Treffer am Limb-System ankommen.
+        /// Mirrors overall body-part state onto the flat HP value.
+        /// This keeps HUD/UI and low-health music working even though
+        /// hits are received by the limb system.
         /// </summary>
         private void SyncFromLimbs()
         {
@@ -93,11 +93,10 @@ namespace WAD.Player
         }
 
         /// <summary>
-        /// Direkter Schaden. Wird zurzeit nur vom Waffen-Raycast gegen Ziele
-        /// aufgerufen, die IDamageable implementieren. Mit vorhandenem
-        /// LimbHealthSystem wird der Schaden in den Thorax geleitet, damit es
-        /// weiterhin GENAU EINEN HP-Pfad gibt; ohne Limb-System greift der
-        /// flache Fallback.
+        /// Direct damage. Currently called only by weapon raycasts against targets
+        /// that implement IDamageable. When LimbHealthSystem exists,
+        /// damage is routed to the thorax so there remains EXACTLY ONE HP path;
+        /// without the limb system, the flat fallback is used.
         /// </summary>
         public void ApplyDamage(float amount, Vector3 hitPoint, Vector3 hitDirection)
         {
@@ -131,7 +130,7 @@ namespace WAD.Player
 
         private void Die()
         {
-            if (IsDead) return; // LimbHealthSystem und ApplyDamage koennen beide ausloesen
+            if (IsDead) return; // Both LimbHealthSystem and ApplyDamage can trigger this
             IsDead = true;
 
             Debug.Log("[PlayerHealth] Spieler gestorben.");
@@ -144,7 +143,7 @@ namespace WAD.Player
             deathSequence?.Play();
         }
 
-        /// <summary> Fuer Respawn/neuen Run: HP zuruecksetzen. </summary>
+        /// <summary> Reset HP for respawn/new run. </summary>
         public void ResetHealth()
         {
             if (limbHealthSystem != null) limbHealthSystem.ResetAll();

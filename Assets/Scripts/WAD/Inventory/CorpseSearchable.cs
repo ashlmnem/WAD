@@ -6,10 +6,10 @@ using WAD.Weapons;
 namespace WAD.Inventory
 {
     /// <summary>
-    /// Wird von EnemyController.Die() automatisch hinzugefuegt. Rollt beim Tod
-    /// einmalig Loot aus einer LootTableSO + optional eine Waffe. Der Spieler
-    /// durchsucht per Interaktion (siehe PlayerInteraction) - alles landet
-    /// gesammelt im Inventar bzw. die Waffe wird direkt ausgeruestet.
+    /// Automatically added by EnemyController.Die(). Rolls loot from a LootTableSO
+    /// once on death, plus an optional weapon. The player searches it through
+    /// interaction (see PlayerInteraction); everything goes into the inventory,
+    /// or the weapon is equipped directly.
     /// </summary>
     public class CorpseSearchable : MonoBehaviour, IInteractable
     {
@@ -34,12 +34,12 @@ namespace WAD.Inventory
             Search(interactor.inventory, interactor.weaponHolder);
         }
 
-        /// <summary> Wird einmalig beim Tod aufgerufen (siehe EnemyController.SpawnLootableCorpse). </summary>
+        /// <summary> Called once on death (see EnemyController.SpawnLootableCorpse). </summary>
         public void RollLoot()
         {
             if (lootTable != null)
             {
-                // Bis zu 3 Item-Rolls pro Leiche, wie kleine "Taschen"
+                // Up to three item rolls per corpse, like small "pockets"
                 var rng = new System.Random(GetInstanceID());
                 int rolls = rng.Next(1, 4);
 
@@ -48,9 +48,8 @@ namespace WAD.Inventory
                     var entry = lootTable.RollWeighted(rng);
                     if (entry?.itemAsset is IInventoryItem item)
                     {
-                        // Random.Next(min, maxExclusive) wirft eine
-                        // ArgumentOutOfRangeException, wenn im LootTable
-                        // versehentlich minQuantity > maxQuantity steht.
+                        // Random.Next(min, maxExclusive) throws an ArgumentOutOfRangeException
+                        // if the LootTable accidentally has minQuantity > maxQuantity.
                         int lo = Mathf.Min(entry.minQuantity, entry.maxQuantity);
                         int hi = Mathf.Max(entry.minQuantity, entry.maxQuantity);
                         int qty = rng.Next(lo, hi + 1);
@@ -65,14 +64,14 @@ namespace WAD.Inventory
             }
         }
 
-        /// <summary> Sammelt die Munition aus den Magazinen der uebergebenen Waffe als
-        /// stapelbaren Loot ein, damit der Spieler sie nach dem Kill per 'Durchsuchen'
-        /// ins Inventar nehmen kann. Wird von EnemyController beim Tod aufgerufen. </summary>
+        /// <summary> Collects ammunition from the magazines of the supplied weapon as
+        /// stackable loot so the player can take it into the inventory by searching
+        /// after the kill. Called by EnemyController on death. </summary>
         public void AddMagazineAmmoLoot(WeaponController weapon)
         {
             if (weapon == null) return;
 
-            // Gesammelte Patronen pro Kaliber stapeln (nicht jedes Magazin einzeln).
+            // Stack collected ammunition by caliber (do not stack each magazine separately).
             var stacked = new Dictionary<AmmoTypeSO, int>();
             void Collect(Magazine mag)
             {
@@ -89,7 +88,7 @@ namespace WAD.Inventory
             foreach (var kv in stacked)
             {
                 if (kv.Key == null || kv.Value <= 0) continue;
-                // Stapling auf MaxStack groesse kappen - so passen echte Magazine.
+                // Clamp stacking to MaxStackSize so real magazines are handled correctly.
                 int qty = kv.Value;
                 while (qty > 0)
                 {
@@ -100,7 +99,7 @@ namespace WAD.Inventory
             }
         }
 
-        /// <summary> Vom PlayerInteraction aufgerufen, wenn der Spieler 'F' auf der Leiche drueckt. </summary>
+        /// <summary> Called by PlayerInteraction when the player presses 'F' on the corpse. </summary>
         public void Search(InventoryManager inventory, WAD.Weapons.PlayerWeaponHolder weaponHolder)
         {
             if (hasBeenSearched) return;
@@ -137,10 +136,10 @@ namespace WAD.Inventory
                 }
                 else
                 {
-                    // WICHTIG: hasBeenSearched bleibt true. Die Loot-Items wurden oben
-                    // schon ins Inventar gelegt - das Flag zurueckzusetzen wuerde beim
-                    // naechsten 'F' die gesamte Loot-Liste erneut austeilen (unendliche
-                    // Duplikate). Ohne verwertbares Waffentyp-Prefab gibt's nur die Waffe verloren.
+                    // IMPORTANT: hasBeenSearched remains true. The loot items were already
+                    // added to the inventory above; resetting the flag would distribute the
+                    // entire loot list again on the next 'F' press (infinite duplicates).
+                    // Without a usable weapon-type prefab, the weapon itself is lost.
                     Debug.LogWarning($"[CorpseSearchable:{name}] Weapon '{droppedWeapon.displayName}' has no usable world prefab.", this);
                 }
             }

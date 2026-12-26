@@ -16,8 +16,8 @@ namespace WAD.Inventory
     }
 
     /// <summary>
-    /// NEUBAU (v2). Zentrales Inventar: Rucksack-Items (Entities, lose Munition,
-    /// generisches Loot). Einzige Quelle fuer das Nicht-Waffen-Gewicht.
+    /// Reconstruction (v2). Central inventory: backpack items (entities, loose ammunition,
+    /// generic loot). The single source for non-weapon weight.
     /// </summary>
     public class InventoryManager : MonoBehaviour
     {
@@ -53,9 +53,9 @@ namespace WAD.Inventory
 
         private void Update()
         {
-            // Inventar-Aenderungen melden sich per Event. Das Waffengewicht aendert sich
-            // aber auch ohne Event (Munition verschossen, Magazin getauscht, Waffe aufgehoben) -
-            // darum hier nur ein billiger Vergleich statt jedes Frame alle Stacks neu zu summieren.
+            // Inventory changes announce themselves via an event. Weapon weight changes
+            // even without an event (ammunition fired, magazine swapped, weapon picked up),
+            // so a cheap comparison is used instead of summing every stack each frame.
             float weaponsWeight = weaponHolder != null ? weaponHolder.GetTotalEquippedWeaponsWeightKg() : 0f;
             if (!Mathf.Approximately(weaponsWeight, lastWeaponsWeight)) PushWeightToMovementController();
         }
@@ -64,8 +64,8 @@ namespace WAD.Inventory
         {
             if (item == null || amount <= 0) return false;
 
-            // maxStackSize <= 0 (z.B. im Inspector vergessen) fuehrte unten zu einer
-            // Endlosschleife (stackAmount blieb 0) und damit zum Einfrieren des Spiels.
+            // maxStackSize <= 0 (for example, forgotten in the Inspector) used to lead
+            // to an endless loop (stackAmount stayed 0), freezing the game.
             int maxStack = Mathf.Max(1, item.MaxStackSize);
 
             if (item.Stackable)
@@ -142,11 +142,11 @@ namespace WAD.Inventory
         }
 
         /// <summary>
-        /// Benutzt ein Item (z.B. Klick im UI). Consumables wenden ihren Effekt an
-        /// und werden verbraucht. Weapon-Entities (z.B. Entity-001srp) werden
-        /// stattdessen ausgeruestet - dafuer wird eine Instanz von
-        /// EntitySO.equipablePrefab erzeugt und ueber PlayerWeaponHolder in die
-        /// Hand genommen, das Inventar-Item verschwindet dabei aus dem Rucksack.
+        /// Uses an item (for example, a UI click). Consumables apply their effect
+        /// and are consumed. Weapon entities (for example, Entity-001srp) are
+        /// equipped instead: an instance of EntitySO.equipablePrefab is created,
+        /// placed in hand through PlayerWeaponHolder, and the inventory item is
+        /// removed from the backpack.
         /// </summary>
         public bool UseItem(string itemId)
         {

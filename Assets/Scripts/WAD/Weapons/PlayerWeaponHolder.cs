@@ -1,14 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 using WAD.Player;
+using WAD.Inventory;
+using WAD.Radio;
 
 namespace WAD.Weapons
 {
     /// <summary>
-    /// Verwaltet die aktuell ausgeruesteten Waffen (max. 2 Slots).
-    /// Setzt konsequent WeaponController.SetEquipped(), damit lose in der
-    /// Welt liegende Waffen NICHT auf Spieler-Eingaben reagieren, bevor sie
-    /// tatsaechlich aufgehoben wurden.
+    /// Manages the currently equipped weapons (maximum 2 slots).
+    /// Consistently calls WeaponController.SetEquipped() so weapons lying loose
+    /// in the world do not react to player input until they are actually picked up.
     /// </summary>
     public class PlayerWeaponHolder : MonoBehaviour
     {
@@ -17,6 +18,9 @@ namespace WAD.Weapons
         public TarkovMovementController movementController;
         public Camera playerCamera;
         public FirstPersonCameraLook cameraLook;
+        [Header("Slot 3 - Cassette")]
+        [Tooltip("Child transform under which the held cassette prefab is placed.")]
+        public Transform cassetteSocket;
         [Tooltip("Optional. Wird fuer Blindfeuer an die Waffe durchgereicht; falls leer, wird es gesucht.")]
         public PlayerLean playerLean;
 
@@ -26,14 +30,18 @@ namespace WAD.Weapons
         [Header("Ausgeruestete Waffen")]
         public List<WeaponController> equippedWeapons = new List<WeaponController>();
         private int activeWeaponIndex = -1;
+        private int weaponIndexBeforeCassette = -1;
+        private MusicCassetteSO heldCassette;
+        private GameObject heldCassetteInstance;
+        public bool IsCassetteHeld => heldCassette != null || heldCassetteInstance != null;
 
         private void Start()
         {
-            // Faengt auch manuell im Inspector vorbefuellte 'Equipped Weapons'-
-            // Eintraege ab (z.B. zum schnellen Testen). EquipWeaponAtIndex(0)
-            // setzt SetEquipped(true) nur auf die aktivierte Waffe und false auf
-            // die Uebrigen - vorher hatten ALLEN SetEquipped(true), sodass eine
-            // reaktivierte inaktive Waffe trotzdem auf Eingaben reagiert haette.
+            // Also handles manually prefilled 'Equipped Weapons' entries in the Inspector
+            // (for example, for quick testing). EquipWeaponAtIndex(0) sets
+            // SetEquipped(true) only on the active weapon and false on the others.
+            // Previously ALL weapons had SetEquipped(true), allowing a reactivated
+            // inactive weapon to react to input.
             if (equippedWeapons.Count > 0)
             {
                 EquipWeaponAtIndex(0);
@@ -49,10 +57,16 @@ namespace WAD.Weapons
         {
             if (Input.GetKeyDown(KeyCode.Alpha1)) EquipWeaponAtIndex(0);
             if (Input.GetKeyDown(KeyCode.Alpha2)) EquipWeaponAtIndex(1);
+            if (Input.GetKeyDown(KeyCode.Alpha3)) ToggleCassetteSlot();
         }
 
         public void EquipWeaponAtIndex(int index)
         {
+            if (heldCassette != null || heldCassetteInstance != null)
+            {
+                UnequipCassetteSlot(false);
+            }
+
             if (index < 0 || index >= equippedWeapons.Count) return;
             if (index == activeWeaponIndex) return;
 
@@ -76,10 +90,108 @@ namespace WAD.Weapons
             active.movementController = movementController;
         }
 
+        public MusicCassetteSO GetHeldCassette() => heldCassette;
+
+        public void ConsumeHeldCassette()
+        {
+            heldCassette = null;
+            if (heldCassetteInstance != null)
+            {
+                Destroy(heldCassetteInstance);
+                heldCassetteInstance = null;
+            }
+
+            if (weaponIndexBeforeCassette >= 0)
+            {
+                int restoreIndex = weaponIndexBeforeCassette;
+                weaponIndexBeforeCassette = -1;
+                activeWeaponIndex = -1;
+                EquipWeaponAtIndex(restoreIndex);
+            }
+        }
+
+        public void ToggleCassetteSlot()
+        {
+            if (heldCassette != null || heldCassetteInstance != null)
+            {
+                UnequipCassetteSlot(true);
+                return;
+            }
+
+            var inventory = GetComponent<InventoryManager>();
+            if (inventory == null)
+                inventory = FindFirstObjectByType<InventoryManager>();
+
+            if (inventory == null) return;
+
+            InventoryStack cassetteStack = inventory.stacks.Find(
+                stack => stack?.itemAsset is MusicCassetteSO);
+            if (cassetteStack?.itemAsset is not MusicCassetteSO cassette) return;
+
+            EquipCassette(cassette);
+        }
+
+        public bool EquipCassette(MusicCassetteSO cassette)
+        {
+            if (cassette == null) return false;
+            if (heldCassette != null || heldCassetteInstance != null)
+            {
+                UnequipCassetteSlot(false);
+            }
+
+            weaponIndexBeforeCassette = activeWeaponIndex >= 0 ? activeWeaponIndex : 0;
+            activeWeaponIndex = -1;
+
+            foreach (var weapon in equippedWeapons)
+            {
+                if (weapon == null) continue;
+                weapon.gameObject.SetActive(false);
+                weapon.SetEquipped(false);
+            }
+
+            heldCassette = cassette;
+            if (cassette.heldPrefab != null)
+            {
+                Transform parent = cassetteSocket != null ? cassetteSocket : weaponSocket;
+                heldCassetteInstance = parent != null
+                    ? Instantiate(cassette.heldPrefab, parent)
+                    : Instantiate(cassette.heldPrefab);
+            }
+            else
+            {
+                heldCassetteInstance = new GameObject("HeldCassette");
+                if (cassetteSocket != null)
+                    heldCassetteInstance.transform.SetParent(cassetteSocket, false);
+                heldCassetteInstance.transform.localPosition = Vector3.zero;
+                heldCassetteInstance.transform.localScale = Vector3.one * 0.15f;
+                heldCassetteInstance.AddComponent<BoxCollider>().enabled = false;
+            }
+
+            return true;
+        }
+
+        private void UnequipCassetteSlot(bool restoreWeapon)
+        {
+            heldCassette = null;
+            if (heldCassetteInstance != null)
+            {
+                Destroy(heldCassetteInstance);
+                heldCassetteInstance = null;
+            }
+
+            if (weaponIndexBeforeCassette >= 0)
+            {
+                int restoreIndex = weaponIndexBeforeCassette;
+                weaponIndexBeforeCassette = -1;
+                activeWeaponIndex = -1;
+                if (restoreWeapon) EquipWeaponAtIndex(restoreIndex);
+            }
+        }
+
         /// <summary>
-        /// Fuegt eine neu gefundene/aufgenommene Waffe hinzu. Ist bereits die
-        /// maximale Slot-Anzahl erreicht, wird zuerst die aktuell aktive
-        /// Waffe am Boden vor dem Spieler abgelegt (bleibt aufsammelbar).
+        /// Adds a newly found/picked-up weapon. If the maximum slot count is
+        /// already reached, the currently active weapon is first dropped on
+        /// the ground in front of the player (and remains collectible).
         /// </summary>
         public void PickUpWeapon(WeaponController weapon)
         {
@@ -102,7 +214,7 @@ namespace WAD.Weapons
                 Debug.LogWarning($"[PlayerWeaponHolder:{name}] 'Weapon Socket' ist nicht zugewiesen - die Waffe bleibt an ihrer aktuellen Position.", this);
             }
             weapon.gameObject.SetActive(false);
-            weapon.SetEquipped(true); // ab jetzt reagiert sie auf Eingaben (sobald aktiv geschaltet)
+            weapon.SetEquipped(true); // from now on, it reacts to input once activated
 
             WireRuntimeReferences(weapon);
 
@@ -111,34 +223,31 @@ namespace WAD.Weapons
         }
 
         /// <summary>
-        /// Verknuepft alle Referenzen, die NICHT im Waffen-Prefab selbst
-        /// gespeichert werden koennen, weil sie auf spezifische Szenen-Objekte
-        /// (Spieler-Kamera etc.) zeigen - Prefab-Assets duerfen so etwas nicht
-        /// dauerhaft referenzieren. Wird bei JEDEM Ausruesten automatisch
-        /// aufgerufen, egal ob die Waffe frisch gefunden, aus dem Inventar
-        /// benutzt oder durch Entity-001srp-Transformation entstanden ist.
+        /// Links all references that cannot be stored in the weapon prefab itself
+        /// because they point to scene-specific objects (player camera, etc.).
+        /// Prefab assets must not permanently reference such objects. It is called
+        /// automatically whenever ANY weapon is equipped, whether newly found,
+        /// used from the inventory, or created by an Entity-001srp transformation.
         /// </summary>
         private void WireRuntimeReferences(WeaponController weapon)
         {
-            // Kamera-Look: wird sowohl vom Recoil (WeaponRecoil) als auch von der
-            // Nachlade-Kamera-Animation (WeaponController.TriggerReloadAnimation)
-            // gebraucht. Ohne diese Zeile bliebe WeaponController.cameraLook null
-            // und die Nachlade-Animation wuerde nie abgespielt.
+            // Camera look: used by recoil (WeaponRecoil) and reload camera animation
+            // (WeaponController.TriggerReloadAnimation). Without this line,
+            // WeaponController.cameraLook would remain null and reload animation would never play.
             if (weapon.cameraLook == null)
             {
                 weapon.cameraLook = cameraLook;
             }
 
-            // WeaponAttachmentManager sitzt bei mehreren Waffen-Prefabs auf
-            // DEMSELBEN GameObject, war aber im Feld 'attachments' nicht
-            // zugewiesen - dadurch wurden Optik-Spread, Recoil-Multiplikator,
-            // ADS-FOV und Zielpunkt der Optik komplett ignoriert.
+            // Several weapon prefabs have WeaponAttachmentManager on the SAME
+            // GameObject, but it was not assigned to the 'attachments' field.
+            // As a result, optic spread, recoil multiplier, ADS FOV, and aim point were ignored.
             if (weapon.attachments == null)
             {
                 weapon.SetAttachmentManager(weapon.GetComponent<WAD.Weapons.Attachments.WeaponAttachmentManager>());
             }
 
-            // Blindfeuer braucht den Lean-Zustand des Spielers.
+            // Blind fire needs the player's lean state.
             if (weapon.playerLean == null && playerLean == null)
             {
                 playerLean = GetComponentInChildren<PlayerLean>();
@@ -162,10 +271,10 @@ namespace WAD.Weapons
         }
 
         /// <summary>
-        /// Entfernt eine Waffe aus den Slots, OHNE sie in der Welt abzulegen.
-        /// Gedacht fuer Waffen, die sich selbst ersetzen/zerstoeren (z.B.
-        /// Entity-001srp) - ohne das blieb der zerstoerte Flare-Gun-Eintrag als
-        /// Fake-Null in 'equippedWeapons' liegen und belegte dauerhaft einen Slot.
+        /// Removes a weapon from the slots WITHOUT dropping it into the world.
+        /// Intended for weapons that replace/destroy themselves (for example,
+        /// Entity-001srp). Without this, a destroyed flare-gun entry remained
+        /// as a fake null in 'equippedWeapons' and permanently occupied a slot.
         /// </summary>
         public void RemoveWeapon(WeaponController weapon)
         {
@@ -176,7 +285,7 @@ namespace WAD.Weapons
 
             equippedWeapons.RemoveAt(index);
 
-            // Indizes nach dem entfernten Eintrag verschieben sich.
+            // Indices shift after the removed entry.
             if (activeWeaponIndex > index) activeWeaponIndex--;
             else if (activeWeaponIndex == index) activeWeaponIndex = -1;
 
@@ -186,7 +295,7 @@ namespace WAD.Weapons
             }
         }
 
-        /// <summary> Legt eine ausgeruestete Waffe am Boden ab - bleibt in der Welt aufsammelbar, reagiert danach wieder NICHT auf Eingaben. </summary>
+        /// <summary> Drops an equipped weapon to the ground - it remains collectible and stops reacting to input. </summary>
         public void DropWeapon(int index)
         {
             if (index < 0 || index >= equippedWeapons.Count) return;
@@ -199,7 +308,7 @@ namespace WAD.Weapons
             weapon.transform.SetParent(null);
             weapon.transform.position = transform.position + transform.forward * 1f;
             weapon.gameObject.SetActive(true);
-            weapon.SetEquipped(false); // liegt jetzt nur noch als Loot rum, reagiert nicht mehr auf Eingaben
+            weapon.SetEquipped(false); // now it is only loot and no longer reacts to input
 
             if (weapon.GetComponent<Collider>() == null)
             {

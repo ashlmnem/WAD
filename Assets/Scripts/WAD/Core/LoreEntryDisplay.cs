@@ -4,14 +4,14 @@ using UnityEngine.UI;
 namespace WAD.Core
 {
     /// <summary>
-    /// Zeigt einen gesammelten Lore-Eintrag als lesbares Text-Fenster an (punkt 8).
-    /// Wird als Singleton pilotiert: 'Show(LoreEntrySO)' oeffnet ein Panel mit Titel +
-    /// scrollbarem Text im Haupt-Canvas. Waehrend der Eintrag als audioUnskippable
-    /// markiert und sein Audio noch abspielt, kann das Fenster nicht geschlossen werden.
+    /// Displays a collected lore entry in a readable text window (item 8).
+    /// Managed as a singleton: 'Show(LoreEntrySO)' opens a panel with a title and
+    /// scrollable text in the main canvas. While the entry is marked audioUnskippable
+    /// and its audio is still playing, the window cannot be closed.
     ///
-    /// Das Panel wird zur Laufzeit prozedural aufgebaut, damit es ohne manuelle
-    /// Prefab-Verdrahtung sofort funktioniert. Eine statische Referenz (Instance)
-    /// erlaubt es einem FE-agent (z.B. einem Welt-Pickup) das Panel direkt anzusprechen.
+    /// The panel is constructed procedurally at runtime so it works immediately
+    /// without manual prefab wiring. A static reference (Instance) allows an
+    /// FE agent (e.g. a world pickup) to access the panel directly.
     /// </summary>
     public class LoreEntryDisplay : MonoBehaviour
     {
@@ -72,7 +72,7 @@ namespace WAD.Core
 
         private void OnDestroy() { if (Instance == this) Instance = null; }
 
-        /// <summary> Oeffnet / aktualisiert das Anzeigefenster fuer den gegebenen Eintrag. </summary>
+        /// <summary> Opens or updates the display window for the given entry. </summary>
         public void Show(LoreEntrySO entry)
         {
             if (entry == null) return;
@@ -89,8 +89,8 @@ namespace WAD.Core
                     : closePrompt;
             }
 
-            // Solange das Audio des Eintrags als unskippable gilt und abgespielt
-            // wird, darf das Fenster nicht geschlossen werden.
+            // While the entry's audio is marked unskippable and is playing,
+            // the window cannot be closed.
             closeBlocked = entry.audioUnskippable && IsAudioPlaying();
 
             if (panelObject != null) panelObject.SetActive(true);
@@ -137,7 +137,7 @@ namespace WAD.Core
         {
             if (targetCanvas == null) return;
 
-            // Root-Panel
+            // Root panel
             panelObject = new GameObject("LoreEntryPanel", typeof(RectTransform), typeof(Image),
                 typeof(CanvasGroup));
             var panelRect = (RectTransform)panelObject.transform;
@@ -146,14 +146,14 @@ namespace WAD.Core
             panelRect.anchorMax = Vector2.one;
             panelRect.offsetMin = Vector2.zero;
             panelRect.offsetMax = Vector2.zero;
-            // Klicken auf dem Hintergrund schliesst das Fenster (RaycastTarget).
+            // Clicking the background closes the window (RaycastTarget).
             Font font = overrideFont != null ? overrideFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             var bg = panelObject.GetComponent<Image>();
             bg.color = panelColor;
             bg.raycastTarget = true;
 
-            // Titel
+            // Title
             var titleGo = new GameObject("LoreTitle", typeof(RectTransform), typeof(Text));
             var titleRect = (RectTransform)titleGo.transform;
             titleGo.transform.SetParent(panelRect, false);
@@ -170,7 +170,7 @@ namespace WAD.Core
             titleText.fontStyle = FontStyle.Bold;
             titleText.horizontalOverflow = HorizontalWrapMode.Overflow;
 
-            // Body (allgemeiner Text oben in einem ScrollView-artigen Bereich)
+            // Body (general text at the top in a ScrollView-like area)
             var bodyGo = new GameObject("LoreBody", typeof(RectTransform), typeof(Text),
                 typeof(ContentSizeFitter));
             var bodyRect = (RectTransform)bodyGo.transform;
@@ -190,7 +190,7 @@ namespace WAD.Core
             var fitter = bodyGo.GetComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            // Schliessen-Hinweis
+            // Close hint
             var promptGo = new GameObject("LoreClosePrompt", typeof(RectTransform), typeof(Text));
             var promptRect = (RectTransform)promptGo.transform;
             promptGo.transform.SetParent(panelRect, false);

@@ -5,8 +5,8 @@ using WAD.Weapons;
 namespace WAD.Core
 {
     /// <summary>
-    /// Ein Item + Menge - gemeinsam genutzt von Taskmaster-Aufgaben und der
-    /// Kampfjet-Reparatur, um doppelte Strukturen zu vermeiden.
+    /// One item and quantity - shared by Taskmaster quests and combat jet repairs
+    /// to avoid duplicating data structures.
     /// </summary>
     [System.Serializable]
     public class ItemRequirement

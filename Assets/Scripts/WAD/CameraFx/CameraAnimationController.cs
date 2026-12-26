@@ -7,33 +7,32 @@ using WAD.Combat;
 namespace WAD.CameraFx
 {
     /// <summary>
-    /// Spielt ein CameraAnimationProfile auf die Kamera. Legt sich auf dasselbe
-    /// Objekt wie FirstPersonCameraLook und arbeitet ADDITIV darauf: die
-    /// Maussteuerung bleibt unveraendert, die Schichten legen nur einen kleinen
-    /// Versatz oben drauf.
+    /// Plays a CameraAnimationProfile on the camera. It is placed on the same
+    /// object as FirstPersonCameraLook and works ADDITIVELY on top of it:
+    /// mouse controls remain unchanged, and the layers add only a small offset.
     ///
-    /// Alles ist ueber das Profil (ScriptableObject) steuerbar - kein Code noetig.
+    /// Everything is controlled through the ScriptableObject profile - no code is needed.
     /// </summary>
-    [DefaultExecutionOrder(100)] // nach FirstPersonCameraLook
+    [DefaultExecutionOrder(100)] // after FirstPersonCameraLook
     public class CameraAnimationController : MonoBehaviour
     {
         [Header("Profil")]
         public CameraAnimationProfile profile;
 
-        [Header("Referenzen (leer = automatisch gesucht)")]
+        [Header("References (empty = automatically found)")]
         public TarkovMovementController movement;
         public FirstPersonCameraLook cameraLook;
         public PlayerWeaponHolder weaponHolder;
         public PlayerLean playerLean;
         public PlayerHealth playerHealth;
 
-        [Header("Verhalten")]
-        [Tooltip("Kamera-Animationen komplett ausschalten (z.B. im Jet oder in Cutscenes)")]
+        [Header("Behavior")]
+        [Tooltip("Disable camera animations completely (for example in a jet or in cutscenes)")]
         public bool disabled = false;
-        [Tooltip("Basis-Position der Kamera merken und Versatz relativ dazu anwenden")]
+        [Tooltip("Remember the camera's base position and apply offsets relative to it")]
         public bool useRelativeOffsets = true;
 
-        // --- Laufzeit-Gewichte der einzelnen Schichten (0..1) ---
+        // --- Runtime weights of each layer (0..1) ---
         private float wIdle, wTurning, wWalk, wSprint, wCrouch, wReload, wLanding, wAds, wLowHealth;
 
         private Vector3 baseLocalPosition;
@@ -106,8 +105,8 @@ namespace WAD.CameraFx
 
         private void HandleFired()
         {
-            // Kurzer Rueckstoss-Impuls - Details macht WeaponRecoil, hier nur
-            // ein kleiner zusaetzlicher Kamera-Stoss.
+            // Short recoil impulse - WeaponRecoil handles the details; this only
+            // adds a small additional camera kick.
             landingImpulse = Mathf.Max(landingImpulse, 0.35f);
         }
 
@@ -116,14 +115,14 @@ namespace WAD.CameraFx
         private float reloadTimer;
         private float reloadDuration;
 
-        /// <summary> Von WeaponController beim Nachladen aufrufen (oder automatisch ueber das Ereignis). </summary>
+        /// <summary> Called by WeaponController when reloading, or automatically through the event. </summary>
         public void NotifyReloadStarted(float duration)
         {
             reloadDuration = Mathf.Max(0.1f, duration);
             reloadTimer = reloadDuration;
         }
 
-        /// <summary> Von aussen fuer Sprunglandungen. </summary>
+        /// <summary> Called externally for jump landings. </summary>
         public void NotifyLanded(float impactStrength01)
         {
             landingImpulse = Mathf.Clamp01(impactStrength01);
@@ -133,10 +132,10 @@ namespace WAD.CameraFx
         {
             if (disabled || profile == null) return;
 
-            // UI (Inventar / Taskmaster) offen: Kamera-Animation KOMPLETT einfrieren,
-            // sonst "schwebt" die Kamera (Idle-Bob/kopieren laufen weiter, waehrend der
-            // Spieler im Menue liest und die Maus frei ist). Position wird auf die Basis
-            // zurueckgesetzt, damit nach dem Schliessen kein Rueckstoss auftritt.
+            // UI (inventory / Taskmaster) open: completely freeze camera animation;
+            // otherwise the camera "floats" because idle bobbing and other layers keep
+            // running while the player reads the menu and the mouse is free. Reset the
+            // position to the base position so no recoil remains after closing.
             bool uiOpen = PlayerControlGate.IsBlocked;
             if (uiOpen)
             {
@@ -169,9 +168,9 @@ namespace WAD.CameraFx
             }
             else
             {
-                // Ohne gemerkte Basis: Versatz additiv auf die aktuelle Position legen,
-                // statt ihn zu verwerfen (vorher wurden mit ausgeschaltetem Toggle
-                // alle Positionsschichten stumm verworfen, waehrend Rotation lief).
+                // Without a remembered base: apply the offset additively to the current position,
+                // instead of discarding it (previously, with the toggle disabled,
+                // all position layers were silently discarded while rotation continued).
                 transform.localPosition += posOffset;
             }
 
@@ -184,7 +183,7 @@ namespace WAD.CameraFx
             return Mathf.Clamp01(movement.CurrentSpeed / 5.2f);
         }
 
-        /// <summary> Erkennt, wie schnell sich die Kamera dreht (fuer den Dreh-Schwung). </summary>
+        /// <summary> Determines how quickly the camera rotates (for the turn drag). </summary>
         private void TrackTurnVelocity()
         {
             Quaternion world = transform.rotation;
@@ -245,19 +244,19 @@ namespace WAD.CameraFx
             rot += Vector3.Scale(layer.rotationAmplitude, rotWave) * weight;
         }
 
-        /// <summary> Der Dreh-Schwung haengt an der tatsaechlichen Drehgeschwindigkeit, nicht an der Zeit. </summary>
+        /// <summary> Turn drag depends on the actual rotation speed, not elapsed time. </summary>
         private void AccumulateTurnDrag(ref Vector3 pos, ref Vector3 rot)
         {
             var layer = profile.turning;
             if (layer == null || !layer.enabled || wTurning <= 0.0001f) return;
 
-            // Begrenzen, damit ein Ruck nicht die Kamera wegschleudert
+            // Clamp it so a jerk cannot throw the camera away
             float yaw = Mathf.Clamp(turnYawVelocity, -400f, 400f) / 400f;
             float pitch = Mathf.Clamp(turnPitchVelocity, -400f, 400f) / 400f;
 
             Vector3 dir = new Vector3(pitch, -yaw, -yaw);
 
-            // Traegheit: der Versatz laeuft der Drehung nach
+            // Inertia: the offset trails the rotation
             turnDrag += (dir - turnDrag) * Mathf.Clamp01(Time.deltaTime * 8f);
 
             pos += Vector3.Scale(layer.positionAmplitude, turnDrag) * wTurning;
@@ -277,7 +276,7 @@ namespace WAD.CameraFx
 
             bool aiming = weaponHolder != null && weaponHolder.GetActiveWeapon() != null && weaponHolder.GetActiveWeapon().IsAiming;
 
-            // Idle: nur wenn nicht gelaufen wird
+            // Idle: only while the player is not moving
             wIdle = Move(wIdle, (!moving && !sprinting) ? 1f : 0f, profile.idle, dt);
 
             wTurning = Move(wTurning, Mathf.Clamp01(Mathf.Abs(turnYawVelocity) / 120f + Mathf.Abs(turnPitchVelocity) / 120f), profile.turning, dt);
@@ -286,7 +285,7 @@ namespace WAD.CameraFx
             wSprint = Move(wSprint, sprinting ? 1f : 0f, profile.sprintShake, dt);
             wCrouch = Move(wCrouch, crouching ? 1f : 0f, profile.crouch, dt);
 
-            // Nachladen laeuft ueber einen Timer
+            // Reloading runs through a timer
             if (reloadTimer > 0f)
             {
                 reloadTimer -= dt;
@@ -297,18 +296,18 @@ namespace WAD.CameraFx
                 wReload = Move(wReload, 0f, profile.reload, dt);
             }
 
-            // Landung klingt schnell ab
+            // Landing impulse fades out quickly
             landingImpulse = Mathf.MoveTowards(landingImpulse, 0f, dt / Mathf.Max(0.01f, profile.landingImpact.fadeOut));
             wLanding = landingImpulse;
 
-            // ADS beruhigt, Zielen fuegt eigenes Mikro-Zittern hinzu
+            // ADS dampens the effect, while aiming adds a small micro-tremor
             float damp = aiming ? (1f - profile.adsMotionDampening) : 1f;
             wIdle *= damp;
             wWalk *= damp;
             wSprint *= damp;
             wAds = Move(wAds, aiming ? 1f : 0f, profile.adsBreathHold, dt);
 
-            // Verletzung
+            // Injury
             float health = playerHealth != null ? playerHealth.HealthPercent01 : 1f;
             bool hurt = playerHealth != null && !playerHealth.IsDead && health <= profile.lowHealthThreshold;
             float hurtTarget = hurt ? Mathf.InverseLerp(profile.lowHealthThreshold, 0f, health) : 0f;
@@ -326,7 +325,7 @@ namespace WAD.CameraFx
             return Mathf.MoveTowards(current, target, rate);
         }
 
-        /// <summary> Weiches Rauschen im Bereich -1..1 (Perlin, auf 0 zentriert). </summary>
+        /// <summary> Smooth noise in the range -1..1 (Perlin noise centered on 0). </summary>
         private static float Noise(float t)
         {
             return Mathf.PerlinNoise(t, 0.37f) * 2f - 1f;
@@ -337,7 +336,7 @@ namespace WAD.CameraFx
         {
             if (!Application.isPlaying && profile == null)
             {
-                Debug.LogWarning($"[CameraAnimationController:{name}] Kein Profil zugewiesen - es wird keine Kamera-Animation abgespielt.");
+                Debug.LogWarning($"[CameraAnimationController:{name}] No profile assigned - no camera animation will play.");
             }
         }
 #endif

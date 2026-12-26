@@ -9,30 +9,30 @@ using WAD.Inventory.UI;
 namespace WAD.Weapons
 {
     /// <summary>
-    /// Steuert eine einzelne, aktuell ausgeruestete Waffe.
+    /// Controls one currently equipped weapon.
     /// </summary>
-    // Animationskomposition (Deterministische Reihenfolge):
-    //   Animator (Scripted-Clips) -> WeaponController.LateUpdate:ADS-Lerp
-    //   -> prozeduraler Offset (oberste Schicht) -> FirstPersonArmsRig
-    //   (Arme folgen, schreibt NICHT mehr an die Waffen-Wurzel).
-    // Beide laufen GLEICHZEITIG und koennen sich nicht gegenseitig
-    // ueberschreiben, weil nur noch EIN Skript pro Transform schreibet.
+    // Animation composition (deterministic order):
+    //   Animator (scripted clips) -> WeaponController.LateUpdate: ADS lerp
+    //   -> procedural offset (top layer) -> FirstPersonArmsRig
+    //   (arms follow but no longer write to the weapon root).
+    // Both run simultaneously and cannot overwrite each other
+    // because only ONE script now writes to the transform.
     [DefaultExecutionOrder(50)]
     public class WeaponController : MonoBehaviour, WAD.Inventory.IInteractable
     {
-        [Header("Daten")]
+        [Header("Data")]
         public WeaponSO weaponData;
 
-        [Header("Referenzen")]
+        [Header("References")]
         public Transform muzzlePoint;
         public Camera playerCamera;
         public TarkovMovementController movementController;
-        public FirstPersonCameraLook cameraLook; // fuer Reload-Kamera-Animation
+        public FirstPersonCameraLook cameraLook; // for reload camera animation
         public WeaponAttachmentManager attachments;
         public PlayerLean playerLean;
         public WAD.Weapons.Casings.ShellCasingEjector casingEjector;
 
-        [Header("Munition")]
+        [Header("Ammunition")]
         public Magazine loadedMagazine;
         public List<Magazine> reserveMagazines = new List<Magazine>();
 
@@ -54,22 +54,22 @@ namespace WAD.Weapons
         public string idleAnimTrigger = "Idle";
         public string isAimingBoolParam = "IsAiming";
 
-        [Header("Blindfeuer")]
+        [Header("Blind Fire")]
         public float blindFireSpreadMultiplier = 5f;
 
-        [Header("Near-Miss-Erkennung")]
+        [Header("Near-Miss Detection")]
         public float nearMissDetectionRadius = 0.6f;
-        [Header("AI-Hoerbarkeit")]
+        [Header("AI Hearing")]
         [Min(0f)] public float gunshotNoiseRadius = 150f;
 
-        [Header("Rueckstoss")]
+        [Header("Recoil")]
         [Min(0f)] public float maxRecoilAccumulated = 8f;
 
-        [Header("Modell-Korrektur")]
+        [Header("Model Correction")]
         public Transform modelRoot;
         public Vector3 modelRotationOffsetEuler = Vector3.zero;
 
-        [Header("Kanadiertes Zielen (Canted Aim) - Taste B")]
+        [Header("Canted Aiming - Key B")]
         [Tooltip("WeaponSocket, der beim canted Aiming gekippt wird. Leer = automatisch der Parent der Waffe (wird von PlayerWeaponHolder gesetzt).")]
         public Transform weaponSocket;
         [Tooltip("Seitlicher Kippwinkel in Grad, um den die Waffe beim canted Aiming rotiert wird. 45 = klassische canted-Ausrichtung fuer eine Waffe mit Seitenlaser/Marke.")]
@@ -83,7 +83,7 @@ namespace WAD.Weapons
         [Tooltip("Taste fuer das Nachladen der Kammer bei Bolzen-Nachladewaffen (war B, jetzt X, damit B fuer canted Aiming frei ist).")]
         public KeyCode boltCycleKey = KeyCode.X;
 
-        [Header("Wand-/Ecken-Reaktion (Weapon Tuck + Corner Peek)")]
+        [Header("Wall/Corner Reaction (Weapon Tuck + Corner Peek)")]
         [Tooltip("Sobald ein Wand-Collider in den Halte-Vorraum der Waffe ragt, wird die Waffe in die untere Ecke (rechts/unten) gezogen und der Lauf dorthin abgesenkt, statt hochgehoben und zum Himmel gedreht zu werden. Behebt, dass der Lauf bei sehr naher Wand zur Kamera/Gesicht zeigt oder durch die Wand scheint.")]
         public bool useWallReaction = true;
         [Tooltip("Soll die Ecke-Peek-Funktion aktiv sein? Beim Nahekommen eines Ecke/Wandkante ragt der Lauf automatisch um die Kante herum (seitlich verschoben + angestellt), sodass das blinde Schiessen um die Ecke moeglich ist.")]
@@ -121,20 +121,20 @@ namespace WAD.Weapons
         [Tooltip("Wie schnell die Waffe beim Nahekommen/Entfernen reagiert (je groesser desto steifer).")]
         public float wallReactionSmooth = 10f;
 
-        [Header("Feuer-Visierkorrektur")]
+        [Header("Firing Aim Correction")]
         [Tooltip("Hae lt den aktiven Optik- oder Eisenzielpunkt waehrend eines Schussclips auf der Kameramittellinie.")]
         public bool keepAimPointAlignedDuringFire = true;
         [Min(0f)] public float fireAimCorrectionDuration = 0.25f;
         [Min(0f)] public float maxFireAimCorrection = 0.35f;
 
-        [Header("Animations-Komposition (Scripted + prozedural gleichzeitig)")]
+        [Header("Animation Composition (Scripted + Procedural Simultaneously)")]
         [Tooltip("Wie stark der prozedurale Waffen-Offset (Idle/Wippen aus dem Profile) gedämpft wird, solange ein Scripted-Clip läuft (Nachladen, Inspect etc.). 1 = volle Stärke, 0 = pausiert. Beide laufen weiterhin GLEICHZEITIG, der Offset liegt einfach über dem Clip.")]
         [Range(0f, 1f)]
         public float proceduralScaleDuringScriptedClip = 0.5f;
         [Tooltip("Prozeduraler Offset während eines aktiven Scripted-Clips vollständig AUF den Clip legen (empfohlen) oder komplett überspringen.")]
         public bool applyProceduralOnTopOfScriptedClip = true;
 
-        [Header("ADS-Ausrichtung (XM607-Style)")]
+        [Header("ADS Alignment (XM607-Style)")]
         [Tooltip("Standard-Zielpunkt (Kimme/Korn), falls keine Optik mit eigenem 'ADS_AimPoint' montiert ist - Kind-Transform am Waffen-Root. WICHTIG: bei JEDER Waffe zuweisen, nicht nur bei Waffen mit Optik!")]
         public Transform defaultIronSightAimPoint;
         public float adsPositionLerpSpeed = 10f;
@@ -149,13 +149,13 @@ namespace WAD.Weapons
         [Tooltip("Sichtfeld (FOV) der Kamera, wenn NICHT gezielt wird. Vorher fest auf 60 verdrahtet.")]
         public float hipFOV = 60f;
 
-        [Header("Kamera-Nahclip (verhindert Clipping der Waffe beim Zielen)")]
+        [Header("Camera Near Clip (prevents weapon clipping while aiming)")]
         [Tooltip("Kleinstzulaessige Near-Clipping-Plane der Kamera beim Zielen. Wenn die Optik/der Lauf beim ADS naeher als diese Distanz an die Linse reicht, wurde er am Near-Clip abgeschnitten. Ein kleiner Wert (z.B. 0.005-0.02) haelt die Waffe sichtbar, ohne sie durch die Near-Plane zu clippen.")]
         [Min(0.001f)] public float safeNearClipPlane = 0.01f;
         [Tooltip("Near-Clipping-Plane, auf die zurueckgesetzt wird, wenn nicht mehr gezielt wird (Basiswert der Kamera).")]
         [Min(0.001f)] public float hipNearClipPlane = 0.3f;
 
-        [Header("Mündungs-/Zielpräzision (Barrel-to-Crosshair)")]
+        [Header("Muzzle/Aim Precision (Barrel-to-Crosshair)")]
         [Tooltip("Aktiviert das System: Die Kamera definiert jeden Frame einen Zielpunkt (dort, wo die Bildmitte hinzeigt), und die Waffe wird so um einen Haltepunkt gedreht, dass die Mündung (MuzzlePoint, Laufachse) EXAKT auf diesen Punkt zielt. Schüsse kommen dann aus dem Lauf, treffen aber genau die Bildmitte statt daneben zu parasallaxen.")]
         public bool enableMuzzleAlignment = true;
         [Tooltip("Distanz, bis zu der der Zielpunkt gesucht wird. Trifft die Bildmitte eine Wand/etwas innerhalb dieser Reichweite, wird der Trefferpunkt genommen; sonst der Punkt in dieser Entfernung entlang des Blickstrahls.")]
@@ -171,10 +171,10 @@ namespace WAD.Weapons
         [Tooltip("Stärke der Mündungs-Korrektur insgesamt (0..1). 1 = Lauf exakt auf den Zielpunkt, <1 = nur teilweise ausgerichtet.")]
         [Range(0f, 1f)] public float muzzleAlignStrength = 1f;
 
-        // --- Zustand ---
+        // --- State ---
         private float lastFireTime = -999f;
         private float lastDryFireTime = -999f;
-        [Tooltip("Mindestabstand zwischen zwei Klick-Sounds bei leerem Magazin")]
+        [Tooltip("Minimum interval between two dry-fire click sounds")]
         public float dryFireCooldown = 0.25f;
         private bool isReloading;
         private bool isChamberedRoundReady = true;
@@ -186,18 +186,18 @@ namespace WAD.Weapons
         private bool searchedForIronSightAimPoint;
         private Transform cachedIronSightAimPoint;
 
-        // --- Canted Aiming (Taste B): Waffe 45 Grad seitlich kippen + Laser an ---
-        private bool cantedInputHeld;          // B gedrueckt (toogle-entprellt)
-        private bool isCanted;                 // aktueller Zielzustand (eingeschwungen)
-        private bool laserWasOnBeforeCant;     // Laserzustand vor dem Kanten (fuer Rueckstellung)
-        private float currentCantAmount;       // 0..1, eingefroren-geglätteter Kippgrad
-        private float lastAppliedNearClip = -1f; // zuletzt gesetzte Near-Clipping-Plane (fuer Wiederherstellung)
-        private Quaternion socketBaseLocalRotation = Quaternion.identity; // Ruhe-Kippung des Sockets
+        // --- Canted aiming (Key B): tilt weapon 45 degrees sideways and enable laser ---
+        private bool cantedInputHeld;          // B pressed (toggle-debounced)
+        private bool isCanted;                 // current target state (settled)
+        private bool laserWasOnBeforeCant;     // laser state before canting (for restoration)
+        private float currentCantAmount;       // 0..1, smoothed-frozen tilt amount
+        private float lastAppliedNearClip = -1f; // last near-clipping plane applied (for restoration)
+        private Quaternion socketBaseLocalRotation = Quaternion.identity; // socket resting rotation
 
-        // --- Animationskomposition: Basis-Pose ---
-        // Werten aus dem Prefab beim Ausruesten. Der Animator darf sie verlassen
-        // (Scripted-Clips), der ADS-Lerp und der prozedurale Offset legen sich
-        // DARUEBER - alle drei koennen gleichzeitig laufen.
+        // --- Animation composition: base pose ---
+        // Values come from the prefab when equipped. The Animator may leave it
+        // (scripted clips); ADS lerp and procedural offset are applied
+        // ON TOP - all three can run simultaneously.
         private bool basePoseInitialized;
         private Vector3 baseLocalPosition;
         private Quaternion baseLocalRotation = Quaternion.identity;
@@ -208,7 +208,7 @@ namespace WAD.Weapons
             ? animationProfile
             : weaponData != null ? weaponData.animationProfile : null;
 
-        /// <summary> Gesamtanzahl Patronen in allen Reserve-Magazinen (fuer HUD/Inspect). </summary>
+        /// <summary> Total rounds in all reserve magazines (for HUD/Inspect). </summary>
         public int ReserveRoundsTotal
         {
             get
@@ -219,7 +219,7 @@ namespace WAD.Weapons
             }
         }
 
-        /// <summary> Effektive Nachladedauer inkl. Magazin-Multiplikator (Trommelmagazine sind langsamer). </summary>
+        /// <summary> Effective reload duration including the magazine multiplier (drum magazines reload more slowly). </summary>
         public float EffectiveReloadSeconds
         {
             get
@@ -245,13 +245,13 @@ namespace WAD.Weapons
             interactor.weaponHolder?.PickUpWeapon(this);
         }
 
-        /// <summary> Von PlayerWeaponHolder aufgerufen - verhindert, dass lose in der Welt liegende Waffen auf Eingaben reagieren. </summary>
+        /// <summary> Called by PlayerWeaponHolder - prevents loose weapons in the world from reacting to input. </summary>
         public void SetEquipped(bool equipped)
         {
             isEquipped = equipped;
-            // Beim Ablegen eine noch aktive Canted-Ausrichtung zuruecksetzen, damit
-            // der Socket in seine Ruhe-Kippung zurueckkehrt und ein evtl. eingeschalteter
-            // Laser wieder ausgeht, statt an der liegenden Waffe aktiv zu bleiben.
+            // When dropping it, reset any active canted aim so the socket returns
+            // to its resting tilt and any enabled laser turns off instead of
+            // remaining active on the dropped weapon.
             if (!equipped)
             {
                 if (isCanted) ResetCantedState();
@@ -308,10 +308,10 @@ namespace WAD.Weapons
         }
 
         /// <summary>
-        /// Stellt sicher, dass eine AudioSource zum Abspielen der Schuss-/
-        /// Nachlade-/Klick-Sounds existiert. Wichtig fuer Waffen, deren Prefab
-        /// gar keine AudioSource mitbringt (z.B. M1911, XM607) - die waren
-        /// sonst komplett stumm, obwohl WeaponSO die Clips zuweist.
+        /// Ensures that an AudioSource exists for shot, reload, and click sounds.
+        /// This matters for weapons whose prefabs do not include an AudioSource
+        /// (for example M1911 or XM607), which would otherwise remain completely
+        /// silent even when WeaponSO assigns clips.
         /// </summary>
         private void EnsureAudioSource()
         {
@@ -320,9 +320,9 @@ namespace WAD.Weapons
             if (audioSource == null)
             {
                 audioSource = gameObject.AddComponent<AudioSource>();
-                // PlayOnAwake aus: sonst warnt Unity, weil kein Clip gesetzt ist.
+                // Disable PlayOnAwake; otherwise Unity warns because no clip is assigned.
                 audioSource.playOnAwake = false;
-                audioSource.spatialBlend = 0f; // Waffen-Sounds sind am Spieler ohnehin 2D-nah
+                audioSource.spatialBlend = 0f; // weapon sounds are close 2D sounds to the player
             }
         }
 
@@ -330,22 +330,21 @@ namespace WAD.Weapons
         private Vector3 lastAppliedAdsPosition;
         private bool lastWasAiming;
 
-        // Prozeduraler Offset, der im VORHERIGEN Frame auf die Root gelegt
-        // wurde. Wird gebraucht, um den neuen Offset als DELTA zu komponieren,
-        // damit ein aktiver Scripted-Clip (Reload/Inspect/Fire, bindet die
-        // Root) NICHT ueberschrieben, sondern die Sway-Differenz DARAUF gelegt
-        // wird. Beide laufen damit gleichzeitig, ohne einander zu ersetzen.
+        // Procedural offset applied to the root in the PREVIOUS frame.
+        // Used to compose the new offset as a DELTA so an active scripted clip
+        // (reload/inspect/fire, binding the root) is not overwritten. Instead,
+        // the sway difference is layered on top. Both run simultaneously.
         private Vector3 lastAppliedSwayPosition = Vector3.zero;
-        private float currentForwardTuck;   // 0..1, geglaettete Frontal-Wand Reaktion (Ecke-Tuck)
-        private float currentPeekAmount;    // 0..1, geglaettete Corner-Peek Staerke
+        private float currentForwardTuck;   // 0..1, smoothed frontal-wall reaction (corner tuck)
+        private float currentPeekAmount;    // 0..1, smoothed corner-peek strength
         private float currentWallPullback;
         private float currentForwardHitDistance = float.PositiveInfinity;
         private Vector3 currentWallNormal = Vector3.zero;
         private Vector3 wallSocketLocalOffset = Vector3.zero;
         private Quaternion wallSocketRotation = Quaternion.identity;
-        private float currentPeekSign;      // -1/+1, offene Seite (+1 = camera-right)
-        private float lockedPeekSign = 1f;  // Hysterese: Seite waehrend einer aktiven Ecke-Reaktion eingefroren
-        private bool sideLocked;            // true, solange eine Reaktion aktiv ist (kein Flackern)
+        private float currentPeekSign;      // -1/+1, open side (+1 = camera-right)
+        private float lockedPeekSign = 1f;  // hysteresis: side frozen during an active corner reaction
+        private bool sideLocked;            // true while a reaction is active (no flicker)
         private Quaternion lastAppliedSwayRotation = Quaternion.identity;
         private Transform cachedWeaponSocket;
         private Vector3 socketBaseLocalPosition;
@@ -359,9 +358,9 @@ namespace WAD.Weapons
                 animator.SetTrigger(idleAnimTrigger);
             }
 
-            // Automatischer Präzisions-Selbsttest (nur Debug): prüft über einige
-            // Frames, ob der Bildmittelpunkt-Strahl und der Laufstrahl aus dem
-            // MuzzlePoint am selben Punkt enden. Loggt den Winkelfehler.
+            // Automatic precision self-test (debug only): checks over several
+            // frames whether the screen-center ray and barrel ray from
+            // MuzzlePoint end at the same point. Logs the angular error.
             if (enableMuzzleAccuracySelfTest)
             {
                 StartCoroutine(MuzzleAccuracySelfTest());
@@ -369,11 +368,11 @@ namespace WAD.Weapons
 
             if (basePoseInitialized)
             {
-                // Beim Re-Aktivieren (Waffenwechsel zurueck) die gespeicherte
-                // Basis wiederherstellen: der Animator kann im inaktiven Zustand
-                // die Waffe am Zielwert des letzten Clips stehen gelassen haben.
-                // Den prozeduralen Offset zuruecksetzen, damit die erste
-                // Subtraktion im LateUpdate nichts von der Basis abzieht.
+                // When reactivating (weapon switch back), restore the saved
+                // base pose: the Animator may have left the weapon at the final
+                // value of the last clip while inactive.
+                // Reset the procedural offset so the first subtraction in LateUpdate
+                // does not remove anything from the base pose.
                 transform.localPosition = baseLocalPosition;
                 transform.localRotation = baseLocalRotation;
                 appliedProceduralPosition = Vector3.zero;
@@ -383,11 +382,10 @@ namespace WAD.Weapons
 
         private void OnDisable()
         {
-            // Beim Waffenwechsel wird das GameObject per SetActive(false)
-            // deaktiviert - laufende Coroutinen werden dabei endgueltig beendet
-            // und laufen beim Wiederaktivieren NICHT weiter. Ohne dieses
-            // Aufraeumen blieb 'isReloading' fuer immer true und die Waffe
-            // konnte danach nie wieder schiessen, nachladen oder zielen.
+            // During weapon switching, the GameObject is disabled with SetActive(false).
+            // Active coroutines are then permanently terminated and do NOT
+            // resume on reactivation. Without cleanup, 'isReloading' remained
+            // true forever and the weapon could never fire, reload, or aim again.
             StopAllCoroutines();
             isReloading = false;
         }
@@ -401,11 +399,10 @@ namespace WAD.Weapons
         }
 
         /// <summary>
-        /// Speichert die aktuelle lokale Pose als Basis (Prefab-Werte beim
-        /// Ausruesten) und setzt den prozeduralen Offset zurueck. Wird vom
-        /// PlayerWeaponHolder bei JEDEM Ausruesten aufgerufen, damit der
-        /// Animator wieder von einer sauberen Basis aus laeuft und sich
-        /// Scripted- und prozedurale Animation sauber ueberschichten.
+        /// Saves the current local pose as the base (prefab values while equipped)
+        /// and resets the procedural offset. Called by PlayerWeaponHolder whenever
+        /// ANY weapon is equipped, so the Animator starts from a clean base and
+        /// scripted and procedural animation blend cleanly.
         /// </summary>
         public void CaptureBasePose()
         {
@@ -436,9 +433,8 @@ namespace WAD.Weapons
         {
             if (weaponData != null) RecoverRecoil();
 
-            // UI offen (Inventar/Taskmaster): Waffe nicht schiessen, zielen,
-            // nachladen oder schauen - der Waffen-Root wird eingefroren, damit
-            // die Sicht nicht "schwebt".
+            // UI open (inventory/Taskmaster): weapon cannot fire, aim,
+            // reload, or look; the weapon root is frozen so the view does not "float".
             if (PlayerControlGate.IsBlocked)
             {
                 IsAiming = false;
@@ -466,16 +462,16 @@ namespace WAD.Weapons
         }
 
         /// <summary>
-        /// LATE Update statt Update: laeuft garantiert NACH der Animator-
-        /// Auswertung dieses Frames. Komposition der Schichten:
+        /// LateUpdate instead of Update: it is guaranteed to run AFTER the Animator
+        /// evaluates this frame. Layer composition:
         ///
-        ///   1) Basis-Pose (Prefab-Werte beim Ausruesten) - der Animator darf
-        ///      sie verlassen und wieder zurueckkommen.
-        ///   2) Scripted-Clip (Animator) - schreibt auf die Basis auf.
-        ///   3) ADS-Ausrichtung - lerpt in die Ziel-Pose, wenn IsAiming.
-        ///   4) Prozeduraler Offset (Idle/Wippen) - liegt ALLE anderen
-        ///      Schichten OBERHALB. Scripted und prozedural laufen damit
-        ///      GLEICHZEITIG, ohne einander zu ersetzen oder zu unterbrechen.
+        ///   1) Base pose (prefab values when equipped); the Animator may leave
+        ///      it and return.
+        ///   2) Scripted clip (Animator), written on top of the base.
+        ///   3) ADS alignment, lerping toward the target pose while IsAiming.
+        ///   4) Procedural offset (idle/bobbing), placed ABOVE all other
+        ///      layers. Scripted and procedural motion therefore run
+        ///      simultaneously without replacing or interrupting each other.
         /// </summary>
         private void LateUpdate()
         {
@@ -483,8 +479,8 @@ namespace WAD.Weapons
 
             if (!basePoseInitialized) CaptureBasePose();
 
-            // UI offen: Waffe auf der Basis-Pose einfrieren (kein Sway/Bob/ADS),
-            // sonst driftet das Waffen-Teil im Vordergrund und die Sicht "schwebt".
+            // UI open: freeze the weapon at its base pose (no sway/bob/ADS);
+            // otherwise the foreground weapon drifts and the view "floats".
             if (PlayerControlGate.IsBlocked)
             {
                 lastWasAiming = false;
@@ -495,9 +491,9 @@ namespace WAD.Weapons
                 return;
             }
 
-            // 3) ADS: von der BASIS-Pose aus in die Ziel-Pose lerpren (nicht
-            //    vom aktuellen Wert - sonst wuerde sich der prozedurale
-            //    Offset in die ADS-Pose einbrennen).
+            // 3) ADS: lerp from the BASE pose to the target pose (not
+            //    from the current value, which would bake the procedural
+            //    offset into the ADS pose).
             if (IsAiming)
             {
                 ComputeADSTarget(out Vector3 targetPos, out Quaternion targetRot, out bool alignRotation);
@@ -509,8 +505,8 @@ namespace WAD.Weapons
             }
             else if (lastWasAiming)
             {
-                // Aus dem ADS heraus: von der zuletzt angepeilten Pose zurueck
-                // zur Basis lerpren (kein Sprung).
+                // Leaving ADS: lerp from the last target pose back
+                // to the base pose (no jump).
                 float lerp = 1f - Mathf.Exp(-adsPositionLerpSpeed * Time.deltaTime);
                 lastAppliedAdsPosition = Vector3.Lerp(lastAppliedAdsPosition, baseLocalPosition, lerp);
                 lastAppliedAdsRotation = Quaternion.Slerp(lastAppliedAdsRotation, baseLocalRotation, lerp);
@@ -526,18 +522,17 @@ namespace WAD.Weapons
                 lastAppliedAdsRotation = baseLocalRotation;
             }
 
-            // 4) Prozeduraler Offset NEU berechnen.
+            // 4) Recalculate the procedural offset.
             ApplyProceduralAnimation();
             Vector3 swayPos = appliedProceduralPosition;
             Quaternion swayRot = appliedProceduralRotation;
 
-            // WICHTIG - "Beides gleichzeitig": Laeuft gerade ein Scripted-Clip
-            // oder ein Uebergang (Reload/Inspect/Fire bindet die Root), so
-            // UEBERSCHREIBEN wir die Root NICHT mit einem Absolutwert - der
-            // Clip wuerde sonst unterlaufen. Stattdessen legen wir nur die
-            // Sway-DIFFERENZ gegenueber dem letzten Frame auf den aktuellen
-            // (vom Animator geschriebenen) Wert. Der Clip bleibt voll erhalten,
-            // die Sway liegt additiv darueber.
+            // IMPORTANT - "both at once": if a scripted clip or transition
+            // (reload/inspect/fire binding the root) is active, do not overwrite
+            // the root with an absolute value, or it would cut through the clip.
+            // Instead, apply only the sway difference from the previous frame
+            // to the current Animator-written value. The clip remains intact,
+            // with sway layered additively on top.
             if (AnimatorScriptedActive())
             {
                 transform.localPosition += swayPos - lastAppliedSwayPosition;
@@ -546,31 +541,31 @@ namespace WAD.Weapons
             }
             else
             {
-                // Kein Scripted-Clip: Root steht auf ADS-/Basis-Pose, Sway
-                // absolut darueber. (ADS ist die Ruhe-Pose beim Zielen.)
+                // No scripted clip: the root is at the ADS/base pose, with sway
+                // applied absolutely on top. (ADS is the resting pose while aiming.)
                 Vector3 rootTargetPos = lastWasAiming || IsAiming ? lastAppliedAdsPosition : baseLocalPosition;
                 Quaternion rootTargetRot = lastWasAiming || IsAiming ? lastAppliedAdsRotation : baseLocalRotation;
                 transform.localPosition = rootTargetPos + swayPos;
                 transform.localRotation = rootTargetRot * swayRot;
             }
 
-            // --- Wand-/Ecken-Reaktion: läuft IMMER additiv auf dem komponierten Root.
-            // Frontal-Wand -> Waffe in die untere Ecke (nicht hoch, nicht zum Gesicht),
-            // Ecke links/rechts -> Lauf um die Kante herum anstellen (Blindfeuer).
+            // --- Wall/corner reaction: ALWAYS additive on the composed root.
+            // Frontal wall -> move weapon into the lower corner (not upward or toward the face).
+            // Left/right corner -> angle the barrel around the edge (blind fire).
             ApplyWallReaction();
 
-            // --- Canted Aiming (Taste B): kippt die GESAMTE Waffe am WeaponSocket,
-            // nicht an der Waffe selbst. Da Socket-Bewegungen UNCANTED sind und alle
-            // prozeduralen/scripted Animationen der Waffe (Kinder des Sockets) mitkippen,
-            // bleibt die Fire-Animation unangetastet - es dreht sich nur das Gehaeuse
-            // (45 Grad seitlich) plus der Laser wird eingeschaltet.
+            // --- Canted aiming (Key B): tilts the ENTIRE weapon at the WeaponSocket,
+            // not on the weapon itself. Socket motion is uncanted, and all
+            // procedural/scripted weapon animation (children of the socket) tilts with it,
+            // leaving fire animation untouched - only the weapon body rotates sideways
+            // (45 degrees) and the laser turns on.
             ApplyCantedAimToSocket();
 
-            // --- Mündungs-/Zielpräzision: ...
-            // Wird unterdrückt, während (a) eine starke Wand-/Ecken-Reaktion den Lauf
-            // wegdreht/um die Ecke stellt, oder (b) das canted Aiming (B) den Lauf samt
-            // Laser dorthin zeigt, wohin die gekippte Waffe zielt - sonst würde die
-            // Korrektur Peek-/Canted-Lauf zurück zur Bildmitte drehen.
+            // --- Muzzle/aim precision: ...
+            // Suppressed while (a) a strong wall/corner reaction rotates the barrel
+            // away or around the corner, or (b) canted aiming (B) points the barrel
+            // and laser toward the canted target - otherwise the correction would
+            // rotate peek/canted barrel aim back toward the screen center.
             bool cantedNow = isCanted && cantedSuppressesMuzzleAlignment;
             if (!cantedNow && (!suppressMuzzleAlignWhenReacting || CurrentWallReaction() < 0.35f))
                 ApplyMuzzleAlignment();
@@ -582,12 +577,12 @@ namespace WAD.Weapons
             lastAppliedSwayRotation = swayRot;
         }
 
-        /// <summary> Erkennt den Wand-/Ecken-Kontext um die Kamera und liefert je Frame
-        /// eine geglaettete Reaktion:
-        ///   currentForwardTuck  (0..1) - Wand frontal: Waffe in die untere Ecke ziehen.
-        ///   currentPeekSign      (-1/+1) - Richtung der offenen Seite (camera +right).
-        ///   currentPeekAmount    (0..1) - Ecke: Lauf um die Kante herum anstellen.
-        /// Alle Sonden sind murks-und-layer-exklusiv (Ignorier-Layer 2 = Eigenwaffe).
+        /// <summary> Detects the wall/corner context around the camera and returns a smoothed
+        /// per-frame reaction:
+        ///   currentForwardTuck  (0..1) - frontal wall: pull weapon into the lower corner.
+        ///   currentPeekSign      (-1/+1) - direction of the open side (camera +right).
+        ///   currentPeekAmount    (0..1) - corner: angle barrel around the edge.
+        /// All probes are filtered by layer (Ignore-Raycast/Layer 2 = own weapon).
         /// </summary>
         private void ComputeWallReaction()
         {
@@ -595,8 +590,8 @@ namespace WAD.Weapons
             Transform camT = playerCamera != null ? playerCamera.transform : transform;
 
             LayerMask mask = wallLayers;
-            // Eigener Layer (Ignore-Raycast = 2) nie als "Wand" werten, damit es
-            // kein Selbsttriggern gegen das eigene Waffen/Rahm-Mesh gibt.
+            // Never treat the own weapon layer (Ignore-Raycast = 2) as a wall,
+            // preventing self-triggering against the weapon/frame mesh.
             mask &= ~(1 << 2);
             if (mask.value == 0) mask = wallLayers;
 
@@ -604,7 +599,7 @@ namespace WAD.Weapons
             Vector3 r = camT.right;
             Vector3 u = camT.up;
 
-            // Frontal-Sonde: hitFrac 0..1, 1 = ganze Laenge frei.
+            // Frontal probe: hitFrac 0..1, 1 = full length clear.
             float forwardHitFrac = 1f;
             float forwardHitDistance = wallProbeDistance;
             if (mask.value != 0 && Physics.SphereCast(camT.position, wallProbeRadius, f,
@@ -623,8 +618,8 @@ namespace WAD.Weapons
             }
             currentForwardHitDistance = forwardHitDistance;
 
-            // Ecken-Sonden: schraeg links/vorn und rechts/vorn. Treffen diese sehr
-            // frueh waehrend vorn frei ist, steht dort eine scharfe Kante (Ecke).
+            // Corner probes: diagonally left/front and right/front. When they hit
+            // early while the front remains clear, a sharp edge/corner is present.
             float cornerRad = cornerProbeAngle * Mathf.Deg2Rad;
             Vector3 dirL = Vector3.RotateTowards(f, -r, cornerRad, 0f);
             Vector3 dirR = Vector3.RotateTowards(f, r, cornerRad, 0f);
@@ -636,17 +631,17 @@ namespace WAD.Weapons
                                    out RaycastHit hitR, wallProbeDistance, mask, QueryTriggerInteraction.Ignore))
                 sideR = Mathf.Clamp01(1f - hitR.distance / wallProbeDistance);
 
-            // Frontal-Tuck: 0 = frei, 1 = Wand ganz nah.
+            // Frontal tuck: 0 = clear, 1 = wall very close.
             float fwdTarget = Mathf.Clamp01(1f - forwardHitFrac);
 
-            // Ecke nur, wenn vorn noch Raum zum "Um-die-Ecke-gucken" besteht (sonst
-            // uebernimmt der Tuck): raum = forwardHitFrac; und eine Seite deutlich
-            // blockiert. Die offene Seite ist die freie (gegenueber der Kante).
+            // Corner only when there is room to look around it (otherwise tuck
+            // takes over): room = forwardHitFrac and one side is clearly blocked.
+            // The open side is the clear side opposite the edge.
             float room = forwardHitFrac;
             float sideBlocked = Mathf.Max(sideL, sideR);
             bool isCorner = useCornerPeek && forwardHitFrac > 0.35f && sideBlocked > 0.5f;
             float corrAmount = isCorner ? Mathf.Clamp01((sideBlocked - 0.5f) * 2f) * room : 0f;
-            // +1 = Lauf nach camera-right anstellen (offene Seite rechts), -1 links.
+            // +1 = angle barrel toward camera-right (open side right), -1 left.
             float corrSign = (sideL >= sideR) ? 1f : -1f;
             if (sideL <= 0.001f && sideR <= 0.001f) corrSign = 1f;
 
@@ -663,26 +658,24 @@ namespace WAD.Weapons
             if (!useCornerPeek) currentPeekAmount = 0f;
         }
 
-        /// <summary> Gesamt-Reaktionsstaerke (0..1) fuer die Unterdrueckung der
-        /// Barrel-to-Crosshair-Korrektur: je staerker die Waffe um eine Ecke/aus dem
-        /// Weg gedreht wird, desto eher muss der Lauf dort weiter zeigen bleiben. </summary>
+        /// <summary> Overall reaction strength (0..1) for suppressing barrel-to-crosshair
+        /// correction: the stronger the weapon turns around a corner or out of the way,
+        /// the more firmly the barrel must keep pointing there. </summary>
         private float CurrentWallReaction() => Mathf.Max(currentForwardTuck, currentPeekAmount);
 
-        /// <summary> Wendet die Wand-/Ecken-Reaktion additiv und VEREINFACHEND an, nach der
-        /// Sway-Pose:
-        ///  - Wand frontal: Waffe in die UNTERE Ecke geschoben, der Lauf nach
-        ///    unten-seitlich geneigt (nie zum Gesicht, nie durch die Wand).
-        ///  - Ecke links/rechts: Waffe zur offenen Seite geschoben, der Lauf um die
-        ///    Kante angestellt -> blindes Schiessen um die Ecke.
-        /// Stabilität (kein chaotisches Rotieren):
-        ///  - Ausgang sind die JEDEN FRAME frisch komponierten localPosition/
-        ///    localRotation (Root*Sway). Darauf wird EINMAL ein Kamera-Raum-Offset
-        ///    (Nicken + Gieren) angewandt - keine kumulative FromToRotation über
-        ///    Frames hinweg, kein Aufschaukeln.
-        ///  - Die Seitenwahl (+1 = offene Seite rechts) ist per Hysterese gesperrt:
-        ///    sobald die Reaktion aktiv wird, wird die Seite eingefroren und erst
-        ///    beim vollstaendigen Ausklingen wieder freigegeben -> kein Frame-zu-
-        ///    Frame-Flackern links/rechts, das den Lauf pendeln liess. </summary>
+        /// <summary> Applies the wall/corner reaction additively and in a simplified way
+        /// after the sway pose:
+        ///  - Frontal wall: move weapon into the LOWER corner and tilt the barrel
+        ///    down/sideways (never toward the face or through the wall).
+        ///  - Left/right corner: move weapon toward the open side and angle the barrel
+        ///    around the edge -> blind firing around the corner.
+        /// Stability (no chaotic rotation):
+        ///  - Starts from freshly composed localPosition/localRotation every frame
+        ///    (root*sway). A single camera-space offset (pitch + yaw) is applied,
+        ///    with no cumulative FromToRotation or oscillation.
+        ///  - Side choice (+1 = open side right) is hysteresis-locked: once the
+        ///    reaction activates, the side remains fixed until it fully fades,
+        ///    preventing frame-to-frame left/right flicker from swinging the barrel. </summary>
         private void ApplyWallReaction()
         {
             ComputeWallReaction();
@@ -704,14 +697,14 @@ namespace WAD.Weapons
             float peek = currentPeekAmount;
             float react = Mathf.Max(tuck, peek);
 
-            // Reaktion ausklingen lassen; Seiten-Sperre erst nach dem Verschwinden
-            // freigeben, damit der Lauf vor dem Ruhe-Punkt nicht zurueckpendelt.
+            // Let the reaction fade; release side lock only after it disappears
+            // so the barrel does not swing backward before reaching the rest position.
             if (react <= 0.001f)
             {
                 if (sideLocked)
                 {
                     sideLocked = false;
-                    currentPeekSign = 0f; // neutrale Mitte fuer die naechste Ecke
+                    currentPeekSign = 0f; // neutral center for the next corner
                 }
                 wallSocketLocalOffset = Vector3.zero;
                 wallSocketRotation = Quaternion.identity;
@@ -723,7 +716,7 @@ namespace WAD.Weapons
             Vector3 camRight = camT.right;
             Vector3 camDown = -camT.up;
 
-            // ---- Hysterese: Seite einfrieren, sobald die Reaktion klar aktiv ist.
+            // ---- Hysteresis: freeze the side once the reaction is clearly active.
             if (!sideLocked && react > 0.35f)
             {
                 lockedPeekSign = (currentPeekSign >= 0f) ? 1f : -1f;
@@ -761,7 +754,7 @@ namespace WAD.Weapons
             Transform camT = playerCamera != null ? playerCamera.transform : null;
             Vector3 worldOffset = camT != null ? -camT.forward * currentWallPullback : Vector3.zero;
 
-            // Extremely close walls may start inside the probe sphere. Use the
+            // Extremely close walls may begin inside the probe sphere. Use the
             // surface normal as an additional separation vector, not a socket rotation,
             // so the weapon cannot continuously pitch toward the player's face.
             if (currentWallNormal.sqrMagnitude > 0.001f)
@@ -844,23 +837,22 @@ namespace WAD.Weapons
         }
 
         // ====================================================================
-        //  MÜNDUNGS-/ZIELPRÄZISION  (Barrel-to-Crosshair)
+        //  MUZZLE/AIM PRECISION  (Barrel-to-Crosshair)
         //
-        //  Idee: Die Waffe sitzt versetzt unter der Kamera. Wenn der Schuss aus
-        //  der Kamera käme, träfe er die Bildmitte; ab sofort kommt er aber aus
-        //  dem MuzzlePoint (Lauf). Der Vektor Kamera->Mündung ist von der
-        //  Blickrichtung entfernt -> ohne Korrektur sässe der Einschlag immer
-        //  seitlich/vertikal versetzt (Parallaxe). Dieses System löst das, indem
-        //  es jeden Frame:
-        //    1. den Zielpunkt über den Kamera-Blickstrahl berechnet
-        //       (Bildmitte => Punkt auf einer Wand bzw. in muzzleAlignDistance),
-        //    2. die Waffe um einen Haltepunkt (Kimme/Optik-ADSPunkt = Bildmitte)
-        //       dreht, sodass der Lauf (muzzleForwardLocalAxis am MuzzlePoint)
-        //       exakt auf diesen Zielpunkt zeigt.
-        //  Danach trifft ein Feuer (aus dem Lauf) exakt die Bildmitte.
+        //  Idea: the weapon sits below and offset from the camera. If shots came
+        //  from the camera, they would hit the screen center, but they come from
+        //  MuzzlePoint (the barrel). The camera-to-muzzle vector differs from
+        //  the view direction, so without correction the impact would remain
+        //  offset sideways/vertically (parallax). This system solves that by:
+        //    1. calculating the target through the camera view ray
+        //       (screen center => wall point or muzzleAlignDistance),
+        //    2. rotating the weapon around a hold point (rear sight/optic ADS point)
+        //       so the barrel (muzzleForwardLocalAxis at MuzzlePoint) aims exactly
+        //       at that target.
+        //  Then firing from the barrel hits the screen center exactly.
         // ====================================================================
-        /// <summary> Bildmittelpunkt-Zielpunkt der Kamera: Punkt, den die Mitte
-        /// des Fadenkreuzes "anvisiert". </summary>
+        /// <summary> Camera screen-center target point: the point aimed at by
+        /// the center of the reticle. </summary>
         private Vector3 ComputeScreenAimPoint()
         {
             if (playerCamera == null) playerCamera = Camera.main;
@@ -874,8 +866,8 @@ namespace WAD.Weapons
             Vector3 rayOrigin = camT.position;
             Vector3 rayDir = camT.forward;
 
-            // Fadenkreuz-Punkt: entweder eine Wand/Objekt innerhalb der Reichweite
-            // oder der Punkt exakt in muzzleAlignDistance entlang des Blickstrahls.
+            // Reticle point: either a wall/object within range or the point exactly
+            // muzzleAlignDistance along the view ray.
             Vector3 aimPoint;
             if (Physics.Raycast(rayOrigin, rayDir, out RaycastHit hit, muzzleAlignDistance, aimTargetLayers,
                                 QueryTriggerInteraction.Ignore))
@@ -886,44 +878,43 @@ namespace WAD.Weapons
             return aimPoint;
         }
 
-        /// <summary> Aktuelle Laufrichtung (Welt) entlang der Visierlinie des
-        /// Modell-Roots. </summary>
+        /// <summary> Current barrel direction in world space along the sight line
+        /// of the model root. </summary>
         private Vector3 GetMuzzleBarrelAxis()
         {
-            // Laufrichtung = Visierlinie des Modell-Roots (sightForwardAxis) - die
-            // SELBE Konvention, die auch die ADS-Ausrichtung (ComputeSightAligned)
-            // benutzt. Der MuzzlePoint ist nur ein Anker auf der Laufspitze; sein
-            // eigenes lokales Koordinatensystem folgt NICHT zwingend der +Y-Modell-
-            // Konvention (beim AKM weicht es ab, was die Waffe beim Hip-Fire in die
-            // falsche Richtung gedreht hat). Eine separate Konfig ueber den Muzzle
-            // ist daher unzuverlaessig - die Achse kommt aus dem Modell-Root.
+            // Barrel direction = sight line of the model root (sightForwardAxis) - the
+            // SAME convention also used by ADS alignment (ComputeSightAligned).
+            // MuzzlePoint is only an anchor at the barrel tip; its own local coordinate
+            // system does NOT necessarily follow the +Y model convention (it deviates
+            // on the AKM and previously rotated the weapon wrong during hip fire).
+            // A separate muzzle configuration is therefore unreliable; the axis comes
+            // from the model root.
             Transform frame = modelRoot != null ? modelRoot : ResolveModelRootFromGeometry();
             if (frame != null)
             {
                 Vector3 forward = frame.TransformDirection(sightForwardAxis);
                 if (forward.sqrMagnitude > 1e-6f) return forward.normalized;
             }
-            // Fallback: Muzzle-Frame-Einstellung (nur falls kein Modell-Root aufloesbar).
+            // Fallback: muzzle-frame setting (only if no model root is available).
             if (muzzlePoint != null)
                 return muzzlePoint.TransformDirection(muzzleForwardLocalAxis).normalized;
             return transform.forward;
         }
 
-        /// <summary> Dreht die Waffe additiv so, dass der Lauf (MuzzlePoint) exakt
-        /// auf den Bildmittelpunkt-Zielpunkt zeigt. Basis: Probe-Rotation des
-        /// Transforms um den Haltepunkt (Kimme/Optik), einmal angewandt; die
-        /// Restparallaxe wird geglättet nachgeführt. </summary>
+        /// <summary> Rotates the weapon additively so the barrel (MuzzlePoint) points exactly
+        /// at the screen-center target. Residual parallax is smoothly corrected
+        /// around the hold point (rear sight/optic). </summary>
         private void ApplyMuzzleAlignment()
         {
             if (!enableMuzzleAlignment) return;
-            // NUR beim Hip-Fire (nicht beim Zielen): beim ADS richtet die Optik/Kimme
-            // den Lauf virtuell selbst auf die Bildmitte, und das Nachdrehen wuerde
-            // die (bereits exakt ausgerichtete) ADS-Pose verfaelschen. Das Feature
-            // greift deshalb ausschliesslich beim Schiessen aus der Huefte.
+            // ONLY for hip fire (not aiming): ADS sights/optics already point
+            // the barrel at the screen center, and extra correction would distort
+            // the already exact ADS pose. This feature therefore applies only
+            // to hip-fire shots.
             if (IsAiming) return;
             if (muzzlePoint == null) return;
-            // Waehrend Scripted-Clips (Reload/Inspect/Fire) nicht nachdrehen, sonst
-            // wuerde die absolute Animationspose unterlaufen und aufkumulieren.
+            // Do not correct during scripted clips (reload/inspect/fire), otherwise
+            // the absolute animation pose would be cut through and accumulate.
             if (AnimatorScriptedActive()) return;
 
             Vector3 aimPoint = ComputeScreenAimPoint();
@@ -945,36 +936,34 @@ namespace WAD.Weapons
             float angle = Vector3.Angle(barrel, desiredDir);
             if (muzzleAlignMaxAngle > 0f && angle > muzzleAlignMaxAngle)
             {
-                // Nur bis zum Limit pendeln: Zielrichtung klammern, die Waffe
-                // nachführen. Für volle Bildmitte-Präzision typischerweise 0 = aus.
+                // Clamp to the limit: blend toward the target direction;
+                // follow. For full screen-center precision, typically 0 = off.
                 desiredDir = Vector3.Slerp(barrel, desiredDir, muzzleAlignMaxAngle / Mathf.Max(angle, 0.001f)).normalized;
             }
 
-            // Soll-Drehung (Weltraum): bringt den Lauf von 'barrel' auf 'desiredDir'.
+            // Target rotation (world space): moves the barrel from 'barrel' to 'desiredDir'.
             Quaternion desiredDelta;
             if (angle < 0.0001f) desiredDelta = Quaternion.identity;
             else desiredDelta = Quaternion.FromToRotation(barrel, desiredDir);
 
-            // Um den MUENDUNGSPUNKT drehen (nicht um die Kimme/Optik). Weil die
-            // Schleuse so exakt ist: der MuzzlePoint bleibt beim Drehen fest, also ist
-            // der Zielvektor (aimPoint - Mündung) invariant und die volle
-            // FromToRotation richtet den Lauf in einem Schritt EXAKT auf den
-            // Zielpunkt aus (Restparallaxe = 0, kein schwebender Residuum-Fehler, den
-            // ein um einen anderen Haltepunkt drehendes Pivot erzeugen wuerde).
+            // Rotate around the MUZZLE POINT (not around the rear sight/optic). This keeps
+            // MuzzlePoint fixed, so the target vector (aimPoint - muzzle) remains invariant.
+            // FromToRotation points the barrel exactly at the target in one step
+            // (residual parallax = 0, no floating residual error from pivoting around another hold point).
             Transform parent = transform.parent;
             Vector3 pivotWorld = mz;
             // Aktuelle Welt-Pose des Roots.
             Vector3 rootWorldPos = transform.position;
             Quaternion rootWorldRot = transform.rotation;
 
-            // Stärke: mit der Konfig erkennbar 0..1 dämpfen (default 1 = exakt).
+            // strength: damp it visibly through the 0..1 configuration (default 1 = exact).
             Quaternion delta = Quaternion.Slerp(Quaternion.identity, desiredDelta, muzzleAlignStrength);
 
             // Neue Welt-Rotation um den Pivot:
             Vector3 newPos = pivotWorld + delta * (rootWorldPos - pivotWorld);
             Quaternion newRot = delta * rootWorldRot;
 
-            // Zurück ins lokale Koordinatensystem des Parents legen.
+            // Transform back into the parent’s local coordinate system.
             if (parent != null)
             {
                 transform.localPosition = Quaternion.Inverse(parent.rotation) * (newPos - parent.position);
@@ -1003,9 +992,8 @@ namespace WAD.Weapons
             }
         }
 
-        /// <summary> B wird gedrueckt: die gesamte Waffe wird am WeaponSocket 45 Grad
-        /// seitlich gekippt und der Laser (falls vorhanden) fuer das seitlich Zielen
-        /// und Feuern eingeschaltet. </summary>
+        /// <summary> B is pressed: tilt the entire weapon 45 degrees sideways at the
+        /// WeaponSocket and enable the laser, if present, for sideways aiming/fire. </summary>
         private void OnCantedStarted()
         {
             ResolveWeaponSocket();
@@ -1017,8 +1005,8 @@ namespace WAD.Weapons
             }
         }
 
-        /// <summary> B losgelassen: Waffe zurueck in die Ruhe-Kippung drehen und den
-        /// Laser in seinen Vor-Kant-Zustand zurueckversetzen. </summary>
+        /// <summary> B released: return the weapon to its resting tilt and restore
+        /// the laser to its pre-cant state. </summary>
         private void OnCantedEnded()
         {
             LaserAttachmentController laser = GetActiveLaser();
@@ -1035,11 +1023,10 @@ namespace WAD.Weapons
             return null;
         }
 
-        /// <summary> Wendet die canted-Kippung auf den WeaponSocket an (nicht auf die
-        /// Waffe selbst). currentCantAmount (0..1) ist exponentiell gelaettet, damit
-        /// das Einknicken weich ist und beim Loslassen zurueckschwingt. Die Rotation
-        /// erfolgt um die lokale Vorwaertsachse des Sockets (die Kamera-Vorwaerts-achse),
-        /// damit die Waffe seitlich gekippt, aber die Blickrichtung unveraendert bleibt. </summary>
+        /// <summary> Applies the canted tilt to the WeaponSocket (not the weapon itself).
+        /// currentCantAmount (0..1) is exponentially smoothed for soft canting and
+        /// return motion. Rotation occurs around the socket's local forward axis
+        /// (camera forward), so the weapon tilts sideways without changing view direction. </summary>
         private void ApplyCantedAimToSocket()
         {
             if (weaponSocket == null) ResolveWeaponSocket();
@@ -1050,19 +1037,18 @@ namespace WAD.Weapons
             if (AnimatorScriptedActive()) return;
 
             float targetAmount = isCanted ? 1f : 0f;
-            // Exponential-Glaettung ist frameunabhaengig und kreiselfrei (kein Overshoot).
+            // Exponential smoothing is frame-independent and avoids overshoot.
             float step = 1f - Mathf.Exp(-cantedAimSmooth * Time.deltaTime);
             currentCantAmount = Mathf.MoveTowards(currentCantAmount, targetAmount, step);
             if (Mathf.Approximately(currentCantAmount, 0f) && !isCanted) currentCantAmount = 0f;
 
-            // Socket-Ruhe-Kippung (meist identity) sowie die 45-Grad-Canted-Rollung.
-            // WICHTIG - Kippachse: Da das WeaponRoot per Konvention "+Y = Lauf/forward"
-            // ist (sightForwardAxis = Vector3.up) und der WeaponRoot lokal auf identity
-            // unter dem Socket haengt, zeigt die SOCKET-lokale +Y-Achse entlang des
-            // Laufs (= model forward). Eine Canted-Rollung MUSS um diese Laufachse
-            // (Socket-lokal +Y) rotieren, damit sich die Waffe SEITLICH neigt und die
-            // Kimme/Korn zur Seite kippt. Eine Rollung um +Z (= model up / Kameraziel-
-            // achse bei identity) wuerde stattdessen die Nase hoch/runter kippen.
+            // Socket resting tilt (usually identity) plus the 45-degree canted roll.
+            // IMPORTANT - tilt axis: because WeaponRoot conventionally uses "+Y = barrel/forward"
+            // (sightForwardAxis = Vector3.up) and WeaponRoot is identity beneath the socket,
+            // the socket-local +Y axis points along the barrel (= model forward).
+            // Canted roll MUST rotate around this barrel axis (socket-local +Y), so the
+            // weapon tilts sideways and the sights rotate sideways. Rotation around +Z
+            // (= model up/camera aim axis at identity) would instead pitch the muzzle up/down.
             Quaternion cantRotation = Quaternion.AngleAxis(currentCantAmount * cantedAimAngleDegrees, Vector3.up);
             // Compose canted roll and wall/corner pitch-yaw in the socket only.
             weaponSocket.localRotation = socketBaseLocalRotation * cantRotation * wallSocketRotation;
@@ -1070,9 +1056,9 @@ namespace WAD.Weapons
 
         #endregion
 
-        /// <summary> Automatischer Selbsttest: über ~120 Frames wird geprüft, ob der
-        /// Laufstrahl (Muzzle->Zielpunkt) und der Bildmittelpunkt-Strahl am selben
-        /// Punkt enden, und der Winkelfehler geloggt. Nur mit
+        /// <summary> Automatic self-test: over ~120 frames, checks whether
+        /// Barrel ray (muzzle -> target) and the screen-center ray end at the same
+        /// points, and logs the angular error. Only with
         /// enableMuzzleAccuracySelfTest aktiv. </summary>
         private System.Collections.IEnumerator MuzzleAccuracySelfTest()
         {
@@ -1098,13 +1084,13 @@ namespace WAD.Weapons
                 if (toTarget.sqrMagnitude < 0.0001f) continue;
 
                 float err = Vector3.Angle(barrel, toTarget.normalized);
-                // Abstand, um den der Einschlag am Ziel "daneben" liegen würde:
+                // Distance by which the impact would miss the target:
                 float miss = Mathf.Tan(err * Mathf.Deg2Rad) * Vector3.Distance(mz, aimPoint);
 
                 if (err > worstErrorDeg) worstErrorDeg = err;
                 if (miss > crosshairMissMeters) crosshairMissMeters = miss;
 
-                // Nur alle 20 Frames loggen, um die Konsole nicht zu spammen.
+                // Log only every 20 frames to avoid console spam.
                 if (f % 20 == 0)
                     lastLog = $"[SelbstTest] Frame {f}: Winkelfehler {err:F4}° (daneben am Ziel: {miss * 100f:F2} cm)";
             }
@@ -1116,10 +1102,10 @@ namespace WAD.Weapons
         }
 
         /// <summary>
-        /// Ermittelt, ob der Animator gerade einen Scripted-Clip (Reload,
-        /// Inspect, Fire o.ae.) ausspielt - also etwas, das die Root bewegt
-        /// und das NICHT vom prozeduralen Absolutwert ueberschrieben werden
-        /// darf. Ein laufender Idle-Loop zaehlt NICHT als Clip.
+        /// Determines whether the Animator is currently playing a scripted clip
+        /// (reload, inspect, fire, etc.) that moves the root and must not be
+        /// overwritten by the procedural absolute value.
+        /// A running idle loop does not count as a clip.
         /// </summary>
         private bool AnimatorScriptedActive()
         {
@@ -1128,19 +1114,18 @@ namespace WAD.Weapons
             {
                 if (animator.IsInTransition(layer)) return true;
                 var info = animator.GetCurrentAnimatorStateInfo(layer);
-                // normalizedTime zwischen ~0 und 1 bedeutet: der State spielt
-                // gerade einen One-Shot-Clip (Reload/Inspect) ab. Ein Idle-Loop
-                // springt staendig auf 0 zurueck; der pragmatische Schwellwert
-                // filtert den Grossteil davon heraus.
+                // normalizedTime between ~0 and 1 means the state is playing
+                // a one-shot clip (reload/inspect). An idle loop continually
+                // resets near 0; this threshold filters out most of it.
                 if (info.normalizedTime > 0.05f && info.normalizedTime < 0.95f) return true;
             }
             return false;
         }
 
         /// <summary>
-        /// Berechnet die prozedurale Offset-Pose (Idle/Wippen) OHNE sie direkt
-        /// auf die Root zu schreiben. Das Ergebnis wird in appliedProcedural*
-        /// gelegt und im LateUpdate AUF die uebrigen Schichten gelegt.
+        /// Calculates the procedural offset pose (idle/bobbing) WITHOUT writing it
+        /// directly to the root. The result is stored in appliedProcedural*
+        /// and applied on top of the remaining layers in LateUpdate.
         /// </summary>
         private void ApplyProceduralAnimation()
         {
@@ -1179,17 +1164,17 @@ namespace WAD.Weapons
             appliedProceduralPosition = (idlePosition + movementPosition) * adsFactor;
             appliedProceduralRotation = Quaternion.Euler((idleRotation + movementRotation) * adsFactor);
 
-            // Scripted-Clip läuft (z.B. Nachladen) oder der Animator ist in
-            // einem Übergang: Offset dämpfen, damit der Clip sichtbar bleibt -
-            // aber NIE den Clip ersetzen. Beide laufen weiterhin gleichzeitig.
+            // A scripted clip is running (for example, reload) or the Animator is
+            // in a transition: damp the offset so the clip remains visible -
+            // but NEVER replaces the clip. Both continue to run simultaneously.
             if (applyProceduralOnTopOfScriptedClip && AnimatorScriptedActive())
             {
                 appliedProceduralPosition *= proceduralScaleDuringScriptedClip;
                 appliedProceduralRotation = Quaternion.Slerp(Quaternion.identity, appliedProceduralRotation, proceduralScaleDuringScriptedClip);
             }
 
-            // KEIN direktes Schreiben auf die Root mehr - das macht LateUpdate,
-            // damit der Offset ueber der ADS-/Basis-Schicht liegt.
+            // NO direct writes to the root anymore - LateUpdate performs that
+            // so the offset remains above the ADS/base layer.
         }
 
         private bool IsBlindFiring => playerLean != null && playerLean.IsLeaning && !IsAiming;
@@ -1217,10 +1202,10 @@ namespace WAD.Weapons
                 playerCamera.fieldOfView = Mathf.Lerp(playerCamera.fieldOfView, targetFOV,
                     Time.deltaTime * weaponData.adsTransitionSpeed * adsSpeedMult);
 
-                // Near-Clipping-Plane beim Zielen verkleinern, damit die (nahe gerueckte)
-                // Optik/Waffe nie am Near-Clip abgeschnitten wird. Beim Hip-Fire wird der
-                // Basiswert wiederhergestellt. Nur schreiben, wenn sich der Wert aendert,
-                // um unnötige Camera-Invalidierung zu vermeiden.
+                // Reduce the near-clipping plane while aiming so nearby
+                // optics/weapons are never clipped. Hip fire restores the base value.
+                // Write only when the value changes,
+                // to avoid unnecessary camera invalidation.
                 float desiredNearClip = IsAiming ? safeNearClipPlane : hipNearClipPlane;
                 if (!Mathf.Approximately(playerCamera.nearClipPlane, desiredNearClip))
                 {
@@ -1231,9 +1216,9 @@ namespace WAD.Weapons
         }
 
         /// <summary>
-        /// Berechnet die ADS-Ziel-Pose relativ zur BASIS-Pose (nicht zur
-        /// aktuellen, damit der prozedurale Offset nicht in die Ziel-Pose
-        /// einbrennt). Schreibt NICHT auf die Root.
+        /// Calculates the ADS target pose relative to the BASE pose (not the
+        /// current pose), preventing the procedural offset from baking into
+        /// the target pose. Does NOT write to the root.
         /// </summary>
         private void ComputeADSTarget(out Vector3 targetLocalPosition, out Quaternion targetLocalRotation, out bool alignRotation)
         {
@@ -1259,8 +1244,8 @@ namespace WAD.Weapons
                 Vector3 originalLocalPos = transform.localPosition;
                 Quaternion originalLocalRot = transform.localRotation;
 
-                // Zuerst die Zielrotation bestimmen und fuer die Positionsberechnung temporaer anwenden -
-                // die Position des Aim Points haengt von der Waffenrotation ab.
+                // First determine the target rotation and temporarily apply it for
+                // position calculation, since the aim-point position depends on weapon rotation.
                 if (alignRotation)
                 {
                     targetLocalRotation = ComputeSightAlignedLocalRotation();
@@ -1273,7 +1258,7 @@ namespace WAD.Weapons
 
                 if (opticCenterline != null)
                 {
-                    // Nur die SEITLICHE Komponente korrigieren (Tiefe = Augenabstand und Hoehe bleiben wie eingestellt).
+                    // Correct only the lateral component (depth = eye distance and height remain as configured).
                     Vector3 right = transform.right;
                     aimWorldPosition += right * Vector3.Dot(opticCenterline.position - aimWorldPosition, right);
                 }
@@ -1288,8 +1273,8 @@ namespace WAD.Weapons
         }
 
         /// <summary>
-        /// Lokale Rotation (relativ zum WeaponSocket), bei der Visierachse und Oben-Achse der Waffe
-        /// exakt mit Vorwaerts/Oben der Kamera uebereinstimmen.
+        /// Local rotation (relative to WeaponSocket) where the weapon sight axis and up axis
+        /// match the camera forward/up axes exactly.
         /// </summary>
         private Quaternion ComputeSightAlignedLocalRotation()
         {
@@ -1300,7 +1285,7 @@ namespace WAD.Weapons
 
             if (forward.sqrMagnitude < 1e-6f || up.sqrMagnitude < 1e-6f || Mathf.Abs(Vector3.Dot(forward.normalized, up.normalized)) > 0.999f)
             {
-                return transform.localRotation; // ungueltige Achsen-Einstellung: nichts veraendern
+                return transform.localRotation; // invalid axis configuration: change nothing
             }
 
             Quaternion modelFrame = Quaternion.LookRotation(forward, up);
@@ -1311,16 +1296,15 @@ namespace WAD.Weapons
         }
 
         /// <summary>
-        /// Wenn 'modelRoot' nicht in der Inspektor gesetzt wurde (z.B. beim G3),
-        /// wird der waffen-spezifische Achsenrahmen aus der GeomeStrie abgeleitet,
-        /// damit die Visierachse trotzdem mit der Kamera zusammenfaellt. Basis ist
-        /// der Aim-Point (Visier) als Referenz auf der Waffe, sonst der Root selbst.
+        /// If 'modelRoot' was not assigned in the Inspector (for example, on the G3),
+        /// derive the weapon-specific axis frame from the geometry so the sight axis
+        /// still aligns with the camera. The aim point (sight) is used as the reference,
+        /// otherwise the root itself.
         /// </summary>
         private Transform ResolveModelRootFromGeometry()
         {
-            // Der echte Modell-Root ist ein Kind dieses Containers (der Root, der die
-            // reale Mesh-Orientierung traegt). Fall dafuer nicht eindeutig, bleibt der
-            // Container selbst.
+            // The real model root is a child of this container (the root carrying
+            // actual mesh orientation). If it cannot be identified, keep the container itself.
             Transform aimPoint = ResolveSightAimPoint();
 
             if (aimPoint != null)
@@ -1358,7 +1342,7 @@ namespace WAD.Weapons
         private void HandleFireInput()
         {
             if (!Application.isFocused) return;
-            if (InventoryUIController.IsOpen) return; // nicht schiessen, waehrend das Inventar offen ist
+            if (InventoryUIController.IsOpen) return; // do not fire while the inventory is open
 
             bool wantsToFire = weaponData.fireMode == FireMode.FullAuto
                 ? Input.GetMouseButton(0)
@@ -1399,8 +1383,8 @@ namespace WAD.Weapons
         private void HandleCantedAimInput()
         {
             if (weaponData == null) return;
-            // Nicht waehrend eines Reloads/anderer Unterbrechungen umschalten, damit
-            // die Kipp-Pose nicht mit der Reload-Animation kollidiert.
+            // Do not switch during reload or another interruption,
+            // preventing the cant pose from colliding with reload animation.
             if (isReloading) return;
 
             bool wantsCant = Input.GetKey(cantedAimKey);
@@ -1518,19 +1502,19 @@ namespace WAD.Weapons
         {
             if (playerCamera == null) return;
 
-            // SCHÜSSE AUS DEM LAUF (MuzzlePoint), nicht mehr aus der Kamera.
-            // Die Mündungs-Zielpräzision richtet den Lauf so aus, dass er exakt auf
-            // den Bildmittelpunkt-Zielpunkt zeigt. Wir feuern also vom MuzzlePoint
-            // auf diesen Punkt - der Einschlag sitzt dann exakt auf der Bildmitte,
-            // auch wenn die Mündung versetzt zur Kamera liegt (Parallaxen-Korrektur).
+            // SHOTS COME FROM THE BARREL (MuzzlePoint), not from the camera.
+            // Muzzle-to-target precision rotates the barrel so it points exactly at
+            // point at the screen-center target. We therefore fire from MuzzlePoint
+            // this point - the impact is then exactly on the screen center,
+            // even when the muzzle is offset from the camera (parallax correction).
             Vector3 origin = muzzlePoint != null ? muzzlePoint.position : transform.position;
 
-            // Kanadierter-Winkel (B): die Waffe ist seitlich gekippt. Da die
-            // Cant-Rollung um die Laufachse die Schussrichtung NICHT aendert, gilt:
-            // wenn die Hipfire-Barrel-to-Crosshair-Korrektur aktiv ist (Standard),
-            // zielen wir wie gewohnt auf das Fadenkreuz. Nur mit
-            // cantedSuppressesMuzzleAlignment = true wird stattdessen fest entlang
-            // der (mit dem Laser sichtbaren) Laufachse geschiessen.
+            // Canted angle (B): the weapon is tilted sideways. Because cant roll around
+            // the barrel axis does NOT change shot direction:
+            // if hip-fire barrel-to-crosshair correction is active (default),
+            // aim normally at the reticle. Only with
+            // cantedSuppressesMuzzleAlignment = true do shots follow the visible
+            // barrel/laser axis.
             if (isCanted && cantedSuppressesMuzzleAlignment && muzzlePoint != null)
             {
                 Vector3 cantedDir = GetMuzzleBarrelAxis();
@@ -1541,13 +1525,13 @@ namespace WAD.Weapons
                 }
             }
 
-            // Zielpunkt der Bildmitte über den Kamera-Blickstrahl.
+            // Screen-center target through the camera view ray.
             Vector3 aimPoint = ComputeScreenAimPoint();
             Vector3 direction = (aimPoint - origin).normalized;
 
-            // skipShooterHit: Strahl startet im Lauf (im eigenen Waffen-Mesh) - daher
-            // NICHT die eigene Waffe/den Spieler treffen. Die Streuwahl bleibt an
-            // ignoreShooter='Hip/ADS'-Semantik gebunden (unten false -> normale Spread).
+            // skipShooterHit: ray starts in the barrel (inside the own weapon mesh),
+            // so it must NOT hit the own weapon/player. Spread selection remains
+            // tied to ignoreShooter='Hip/ADS' semantics (below false -> normal spread).
             FireRaycastFrom(origin, direction, false, 1f, -1f, skipShooterHit: true);
         }
 
@@ -1560,9 +1544,9 @@ namespace WAD.Weapons
         {
             if (loadedMagazine == null || loadedMagazine.ammoType == null) return;
 
-            // Direkter Grad-Streu-Override (fuer KI-Schuetzen): wenn angegeben, bestimmt
-            // er die tatsaechliche Streuung in Grad (Treffer exakt, Fehlschuss daneben),
-            // statt nur ein Multiplikator auf baseSpreadDegrees zu sein.
+            // Direct degree spread override (for AI shooters): when supplied,
+            // it determines the actual spread in degrees (hit exact, miss offset),
+            // instead of acting only as a multiplier on baseSpreadDegrees.
             float spread;
             if (spreadDegreesOverride >= 0f)
             {
@@ -1590,10 +1574,10 @@ namespace WAD.Weapons
             RaycastHit hit = default;
             if (ignoreShooter || skipShooterHit)
             {
-                // skipShooterHit = Schuss startet im MuzzlePoint (im eigenen Waffen-Mesh):
-                // die eigene Waffe/den Spieler ueberspringen, damit der Strahl nicht
-                // sofort am eigenen Lauf/Modell haengenbleibt. Die Streu-Wahl weiter
-                // unten bleibt an ignoreShooter gekoppelt (Hip/ADS-Spread intakt).
+                // skipShooterHit = shot starts at MuzzlePoint (inside the own weapon mesh):
+                // skip the own weapon/player so the ray does not immediately
+                // hit the barrel/model. Spread selection below remains tied to ignoreShooter
+                // (hip/ADS spread intact).
                 didHit = RaycastIgnoringShooter(origin, direction, out hit);
             }
             else
@@ -1680,7 +1664,7 @@ namespace WAD.Weapons
             return foundHit;
         }
 
-        // Wiederverwendete Puffer: SphereCastAll alloziert pro Schuss ein neues Array (GC-Spikes bei Vollauto).
+        // Reused buffers: SphereCastAll allocates a new array per shot (GC spikes during full auto).
         private static readonly RaycastHit[] nearMissBuffer = new RaycastHit[64];
         private static readonly HashSet<EnemyController> nearMissEnemies = new HashSet<EnemyController>();
 
@@ -1698,7 +1682,7 @@ namespace WAD.Weapons
                 if (primaryHitCollider != null && col.transform.root == primaryHitCollider.transform.root) continue;
 
                 var enemy = col.GetComponentInParent<EnemyController>();
-                if (enemy == null || !nearMissEnemies.Add(enemy)) continue; // pro Gegner nur EINE Meldung (er hat mehrere Hitboxen)
+                if (enemy == null || !nearMissEnemies.Add(enemy)) continue; // one notification per enemy (it may have multiple hitboxes)
 
                 var suppression = enemy.GetComponent<EnemySuppressionController>();
                 if (suppression != null) suppression.NotifyNearMiss();
@@ -1766,9 +1750,9 @@ namespace WAD.Weapons
                 if (!string.IsNullOrEmpty(trigger)) animator.SetTrigger(trigger);
             }
 
-            // Dauer an die echte Nachladezeit koppeln (inkl. Magazin-Multiplikator,
-            // z.B. Trommelmagazine), damit Kamera-Bewegung und Magazinwechsel
-            // synchron enden.
+            // Tie duration to the actual reload time (including magazine multiplier,
+            // for example drum magazines) so camera motion and magazine swap
+            // finish simultaneously.
             float reloadSeconds = EffectiveReloadSeconds;
 
             cameraLook?.TriggerReloadAnimation(reloadSeconds);
@@ -1806,7 +1790,7 @@ namespace WAD.Weapons
             isReloading = false;
         }
 
-        /// <summary> Oeffentlich, damit z.B. WorldMagazinePickup das HUD nach dem Aufsammeln aktualisieren kann. </summary>
+        /// <summary> Public so systems such as WorldMagazinePickup can update the HUD after pickup. </summary>
         public void NotifyAmmoChanged()
         {
             int reserveTotal = 0;
@@ -1817,8 +1801,8 @@ namespace WAD.Weapons
 
         private void PlayDryFireSound()
         {
-            // Ohne Cooldown wurde bei Vollautomatik mit leerem Magazin JEDEN
-            // Frame ein weiterer Klick-Sound gestartet (Sound-Spam).
+            // Without cooldown, full auto with an empty magazine would start
+            // another click sound every frame (sound spam).
             if (Time.time - lastDryFireTime < dryFireCooldown) return;
             lastDryFireTime = Time.time;
 

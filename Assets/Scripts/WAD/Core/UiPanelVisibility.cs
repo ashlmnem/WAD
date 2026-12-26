@@ -3,19 +3,19 @@ using UnityEngine;
 namespace WAD.Core
 {
     /// <summary>
-    /// Zeigt/versteckt UI-Panels, OHNE sich dabei selbst lahmzulegen.
+    /// Shows/hides UI panels without disabling itself in the process.
     ///
-    /// Problem vorher: Mehrere UI-Skripte sitzen auf genau dem Panel, das sie ein-/ausblenden
-    /// (z.B. InventoryUIController auf "InventoryPanel", WeaponInspectUI auf "WeaponInspectUI").
-    /// GameObject.SetActive(false) schaltet dann auch das Skript ab - es kann sein Panel nie
-    /// wieder einschalten. Schlimmer: Die automatische Panel-Suche von WeaponInspectUI lief bis
-    /// zur Wurzel hoch und hat das GANZE Canvas deaktiviert (HUD, Fadenkreuz, Magazin-Anzeige, Inventar).
+    /// Previous problem: Several UI scripts lived on the exact panel they were showing/hiding
+    /// (e.g. InventoryUIController on "InventoryPanel", WeaponInspectUI on "WeaponInspectUI").
+    /// GameObject.SetActive(false) also disabled the script, so it could never re-enable its panel.
+    /// Worse: WeaponInspectUI's automatic panel search climbed to the root and disabled the ENTIRE
+    /// canvas (HUD, crosshair, magazine display, inventory).
     ///
-    /// Regeln hier:
-    /// - Ein Root-Canvas wird nie ausgeblendet.
-    /// - Liegt der Besitzer (owner) im Panel, bleibt das Panel aktiv und wird per CanvasGroup
-    ///   unsichtbar gemacht (Alpha 0, keine Raycasts).
-    /// - Sonst wird ganz normal SetActive verwendet.
+    /// Rules:
+    /// - A root canvas is never hidden.
+    /// - If the owner is inside the panel, the panel stays active and is made
+    ///   invisible through CanvasGroup (alpha 0, no raycasts).
+    /// - Otherwise, SetActive is used normally.
     /// </summary>
     public static class UiPanelVisibility
     {

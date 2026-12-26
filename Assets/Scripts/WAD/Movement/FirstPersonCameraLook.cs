@@ -4,40 +4,40 @@ using UnityEngine;
 namespace WAD.Player
 {
     /// <summary>
-    /// Kamera-Rotation getrennt von der Koerper-Rotation (Standard-FPS-Pattern).
-    /// Liegt auf der Kamera selbst; playerBody ist das Root-Objekt mit dem
-    /// CharacterController (siehe TarkovMovementController).
+    /// Camera rotation separated from body rotation (standard FPS pattern).
+    /// Attached to the camera itself; playerBody is the root object containing
+    /// the CharacterController (see TarkovMovementController).
     /// </summary>
     public class FirstPersonCameraLook : MonoBehaviour
     {
         [Header("Referenzen")]
         public Transform playerBody;
 
-        [Header("Sensitivität")]
+        [Header("Sensitivity")]
         public float mouseSensitivity = 150f;
-        [Tooltip("Wird von ADS/Waffensystem multipliziert (z.B. 0.5 beim Zielen)")]
+        [Tooltip("Multiplied by ADS/weapon systems (for example, 0.5 while aiming)")]
         public float sensitivityMultiplier = 1f;
 
         [Header("Pitch-Limits")]
         public float minPitch = -85f;
         public float maxPitch = 85f;
 
-        [Header("Sway (leichtes Waffenschwanken bei Bewegung - optional, Weapon-System haengt sich hier ein)")]
+        [Header("Sway (slight weapon movement while moving - optional; the weapon system attaches here)")]
         public bool enableLookSmoothing = true;
         public float lookSmoothTime = 0.03f;
 
         [Header("Recoil")]
-        [Tooltip("Wie schnell sich der Rueckstoss-Versatz wieder auf 0 zurueckbewegt")]
+        [Tooltip("How quickly the recoil offset returns to 0")]
         public float recoilRecoverySpeed = 6f;
         private float recoilPitchOffset;
         private float recoilYawOffset;
 
-        [Header("Nachlade-Kamera-Animation")]
-        [Tooltip("Wie weit die Kamera waehrend des Nachladens nach unten kippt (Grad)")]
+        [Header("Reload Camera Animation")]
+        [Tooltip("How far the camera tilts downward during reload (degrees)")]
         public float reloadTiltDegrees = 6f;
-        [Tooltip("Seitliche Neigung waehrend des Nachladens (Grad, positiver Wert = Kamera kippt zur Seite)")]
+        [Tooltip("Sideways tilt during reload (degrees; positive value = camera tilts sideways)")]
         public float reloadRollDegrees = 3f;
-        [Tooltip("Dauer der Nachlade-Bewegung, wenn kein eigener Wert uebergeben wird (Sekunden)")]
+        [Tooltip("Duration of the reload motion when no custom value is supplied (seconds)")]
         public float defaultReloadAnimationDuration = 1.5f;
 
         private float pitch;
@@ -45,8 +45,8 @@ namespace WAD.Player
         private Vector2 currentLookVelocity;
         private Vector2 smoothedInput;
 
-        // Laufende Nachlade-Animation. Wird als additiver Versatz auf Pitch/Roll
-        // gelegt, damit sie weder die Maus-Eingabe noch den Recoil ueberschreibt.
+        // Active reload animation. Applied as an additive pitch/roll offset
+        // so it does not overwrite mouse input or recoil.
         private Coroutine reloadAnimationRoutine;
         private float reloadPitchOffset;
         private float reloadRollOffset;
@@ -69,16 +69,16 @@ namespace WAD.Player
 
         private void Update()
         {
-            // Nur bei gesperrtem Cursor schauen UND wenn kein Menue/Inventar offen ist:
-            // solange irgendeine UI die Spielkontrolle sperrt, darf die Maus die
-            // Kamera nicht weiterdrehen - sonst dreht sie im Hintergrund mit und
-            // "schwebt" nach dem Schliessen weiter.
+            // Look only when the cursor is locked AND no menu/inventory is open:
+            // while any UI blocks player control, the mouse must not continue
+            // rotating the camera; otherwise it keeps rotating in the background
+            // and "drifts" after closing.
             bool locked = Cursor.lockState == CursorLockMode.Locked;
             if (!locked || PlayerControlGate.IsBlocked)
             {
-                // Beim Entsperren (Menue/Inventar offen) alle gemittelten Maus-Werte
-                // verwerten, damit nach dem Zuruecksperren kein Restwert die Kamera
-                // weitertreibt ("schwebende" Kamera).
+                // When unlocking (menu/inventory open), reset all smoothed mouse values
+                // so no residual value drives the camera after relocking
+                // (the "floating" camera effect).
                 smoothedInput = Vector2.zero;
                 currentLookVelocity = Vector2.zero;
                 return;
@@ -102,7 +102,7 @@ namespace WAD.Player
             pitch -= smoothedInput.y;
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
 
-            // Recoil klingt selbststaendig ab, unabhaengig von Maus-Input
+            // Recoil settles independently of mouse input
             recoilPitchOffset = Mathf.Lerp(recoilPitchOffset, 0f, recoilRecoverySpeed * Time.deltaTime);
             recoilYawOffset = Mathf.Lerp(recoilYawOffset, 0f, recoilRecoverySpeed * Time.deltaTime);
 
@@ -115,34 +115,34 @@ namespace WAD.Player
             }
         }
 
-        /// <summary> Von WeaponRecoil beim Schuss aufgerufen: stoesst die Kamera nach oben (und leicht seitlich). </summary>
+        /// <summary> Called by WeaponRecoil when firing: kicks the camera upward and slightly sideways. </summary>
         public void ApplyRecoilKick(float pitchKickDegrees, float yawKickDegrees)
         {
-            recoilPitchOffset -= pitchKickDegrees; // negativ = Kamera kippt nach oben
+            recoilPitchOffset -= pitchKickDegrees; // negative = camera tilts upward
             recoilYawOffset += yawKickDegrees;
         }
 
         /// <summary>
-        /// Von WeaponController beim Nachladen aufgerufen. Laesst die Kamera kurz
-        /// absinken und seitlich kippen (Blick auf das Magazin), und danach wieder
-        /// sauber in die Ausgangslage zurueckkehren.
+        /// Called by WeaponController while reloading. Briefly lowers and tilts
+        /// the camera sideways (view toward the magazine), then smoothly returns
+        /// it to its starting position.
         /// </summary>
-        /// <param name="duration">Gesamtdauer. &lt;= 0 verwendet defaultReloadAnimationDuration.</param>
+        /// <param name="duration">Total duration. &lt;= 0 uses defaultReloadAnimationDuration.</param>
         public void TriggerReloadAnimation(float duration = 0f)
         {
             float total = duration > 0f ? duration : defaultReloadAnimationDuration;
             if (total <= 0f) return;
 
-            // Ein noch laufendes Nachladen wird sauber ersetzt statt sich zu stapeln.
+            // Replace an active reload cleanly instead of stacking it.
             if (reloadAnimationRoutine != null) StopCoroutine(reloadAnimationRoutine);
             reloadAnimationRoutine = StartCoroutine(ReloadAnimationRoutine(total));
         }
 
         private IEnumerator ReloadAnimationRoutine(float duration)
         {
-            // Der Blick senkt sich waehrend der ersten Haelfte des Nachladens ab und
-            // in der zweiten Haelfte wieder hoch - sin-Fenster sorgt fuer weiche
-            // Ein- und Ausgaenge ohne harte Richtungswechsel.
+            // The view lowers during the first half of reload and rises again
+            // during the second half. The sine window provides smooth transitions
+            // without abrupt direction changes.
             float elapsed = 0f;
             while (elapsed < duration)
             {

@@ -3,25 +3,25 @@ using UnityEngine;
 namespace WAD.Weapons.Attachments
 {
     /// <summary>
-    /// Steuert den LEUCHTPUNKT INNERHALB einer Optik (nicht die Optik selbst).
-    /// Gehoert auf das Punkt-Objekt (Quad/Sprite/Mesh) im Optik-Visual-Prefab.
+    /// Controls the LIGHT POINT INSIDE an optic (not the optic itself).
+    /// Attached to the point object (Quad/Sprite/Mesh) in the optic visual prefab.
     ///
-    /// Alles ist im Inspector einstellbar - kein Code noetig:
-    ///  - Sichtbarkeit nur waehrend ADS (oder dauerhaft)
-    ///  - weiches Ein-/Ausblenden ueber die Emission der Punkt-Materials
-    ///  - optionales "Kollimator"-Verhalten: der Punkt folgt der Zielachse der
-    ///    Kamera innerhalb eines begrenzten Radius, statt starr in der Optik zu
-    ///    kleben. Das ist optisch der Eindruck eines echten Rotpunktvisiers,
-    ///    kann aber die Optik nie verlassen (Radius wird hart begrenzt).
-    ///  - optionales leichtes Atmen/Schwanken des Punktes
+    /// Everything is configurable in the Inspector - no code is needed:
+    ///  - visibility only while ADS (or always)
+    ///  - smooth fade-in/out through the point material emission
+    ///  - optional "collimator" behavior: the point follows the camera's target
+    ///    axis within a limited radius instead of staying rigidly in the optic.
+    ///    This visually resembles a real red-dot sight but can never leave
+    ///    the optic (radius is hard-limited).
+    ///  - optional slight breathing/sway of the point
     /// </summary>
     public class RedDotReticle : MonoBehaviour
     {
         public enum ReticleBehaviour
         {
-            /// <summary>Punkt bleibt exakt an seiner Stelle in der Optik (immer sicher).</summary>
+            /// <summary>Point remains exactly in place inside the optic (always safe).</summary>
             Fixed,
-            /// <summary>Punkt folgt der Zielachse, begrenzt auf einen Radius innerhalb der Optik.</summary>
+            /// <summary>Point follows the target axis, limited to a radius inside the optic.</summary>
             Collimated
         }
 
@@ -79,7 +79,7 @@ namespace WAD.Weapons.Attachments
 
         private void OnEnable()
         {
-            // Die Optik wird erst zur Laufzeit montiert - Referenzen hier erneut versuchen.
+            // The optic is mounted at runtime; try to find references again.
             if (weaponController == null) weaponController = GetComponentInParent<WeaponController>();
             if (!baseCaptured) CaptureBasePose();
         }
@@ -111,10 +111,10 @@ namespace WAD.Weapons.Attachments
             bool visible = currentVisibility > 0.001f;
             if (dotRenderer.enabled != visible) dotRenderer.enabled = visible;
 
-            // Das GameObject nur deaktivieren, wenn dabei dieses Skript NICHT selbst
-            // deaktiviert wuerde (Punkt-Objekt = eigenes Objekt oder ein Vorfahre des
-            // Komponententraegers). Sonst laeuft LateUpdate nie wieder und der Punkt
-            // kann sich nie wieder aktivieren (starrer Zustand, kein Re-ADS moeglich).
+            // Deactivate the GameObject only when doing so would not deactivate this script
+            // itself (point object = own object or an ancestor of the component host).
+            // Otherwise LateUpdate never runs again and the point cannot reactivate
+            // (stuck state, no re-entering ADS).
             if (toggleGameObject && dotTransform != transform && !transform.IsChildOf(dotTransform)
                 && dotTransform.gameObject.activeSelf != visible)
             {
@@ -132,7 +132,7 @@ namespace WAD.Weapons.Attachments
 
         private void UpdateReticlePose(bool aiming)
         {
-            // Basispose immer wiederherstellen, damit sich kein Drift aufsummiert.
+            // Always restore the base pose so drift cannot accumulate.
             Vector3 localPos = baseLocalPosition;
 
             if (aiming)
@@ -157,8 +157,8 @@ namespace WAD.Weapons.Attachments
 
                     if (playerCamera != null)
                     {
-                        // Zielachse der Kamera in den lokalen Raum der Optik bringen
-                        // und den Punkt begrenzt darauf zulaufen lassen.
+                        // Transform the camera target axis into the optic's local space
+                        // and limit the point's movement toward it.
                         Vector3 camForwardLocal = dotTransform.parent != null
                             ? dotTransform.parent.InverseTransformDirection(playerCamera.transform.forward)
                             : playerCamera.transform.forward;

@@ -12,8 +12,8 @@ namespace WAD.Core
     }
 
     /// <summary>
-    /// Generisches Loot-Item. Erstelle im Editor via: Assets > Create > WAD > Item
-    /// z.B. "Ration Pack", "NVG", "Bandage"
+    /// Generic loot item. Create in the Editor via: Assets > Create > WAD > Item
+    /// e.g. "Ration Pack", "NVG", "Bandage"
     /// </summary>
     [CreateAssetMenu(fileName = "Item_", menuName = "WAD/Item")]
     public class ItemSO : ScriptableObject, IInventoryItem

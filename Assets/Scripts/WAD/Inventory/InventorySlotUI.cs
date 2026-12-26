@@ -4,9 +4,9 @@ using UnityEngine.UI;
 namespace WAD.Inventory.UI
 {
     /// <summary>
-    /// NEUBAU (v2). Liegt auf dem Slot-Prefab. Braucht als Geschwister-
-    /// Komponente einen Button (fuer Klicks) und referenziert Icon/Name/Menge
-    /// als Kind-Objekte.
+    /// Reconstruction (v2). Attached to the slot prefab. Requires a sibling
+    /// Button component for clicks and references the icon, name, and quantity
+    /// as child objects.
     /// </summary>
     [RequireComponent(typeof(Button))]
     public class InventorySlotUI : MonoBehaviour

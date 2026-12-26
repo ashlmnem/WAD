@@ -3,7 +3,7 @@ using UnityEngine;
 namespace WAD.Core
 {
     /// <summary>
-    /// Abstrakte Basis fuer eine Exit-Bedingung eines Levels.
+    /// Abstract base for a level exit condition.
     /// </summary>
     public abstract class ExitCondition : ScriptableObject
     {
@@ -17,25 +17,25 @@ namespace WAD.Core
                  "Leer = keine Cutscene, der Exit wirkt sofort.")]
         public WAD.Cutscenes.CutsceneSequence outroCutscene;
 
-        /// <summary> Wurde dieser Exit in diesem Level bereits ausgeloest? </summary>
+        /// <summary> Has this exit already been triggered in this level? </summary>
         public bool HasTriggered { get; private set; }
 
         public abstract bool IsSatisfied(RunStateManager state);
 
         /// <summary>
-        /// Setzt den Laufzeit-Zustand dieser Bedingung zurueck. WICHTIG: Die
-        /// Laufzeit-Felder der Unterklassen liegen in ScriptableObject-ASSETS,
-        /// die Unity im Editor ueber Play-Sessions hinweg speichert. Ohne diesen
-        /// Reset startet der zweite Playtest mit dem Spawn-Punkt bzw. dem
-        /// "used"-Flag des vorherigen Runs - Exits feuern dann sofort oder nie.
-        /// Wird von LevelExitController beim Levelstart aufgerufen.
+        /// Resets the runtime state of this condition. IMPORTANT: Runtime fields
+        /// in subclasses live in ScriptableObject assets that Unity persists
+        /// across Play sessions in the Editor. Without this reset, the second
+        /// playtest starts with the spawn point or "used" flag from the previous run,
+        /// causing exits to fire immediately or never. This is called by
+        /// LevelExitController when the level starts.
         /// </summary>
         public virtual void ResetState()
         {
             HasTriggered = false;
         }
 
-        /// <summary> Von LevelExitController aufgerufen, NACHDEM die Cutscene durch ist. </summary>
+        /// <summary> Called by LevelExitController AFTER the cutscene has finished. </summary>
         public virtual void OnTriggered(RunStateManager state)
         {
             HasTriggered = true;

@@ -3,12 +3,12 @@ using UnityEngine;
 namespace WAD.Inventory
 {
     /// <summary>
-    /// Gemeinsame Schnittstelle fuer alles, was als Stack im Inventar liegen kann:
-    /// EntitySO, AmmoTypeSO (lose Patronen) und generisches ItemSO (Essen, Medkits,
-    /// NVGs etc.) implementieren das alle.
+    /// Shared interface for everything that can exist as a stack in the inventory:
+    /// EntitySO, AmmoTypeSO (loose ammunition), and generic ItemSO (food, medkits,
+    /// NVGs, etc.) all implement it.
     ///
-    /// Waffen selbst (WeaponController-Instanzen) laufen NICHT hierueber, sondern
-    /// weiterhin ueber PlayerWeaponHolder - die sind keine stapelbaren Items.
+    /// Weapons themselves (WeaponController instances) do NOT go through this
+    /// interface; they continue to use PlayerWeaponHolder because they are not stackable items.
     /// </summary>
     public interface IInventoryItem
     {

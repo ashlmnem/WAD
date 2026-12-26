@@ -3,15 +3,15 @@ using UnityEngine;
 namespace WAD.Weapons
 {
     /// <summary>
-    /// Bewegt ein visuelles Geschoss vom Muendungspunkt zum Einschlagpunkt.
-    /// Erstellt bei Bedarf automatisch ein sichtbares Unlit-Material, falls
-    /// keins zugewiesen ist - haeufigste Ursache fuer "unsichtbare" Tracer.
+    /// Moves a visual projectile from the muzzle point to the impact point.
+    /// Automatically creates a visible Unlit material if none is assigned,
+    /// which is the most common cause of "invisible" tracers.
     /// </summary>
     public class Tracer : MonoBehaviour
     {
         public float speed = 300f;
         public LineRenderer lineRenderer;
-        public Color tracerColor = new Color(1f, 0.75f, 0.2f); // warmes Gelb-Orange
+        public Color tracerColor = new Color(1f, 0.75f, 0.2f); // warm yellow-orange
         [Tooltip("Mindestdauer in Sekunden, damit der Tracer auch bei sehr hoher Geschwindigkeit sichtbar bleibt")]
         public float minVisibleDuration = 0.05f;
 
@@ -21,9 +21,9 @@ namespace WAD.Weapons
         private float traveled;
         private float effectiveSpeed;
 
-        // Harte Lebensdauer-Absicherung: Falls ein Tracer ohne gültige Init() erzeugt
-        // oder nie fertig wird (degenerierte Strecke), zerstoert er sich trotzdem selbst
-        // statt als unsichtbares Objekt/LineRenderer dauerhaft liegen zu bleiben (Leck).
+        // Hard lifetime safeguard: if a tracer is created without valid Init()
+        // or never completes (degenerate path), it destroys itself
+        // instead of remaining permanently as an invisible object/LineRenderer (leak).
         private float lifeTimer;
         [Tooltip("Sicherheits-Lebensdauer in Sekunden; Tracer loest sich zuverlaessig auf, auch wenn der Flug nie abgeschlossen wird.")]
         public float maxLifetime = 4f;
@@ -47,7 +47,7 @@ namespace WAD.Weapons
             return mat;
         }
 
-        // Bei deaktivierter Domain-Reload-Option (Enter Play Mode Options) wuerden die statischen Materialien sonst Play-Sessions ueberleben.
+        // When domain reload is disabled (Enter Play Mode Options), static materials would otherwise survive play sessions.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => fallbackMaterials.Clear();
 
@@ -57,9 +57,9 @@ namespace WAD.Weapons
 
             if (lineRenderer != null)
             {
-                // Falls kein Material gesetzt ist: ein gemeinsames, sichtbares Fallback-Material
-                // verwenden. Vorher wurde pro Tracer (= pro Schuss) ein NEUES Material erzeugt
-                // und nie zerstoert - ein stetiges Speicherleck bei Dauerfeuer.
+                // If no material is assigned, use a shared visible fallback material.
+                // Previously, every tracer (= every shot) created a NEW material
+                // and never destroyed it, causing a continuous memory leak during automatic fire.
                 if (lineRenderer.sharedMaterial == null)
                 {
                     lineRenderer.sharedMaterial = GetFallbackMaterial(tracerColor);
@@ -81,13 +81,13 @@ namespace WAD.Weapons
             traveled = 0f;
             lifeTimer = 0f;
 
-            // Garantiert eine Mindest-Sichtbarkeitsdauer, auch bei hoher Muzzle Velocity
+            // Guarantees a minimum visibility duration, even at high muzzle velocity
             float minSpeed = travelDistance / minVisibleDuration;
             effectiveSpeed = Mathf.Min(travelSpeed, minSpeed);
             if (effectiveSpeed <= 0f) effectiveSpeed = 50f;
 
-            // Degenerierte Strecke (Start == Ziel): nie auf 0 laufen lassen, sonst
-            // erreicht t nie 1. Sofort als Micro-Flash zeigen und selbst zerstoeren.
+            // Degenerate path (start == target): never let it run at 0, or
+            // t will never reach 1. Show it as a micro-flash and destroy it immediately.
             if (travelDistance <= 0.001f) travelDistance = 1f;
 
             transform.position = startPoint;
@@ -106,8 +106,8 @@ namespace WAD.Weapons
         {
             lifeTimer += Time.deltaTime;
 
-            // Harte Absicherung: egal ob der Flug fertig wird oder nicht, nach
-            // maxLifetime zerstoert sich der Tracer zuverlaessig selbst.
+            // Hard safeguard: whether or not the flight completes, the tracer
+            // reliably destroys itself after maxLifetime.
             if (lifeTimer >= maxLifetime || travelDistance <= 0.001f)
             {
                 Destroy(gameObject);

@@ -3,8 +3,8 @@ using UnityEngine;
 namespace WAD.Vehicles
 {
     /// <summary>
-    /// Flugverhalten eines Jets - alle Werte im Inspector einstellbar.
-    /// Erstelle im Editor via: Assets > Create > WAD > Jet Flight Profile
+    /// Jet flight behavior; all values are configurable in the Inspector.
+    /// Create in the Editor via Assets > Create > WAD > Jet Flight Profile.
     /// </summary>
     [CreateAssetMenu(fileName = "JetFlight_", menuName = "WAD/Jet Flight Profile")]
     public class JetFlightProfile : ScriptableObject

@@ -3,9 +3,9 @@ using UnityEngine;
 namespace WAD.UI
 {
     /// <summary>
-    /// Generisches Ein-/Ausblenden eines Panels. Auf ein beliebiges Objekt
-    /// (z.B. den Button selbst, oder ein Menu-Root) ziehen, "Target Panel"
-    /// zuweisen, und "TogglePanel()" per OnClick() aufrufen.
+    /// Generic show/hide control for a panel. Attach it to any object
+    /// (for example, the button itself or a menu root), assign "Target Panel",
+    /// and call "TogglePanel()" through OnClick().
     /// </summary>
     public class PanelToggle : MonoBehaviour
     {

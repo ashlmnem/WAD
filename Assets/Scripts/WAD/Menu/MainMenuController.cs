@@ -4,8 +4,8 @@ using UnityEngine.SceneManagement;
 namespace WAD.UI
 {
     /// <summary>
-    /// Steuerung fuer das Hauptmenue. Auf ein leeres GameObject in der
-    /// MainMenu-Szene ziehen, Buttons per OnClick() im Inspector verknuepfen.
+    /// Controls the main menu. Attach it to an empty GameObject in the
+    /// main-menu scene and link buttons through OnClick() in the Inspector.
     /// </summary>
     public class MainMenuController : MonoBehaviour
     {
@@ -19,8 +19,8 @@ namespace WAD.UI
 
         private void Start()
         {
-            // Cursor-Sperre aus Level/Shooting Range (FirstPersonCameraLook) rueckgaengig
-            // machen - der Sperrzustand ueberlebt sonst den Szenenwechsel.
+            // Undo cursor locking from the level/shooting range (FirstPersonCameraLook);
+            // otherwise, the lock state survives the scene change.
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
@@ -37,10 +37,9 @@ namespace WAD.UI
 
         public void OnNewGameClicked()
         {
-            // Neuer Run: den persistenten Run-State explizit zuruecksetzen.
-            // RunStateManager ueberlebt Szenenwechsel (DontDestroyOnLoad), ein
-            // neuer Run wuerde sonst Flags, Treibstoff und Kill-Zaehler des
-            // vorherigen Runs erben.
+            // New run: explicitly reset the persistent run state.
+            // RunStateManager survives scene changes (DontDestroyOnLoad); otherwise,
+            // a new run would inherit the previous run's flags, fuel, and kill counter.
             WAD.Core.RunStateManager.Instance?.BeginNewRun();
 
             PlayerPrefs.SetInt(SaveExistsKey, 1);
@@ -52,9 +51,9 @@ namespace WAD.UI
         {
             if (!HasSaveGame) return;
 
-            // TODO: sobald ein echtes Save-System existiert (Stash-Inhalt,
-            // letzter erreichter Level-Index), hier den gespeicherten Zustand
-            // laden statt immer bei Level 1 zu starten.
+            // TODO: once a real save system exists (stash contents,
+            // highest level index reached), load the saved state here
+            // instead of always starting at level 1.
             LoadFirstLevel();
         }
 
@@ -73,10 +72,10 @@ namespace WAD.UI
         }
 
         /// <summary>
-        /// Laedt die erste Level-Szene. Vorher stand hier fest "Level1_TheStorm" -
-        /// diese Szene existiert im Projekt nicht und ist nicht in den Build
-        /// Settings, wodurch "Neues Spiel" und "Fortsetzen" eine Exception geworfen
-        /// haben. Zusaetzlich wird jetzt geprueft, ob die Szene ueberhaupt ladbar ist.
+        /// Loads the first level scene. It previously used "Level1_TheStorm",
+        /// but that scene does not exist in the project or Build Settings, causing
+        /// "New Game" and "Continue" to throw exceptions. It now also checks whether
+        /// the scene is actually loadable.
         /// </summary>
         private void LoadFirstLevel()
         {

@@ -3,35 +3,33 @@ using UnityEngine;
 namespace WAD.Player
 {
     /// <summary>
-    /// Zentraler Schalter: Jede UI, die die Spielkontrolle uebernimmt (Inventar,
-    /// Taskmaster-Dialog, ...), muss sich hier eintragen. Sobald also irgendeine
-    /// solche UI offen ist, erfrieren ALLE Kamera-/Lean-/Waffen-Animationen - die
-    /// Kamera kann nicht mehr "schweben"/driften, waehrend der Spieler im Menue
-    /// liest und der Cursor frei ist.
+    /// Central control gate: every UI that takes over player control (inventory,
+    /// Taskmaster dialog, etc.) must register here. As soon as one such UI is open,
+    /// ALL camera, lean, and weapon animations freeze so the camera cannot
+    /// "float" or drift while the player reads the menu and the cursor is free.
     ///
-    /// Frueher wurden die skripte einzeln abgefragt (nur Inventar, nur
-    /// Taskmaster, nur CameraAnimation...); dadurch liefen einzelne Komponenten
-    /// (z.B. PlayerLean an der LeanPivot, oder der Waffen-Sway) unbehelligt
-    /// weiter und die Kamera driftete. Jetzt pruefen alle Beteiligten DAS SELBE
-    /// statische Flag - ein dichter, konsistenter Stopp in jeder UI.
+    /// Previously, scripts were checked individually (inventory only, Taskmaster
+    /// only, camera animation only), allowing components such as PlayerLean or
+    /// weapon sway to continue while the camera drifted. Now every participating
+    /// component checks the same static flag for a consistent stop across all UI.
     /// </summary>
     public static class PlayerControlGate
     {
         private static int uiOpenCounter;
 
-        /// <summary> Erhoeht den Zaehler, wenn eine UI-Sperre oeffnet. </summary>
+        /// <summary> Increments the counter when a UI control lock opens. </summary>
         public static void Push()
         {
             uiOpenCounter = Mathf.Max(0, uiOpenCounter + 1);
         }
 
-        /// <summary> Verringert den Zaehler, wenn eine UI-Sperre schliesst. </summary>
+        /// <summary> Decrements the counter when a UI control lock closes. </summary>
         public static void Pop()
         {
             uiOpenCounter = Mathf.Max(0, uiOpenCounter - 1);
         }
 
-        /// <summary> True, solange mindestens eine UI die Spielkontrolle sperrt. </summary>
+        /// <summary> True while at least one UI blocks player control. </summary>
         public static bool IsBlocked => uiOpenCounter > 0 || WAD.Inventory.UI.InventoryUIController.IsOpen
                                                                  || WAD.Taskmaster.TaskmasterUI.AnyOpen;
     }

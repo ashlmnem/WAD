@@ -7,17 +7,17 @@ using WAD.Player;
 namespace WAD.Vehicles
 {
     /// <summary>
-    /// Ein reparierbarer, vom Spieler fliegbarer Jet.
+    /// A repairable jet that can be flown by the player.
     ///
-    /// Ablauf:
-    ///  1) Spieler repariert den Jet (JetRepairSystem) - die benoetigten Teile
-    ///     sind pro Exemplar zufaellig.
-    ///  2) Interaktion uebernimmt die Kontrolle: Triebwerke fahren hoch
-    ///     (Startsequenz mit Sound/Animation), dann fliegt der Spieler frei.
-    ///  3) Erneute Interaktion steigt aus; der Spieler wird neben dem Jet abgesetzt.
+    /// Flow:
+    ///  1) The player repairs the jet (JetRepairSystem); required parts
+    ///     are random for each instance.
+    ///  2) Interaction transfers control: the engines start
+    ///     (startup sequence with sound and animation), then the player flies freely.
+    ///  3) Another interaction exits: the player is placed beside the jet.
     ///
-    /// Alle Sounds/Animationen laufen ueber den ActionFeedbackPlayer auf
-    /// demselben Objekt - dort im Inspector eintragen, kein Code noetig.
+    /// All sounds and animations run through ActionFeedbackPlayer on
+    /// the same object. Configure them in the Inspector; no code changes are needed.
     /// </summary>
     [RequireComponent(typeof(ActionFeedbackPlayer))]
     public class JetController : MonoBehaviour, WAD.Inventory.IInteractable
@@ -72,7 +72,7 @@ namespace WAD.Vehicles
         public KeyCode descendKey = KeyCode.LeftControl;
         public KeyCode afterburnerKey = KeyCode.LeftShift;
 
-        // --- Zustand ---
+        // --- State ---
         private ActionFeedbackPlayer feedback;
         private JetState state = JetState.Parked;
         private PlayerInteraction currentPilot;
@@ -99,11 +99,11 @@ namespace WAD.Vehicles
         public bool IsFlyable => state == JetState.Ready || state == JetState.Flying;
         public bool IsPiloted => currentPilot != null;
 
-        /// <summary> Wird ausgeloest, sobald der Spieler einsteigt (fuer Cutscenes/Trigger). </summary>
+        /// <summary>Raised when the player boards the jet (for cutscenes and triggers).</summary>
         public event System.Action<JetController> OnPilotEntered;
-        /// <summary> Wird ausgeloest, sobald der Spieler aussteigt. </summary>
+        /// <summary>Raised when the player exits the jet.</summary>
         public event System.Action<JetController> OnPilotExited;
-        /// <summary> Wird ausgeloest, wenn die Triebwerke hochgefahren sind und der Jet flugbereit ist. </summary>
+        /// <summary>Raised once the engines are fully started and the jet is ready to fly.</summary>
         public event System.Action<JetController> OnReadyToFly;
 
         public string InteractionPrompt
@@ -147,7 +147,7 @@ namespace WAD.Vehicles
         }
 
         // ------------------------------------------------------------------
-        //  Ein-/Aussteigen
+        //  Boarding / Exiting
         // ------------------------------------------------------------------
 
         public void EnterJet(PlayerInteraction pilot)
@@ -158,10 +158,10 @@ namespace WAD.Vehicles
             currentPilot = pilot;
             if (startingFuelReserve > 0f && WAD.Core.RunStateManager.Instance != null)
             {
-                // Einmalige Grundausstattung beim Einsteigen (fliegt sofort los,
-                // auch wenn noch keine Treibstoff-Belohnung verdient wurde).
+                // Grant the starting equipment once when boarding (it can fly immediately,
+                // even if no fuel reward has been earned yet).
                 WAD.Core.RunStateManager.Instance.AddFuel(startingFuelReserve);
-                startingFuelReserve = 0f; // nur einmal gutschreiben
+                startingFuelReserve = 0f; // grant once
             }
             pilotCamera = pilot.playerCamera != null ? pilot.playerCamera : Camera.main;
 
@@ -215,7 +215,7 @@ namespace WAD.Vehicles
             float duration = flightProfile != null ? flightProfile.engineStartupSeconds : 4f;
             float t = 0f;
 
-            // Triebwerksschleife starten und mit der Startsequenz hochfahren
+            // Start the engine loop and ramp it up with the startup sequence.
             feedback?.StartLoop(ActionId.JetEngineLoop);
 
             while (t < duration)
@@ -224,7 +224,7 @@ namespace WAD.Vehicles
 
                 float spinUp = duration > 0f ? Mathf.Clamp01(t / duration) : 1f;
 
-                // Drehzahl: Sound-Lautstaerke/Tonhoehe folgen, VFX-Slot kann hier andocken
+                // RPM: make sound volume/pitch follow it; VFX can be attached here.
                 feedback?.SetLoopIntensity(spinUp * (throttle * 0.6f + 0.4f));
 
                 yield return null;
@@ -252,7 +252,7 @@ namespace WAD.Vehicles
             float duration = keepEngineRunningAfterExit ? 0f : (flightProfile != null ? flightProfile.engineShutdownSeconds : 2f);
             if (duration > 0f) yield return new WaitForSecondsRealtime(duration);
 
-            // Triebwerksschleife ausblenden (laueft weiter, wenn der Motor laufen soll)
+            // Fade out the engine loop (it continues when the engine must remain running).
             if (!keepEngineRunningAfterExit) feedback?.StopLoop();
 
             if (pilotLook != null) pilotLook.enabled = false;
@@ -304,13 +304,13 @@ namespace WAD.Vehicles
             {
                 Vector3 candidate = start + dir.normalized * exitOffsetDistance + Vector3.up * 1.5f;
 
-                // Boden darunter suchen
+                // Search for ground below.
                 if (Physics.Raycast(candidate + Vector3.up * 5f, Vector3.down, out RaycastHit hit, 30f, collisionLayers & ~ignoreLayers))
                 {
                     candidate = hit.point + Vector3.up * 1.1f;
                 }
 
-                // Frei?
+                // Clear?
                 if (!Physics.CheckSphere(candidate, 0.6f, collisionLayers & ~ignoreLayers))
                 {
                     return candidate;
@@ -321,13 +321,13 @@ namespace WAD.Vehicles
         }
 
         // ------------------------------------------------------------------
-        //  Flug
+        //  Flight
         // ------------------------------------------------------------------
 
         private void Update()
         {
             if (currentPilot == null) return;
-            if (controlLocked) return; // Cutscene laeuft: Steuer erst spaeter uebergeben
+            if (controlLocked) return; // Cutscene active: transfer control later
 
             if (state == JetState.Ready || state == JetState.Flying)
             {
@@ -414,14 +414,14 @@ namespace WAD.Vehicles
 
             afterburnerActive = Input.GetKey(afterburnerKey);
 
-            // Nachbrenner nur beim Einschalten melden, nicht jeden Frame
+            // Report afterburner only when it changes state, not every frame.
             if (afterburnerActive != afterburnerWasActive)
             {
                 afterburnerWasActive = afterburnerActive;
                 if (afterburnerActive) PlayFeedback(ActionId.JetAfterburner);
             }
 
-            // VTOL nur wenn erlaubt und (fast) stillstanden oder im Senkrechtmodus
+            // Use VTOL only if enabled and nearly stationary or already in vertical mode.
             verticalMode = flightProfile != null && flightProfile.canVerticalTakeOff && (verticalMode || currentSpeed < 20f);
             if (flightProfile != null && !flightProfile.canVerticalTakeOff) verticalMode = false;
         }
@@ -433,7 +433,7 @@ namespace WAD.Vehicles
 
             if (state == JetState.Ready) state = JetState.Flying;
 
-            // --- Rotation (Flugzeugachse, relativ zum eigenen Raum) ---
+            // --- Rotation (aircraft axis, relative to local space) ---
             float pitchDelta = controlInput.y * p.pitchRate * dt;
             float yawDelta = controlInput.z * p.yawRate * dt;
             float rollDelta = controlInput.x * p.rollRate * dt;
@@ -441,7 +441,7 @@ namespace WAD.Vehicles
             transform.Rotate(Vector3.right, pitchDelta, Space.Self);
             transform.Rotate(Vector3.up, yawDelta, Space.Self);
 
-            // Roll ueber das visuelle Modell, damit die Kamera nicht mitkippt (angenehmer)
+            // Apply roll to the visual model so the camera does not tilt (more comfortable).
             if (visualRoot != null)
             {
                 Vector3 euler = visualRoot.localEulerAngles;
@@ -449,7 +449,7 @@ namespace WAD.Vehicles
                 visualRoot.localEulerAngles = euler;
             }
 
-            // --- Geschwindigkeit ---
+            // --- Speed ---
             float thrust = p.baseThrust * throttle;
             if (afterburnerActive) thrust *= p.afterburnerMultiplier;
 
@@ -459,12 +459,12 @@ namespace WAD.Vehicles
             // --- Position ---
             Vector3 velocity = transform.forward * currentSpeed;
 
-            // Schwerkraft wirkt, abhaengig von der Vorwaertsfahrt (Auftrieb)
+            // Gravity varies with forward movement (lift).
             float lift = Mathf.InverseLerp(0f, p.takeoffSpeed, currentSpeed);
             float gravityEffect = p.gravityInfluence * (1f - lift);
             velocity += Vector3.down * 9.81f * gravityEffect;
 
-            // Vertikaler Schub (VTOL)
+            // Vertical thrust (VTOL).
             if (verticalMode && p.verticalThrust > 0f)
             {
                 velocity += Vector3.up * verticalInput * p.verticalThrust;
@@ -472,7 +472,7 @@ namespace WAD.Vehicles
 
             Vector3 motion = velocity * dt;
 
-            // --- Kollision ---
+            // --- Collision ---
             if (motion.sqrMagnitude > 0.0001f)
             {
                 LayerMask mask = collisionLayers & ~ignoreLayers;
@@ -508,10 +508,10 @@ namespace WAD.Vehicles
 
             transform.position += motion;
 
-            // --- Abheben / Landen erkennen ---
+            // --- Detect takeoff and landing ---
             UpdateAirborneState(p);
 
-            // --- Treibstoff ---
+            // --- Fuel ---
             ConsumeFuel(dt, p);
         }
 
@@ -539,8 +539,8 @@ namespace WAD.Vehicles
         }
 
         /// <summary>
-        /// Meldet Abheben und Landung genau einmal, damit die zugehoerigen
-        /// Sound-/Animations-Slots nicht jeden Frame feuern.
+        /// Reports takeoff and landing exactly once so the corresponding
+        /// sound and animation slots do not fire every frame.
         /// </summary>
         private void UpdateAirborneState(JetFlightProfile p)
         {
@@ -557,7 +557,7 @@ namespace WAD.Vehicles
                 wasAirborne = true;
             }
 
-            // Triebwerksschleife folgt dem Schub
+            // The engine loop follows thrust.
             feedback?.SetLoopIntensity(Mathf.Max(0.25f, throttle * 0.6f + 0.4f));
         }
 
@@ -573,14 +573,14 @@ namespace WAD.Vehicles
 
             if (burn <= 0f) return;
 
-            // Treibstoff ist ein WEICHER Vorrat: Sinkt er unter 0 (Startwert 0,
-            // keiner verdient), verliert der Jet NICHT den gesamten Schub -
-            // sonst "haengt" er nur noch senkrecht in der Luft statt zu fliegen.
-            // Ohne Treibstoff fliesst er normal weiter, nur der Nachbrenner
-            // bleibt gesperrt, solange der Vorrat leer ist.
+            // Fuel is a soft reserve: when it drops below 0 (starting value: 0,
+            // no reward earned), the jet does NOT lose all thrust.
+            // Otherwise it would remain hovering vertically instead of flying.
+            // With no fuel, it continues to fly normally, but afterburner
+            // remains disabled while the reserve is empty.
             run.jetFuel = Mathf.Max(0f, run.jetFuel - burn);
 
-            // Nachbrenner nur mit Treibstoff
+            // Afterburner only with fuel.
             if (run.jetFuel <= 0f && afterburnerActive) afterburnerActive = false;
         }
 
@@ -589,7 +589,7 @@ namespace WAD.Vehicles
             feedback?.Play(action);
         }
 
-        /// <summary> Von aussen (z.B. Waffensystem) genutzter Zugriff auf den Feedback-Player. </summary>
+        /// <summary>Provides external access to the feedback player (for example, for the weapon system).</summary>
         public void PlayAction(ActionId action) => PlayFeedback(action);
 
         private void OnDrawGizmosSelected()

@@ -27,9 +27,9 @@ public class SceneStartTrigger : MonoBehaviour
 
     void PlayCutscene()
     {
-        // Null-Guards: ungewidmete Felder duerfen nicht den Start der Szene
-        // pro Frame crashen (Start() wird einmalig aufgerufen, aber
-        // PlayStartCutscene() ist oeffentlich und kann jederzeit feuern).
+        // Null guards: unassigned fields must not crash scene startup
+        // every frame (Start() is called once, but
+        // PlayStartCutscene() is public and can be triggered at any time).
         if (additional_events_before_cutscene != null)
         {
             foreach (UnityEvent ev in additional_events_before_cutscene)

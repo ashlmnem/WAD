@@ -4,10 +4,10 @@ using WAD.Weapons;
 namespace WAD.Combat
 {
     /// <summary>
-    /// Liegt auf JEDEM einzelnen Koerperteil-Collider (Kind-Objekt von Spieler
-    /// oder Gegner). Ersetzt die bisherige direkte IDamageable-Implementierung
-    /// auf EnemyController/PlayerHealth - jetzt muss jeder Treffer eine
-    /// konkrete Hitbox treffen, damit Schaden entsteht (echtes Hit-System).
+    /// Placed on EVERY individual body-part collider (child object of a player
+    /// or enemy). It replaces the previous direct IDamageable implementation
+    /// on EnemyController/PlayerHealth; now every hit must strike a
+    /// specific hitbox for damage to apply (real hit system).
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class BodyPartHitbox : MonoBehaviour, IDamageable

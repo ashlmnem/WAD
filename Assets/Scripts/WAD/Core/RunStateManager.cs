@@ -4,12 +4,12 @@ using UnityEngine;
 namespace WAD.Core
 {
     /// <summary>
-    /// Persistenter Zustand eines einzelnen Runs durch das WAD.
-    /// Ueberlebt Level-Wechsel (DontDestroyOnLoad), wird bei Tod
-    /// oder erfolgreicher Extraktion zurueckgesetzt bzw. committed.
+    /// Persistent state for a single run through WAD.
+    /// Survives level changes (DontDestroyOnLoad) and is reset or committed
+    /// on death or successful extraction.
     ///
-    /// Design-Entscheidung: Singleton statt ScriptableObject-Runtime-Set,
-    /// weil wir hier klare Lifecycle-Events brauchen (Run start/end).
+    /// Design decision: Singleton instead of a ScriptableObject runtime set,
+    /// because clear lifecycle events are needed here (run start/end).
     /// </summary>
     public class RunStateManager : MonoBehaviour
     {
@@ -21,14 +21,14 @@ namespace WAD.Core
         [Tooltip("Wie viele Gegner der Spieler in diesem Run bereits getoetet hat (fuer Taskmaster-Aufgaben)")]
         public int killsThisRun = 0;
 
-        /// <summary> Wird vom Gegner-Tod aufgerufen (siehe EnemyController). </summary>
+        /// <summary> Called when an enemy dies (see EnemyController). </summary>
         public void RegisterKill()
         {
             killsThisRun++;
         }
 
         [Header("Story-Flags (levelübergreifende Bedingungen)")]
-        // Beispiel: Level 2 -> beeinflusst Level 5 Exit 3/4
+        // Example: Level 2 -> affects Level 5 exits 3/4
         public HashSet<string> flags = new HashSet<string>();
 
         [Header("Inventar (nur das, was NACH Extraktion gesichert wird)")]
@@ -66,7 +66,7 @@ namespace WAD.Core
 
         public bool HasFlag(string flagId) => flags.Contains(flagId);
 
-        // ---- Inventar ----
+        // ---- Inventory ----
         public void AddItem(InventoryItem item)
         {
             carriedItems.Add(item);
@@ -78,7 +78,7 @@ namespace WAD.Core
         }
 
         /// <summary>
-        /// Wird aufgerufen, wenn der Spieler stirbt: alles auf diesem Run verloren.
+        /// Called when the player dies: all loot from this run is lost.
         /// </summary>
         public void OnDeath()
         {
@@ -89,12 +89,12 @@ namespace WAD.Core
             currentLevelIndex = 1;
             levelsSurvivedThisRun = 0;
             killsThisRun = 0;
-            // Szenenwechsel zurueck zum Hauptmenue erfolgt ueber PlayerDeathSequence.Play().
+            // The scene transition back to the main menu occurs through PlayerDeathSequence.Play().
         }
 
         /// <summary>
-        /// Wird aufgerufen, wenn der Spieler erfolgreich extrahiert:
-        /// Loot wird ins persistente Stash-System (zwischen Runs) uebertragen.
+        /// Called when the player extracts successfully:
+        /// loot is transferred to the persistent stash system (between runs).
         /// </summary>
         public void OnExtraction()
         {
@@ -119,9 +119,9 @@ namespace WAD.Core
         }
 
         /// <summary>
-        /// Beginnt einen frischen Run vom Hauptmenue aus. WICHTIG: Ohne diesen
-        /// Aufruf schleppt ein neuer Run den Zustand des vorherigen mit, weil
-        /// dieser Manager per DontDestroyOnLoad Szenenwechsel ueberlebt.
+        /// Starts a fresh run from the main menu. IMPORTANT: Without this call,
+        /// a new run carries over the previous run's state because this manager
+        /// survives scene changes through DontDestroyOnLoad.
         /// </summary>
         public void BeginNewRun()
         {
@@ -139,7 +139,7 @@ namespace WAD.Core
             currentLevelIndex = levelIndex;
             levelsSurvivedThisRun++;
 
-            // Alle 5 Level: Extraktions-Entscheidung anbieten
+            // Every 5 levels: offer the extraction decision
             if (levelsSurvivedThisRun % 5 == 0)
             {
                 ExtractionDecisionUI.Instance?.PromptDecision();

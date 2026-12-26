@@ -5,9 +5,9 @@ using WAD.Weapons;
 namespace WAD.ShootingRange
 {
     /// <summary>
-    /// Steht in der Shooting Range (oder spaeter an Hideout-Stationen).
-    /// Fuellt beim Interagieren alle Magazine der ausgeruesteten Waffen
-    /// (geladen + Reserve) auf ihre volle Kapazitaet auf.
+    /// Placed in the shooting range (or later at hideout stations).
+    /// When interacted with, refills all magazines of equipped weapons
+    /// (loaded and reserve) to their full capacity.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class MagazineRefillStation : MonoBehaviour, IInteractable

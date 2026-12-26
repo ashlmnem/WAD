@@ -4,9 +4,9 @@ using UnityEngine;
 namespace WAD.Enemies
 {
     /// <summary>
-    /// Punkt 8: Wird ein Gegner zu oft getroffen ODER fliegen genug Schuesse
-    /// knapp an ihm vorbei (Near-Miss, siehe WeaponController), geraet er in
-    /// Panik: sofortige Flucht zur naechsten Deckung + Blindfeuer.
+    /// Point 8: If an enemy is hit too often or enough shots
+    /// pass close by (Near-Miss, see WeaponController), the enemy enters
+    /// Panic: immediately flee to the nearest cover and fire blindly.
     /// </summary>
     [RequireComponent(typeof(EnemyController))]
     public class EnemySuppressionController : MonoBehaviour
@@ -60,7 +60,7 @@ namespace WAD.Enemies
             }
         }
 
-        /// <summary> Von WeaponController.NotifyNearMisses() aufgerufen. </summary>
+        /// <summary>Called by WeaponController.NotifyNearMisses().</summary>
         public void NotifyNearMiss()
         {
             recentNearMissTimes.Enqueue(Time.time);
@@ -91,9 +91,9 @@ namespace WAD.Enemies
             IsSuppressed = true;
             OnSuppressed?.Invoke();
 
-            // Den noch laufenden alten Timer ablegen: wuerde er laufen gelassen,
-            // wuerde das zuerst gesetzte Invoke (Cooldown < Duration) IsSuppressed
-            // frueh wieder loeschen und das zweite Unterdrueckungsfenster verkuerzen.
+            // Remove the old timer if it is still running. Leaving it active would
+            // let the first Invoke (cooldown < duration) clear IsSuppressed
+            // early and shorten the second suppression window.
             CancelInvoke(nameof(ClearSuppressed));
             Invoke(nameof(ClearSuppressed), suppressionDuration);
 

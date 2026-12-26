@@ -7,9 +7,9 @@ using WAD.Vehicles;
 namespace WAD.Levels
 {
     /// <summary>
-    /// Reparaturadapter fuer den fliegbaren Jet. Teile werden ueber mehrere
-    /// Interaktionen geliefert; nach der letzten Lieferung wird die echte
-    /// JetController-Interaktion freigegeben statt den Spieler hochzuteleportieren.
+    /// Repair adapter for the flyable jet. Parts are delivered through multiple
+    /// interactions; after the final delivery, the real JetController interaction
+    /// is unlocked instead of teleporting the player up.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class BrokenJetRepair : MonoBehaviour, IInteractable

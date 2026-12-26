@@ -13,9 +13,9 @@ namespace WAD.Menu
     }
 
     /// <summary>
-    /// Persistenter Speicher (DontDestroyOnLoad) fuer die im Main-Menu-Loadout-
-    /// Bildschirm gewaehlte Startwaffe + Attachments (jetzt pro Rail-ID statt
-    /// pro Attachment-Typ, siehe Rail-System-Rework).
+    /// Persistent storage (DontDestroyOnLoad) for the starting weapon and attachments
+    /// selected in the main-menu loadout screen (now by rail ID instead of by
+    /// attachment type; see the rail-system rework).
     /// </summary>
     public class WeaponLoadoutManager : MonoBehaviour
     {
@@ -47,7 +47,7 @@ namespace WAD.Menu
             return selectedAttachments.Find(a => a.railId == railId)?.attachment;
         }
 
-        /// <summary> Wendet die gespeicherte Auswahl auf eine frisch ausgeruestete Waffe an. </summary>
+        /// <summary> Applies the saved selection to a freshly equipped weapon. </summary>
         public void ApplyTo(WeaponAttachmentManager manager)
         {
             if (manager == null) return;
