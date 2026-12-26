@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: RadioProfile_Tsoi
   m_EditorClassIdentifier: Assembly-CSharp::WAD.Radio.RadioProfileSO
   staticLoop: {fileID: 8300000, guid: ea9800e503709134fabee23c56d4d1cd, type: 3}
-  staticVolume: 0.35
+  staticVolume: 0.5
   staticBasePitch: 1
   recordings:
   - {fileID: 8300000, guid: 41d5baddc804010438fa2505980efa83, type: 3}
-  recordingDelayRange: {x: 8, y: 35}
-  recordingVolume: 0.75
-  cassetteVolume: 0.293
+  recordingDelayRange: {x: 0.5, y: 100}
+  recordingVolume: 0.15
+  cassetteVolume: 0.5
   minFullVolumeDistance: 4
-  maxAudibleDistance: 20
+  maxAudibleDistance: 35
   farPitch: 0.82
   nearPitch: 1

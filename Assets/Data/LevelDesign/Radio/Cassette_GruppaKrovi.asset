@@ -21,3 +21,5 @@ MonoBehaviour:
   volume: 0.8
   weightKg: 0.08
   icon: {fileID: 0}
+  heldPrefab: {fileID: 2725114411012404421, guid: b73c64930d8fd594e8a6479d1bae51d7,
+    type: 3}
