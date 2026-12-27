@@ -23,6 +23,14 @@ namespace WAD.Inventory.UI
         [Tooltip("Optional small status or notification text (for example, 'Magazine loaded: +25x 7.62x39').")]
         public Text statusText;
 
+        [Header("Status Messages")]
+        [Tooltip("{rounds} and {ammo} are replaced.")]
+        public string ammoLoadedMessage = "Magazines loaded: +{rounds}x {ammo}";
+        [Tooltip("{ammo} is replaced.")]
+        public string ammoNotLoadedMessage = "No weapon chambered for '{ammo}' or all magazines are full.";
+        [Tooltip("{cassette} is replaced.")]
+        public string cassetteInsertedMessage = "Cassette inserted into slot 3: {cassette}";
+
         [Header("Controls")]
         public KeyCode toggleKey = KeyCode.Tab;
 
@@ -208,10 +216,12 @@ namespace WAD.Inventory.UI
                     int used = WAD.Weapons.AmmoReloadService.LoadAmmoFromInventory(inventory, weaponHolder, ammo);
                     if (used > 0)
                     {
-                        ShowStatus($"Magazine loaded: +25x {ammo.displayName}");
+                        ShowStatus(ammoLoadedMessage
+                            .Replace("{rounds}", used.ToString())
+                            .Replace("{ammo}", ammo.displayName));
                         return;
                     }
-                    ShowStatus($"No weapon chambered for '{ammo.displayName}' or all magazines are full.");
+                    ShowStatus(ammoNotLoadedMessage.Replace("{ammo}", ammo.displayName));
                     return;
                 }
             }
@@ -222,7 +232,7 @@ namespace WAD.Inventory.UI
             if (cassetteStack?.itemAsset is WAD.Radio.MusicCassetteSO cassette && weaponHolder != null)
             {
                 weaponHolder.EquipCassette(cassette);
-                ShowStatus("Cassette in Slot 3 eingelegt.");
+                ShowStatus(cassetteInsertedMessage.Replace("{cassette}", cassette.DisplayName));
                 return;
             }
 

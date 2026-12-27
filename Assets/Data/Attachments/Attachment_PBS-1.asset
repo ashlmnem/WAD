@@ -12,17 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ce2ba60675d86741b92707f8e7cfbdb, type: 3}
   m_Name: Attachment_PBS-1
   m_EditorClassIdentifier: 
-  attachmentId: 
+  attachmentId: PBS-1
   displayName: PBS-1
   icon: {fileID: 0}
   category: 3
-  visualPrefab: {fileID: 2395878931879863118, guid: 380454759e6a6a3488354786627fe9a4,
+  visualPrefab: {fileID: 3153877874889323356, guid: 6ca45233e591412429d99ff2db7ac871,
     type: 3}
+  attachmentPoseOverride:
+    rightHandBones: []
+    leftHandBones: []
   recoilMultiplier: 1
   spreadMultiplier: 0.9
   adsSpeedMultiplier: 1.5
   adsFOVOverride: 0
-  magazineCapacityOverride: 0
+  magazineTypeOverride: {fileID: 0}
+  laserColor: {r: 1, g: 0, b: 0, a: 1}
+  laserRange: 50
+  laserWidth: 0.01
+  laserToggleKey: 108
+  laserOnByDefault: 0
+  laserOriginName: 
+  laserOriginOffset: {x: 0, y: 0, z: 0}
+  laserLocalDirection: {x: 0, y: 0, z: 1}
+  laserHipfireImpactOffset: 0.02
   weightKg: 0.5
   compatibleWeapons:
   - {fileID: 11400000, guid: a9497db1c2e756c418a8567b32d82f17, type: 2}
