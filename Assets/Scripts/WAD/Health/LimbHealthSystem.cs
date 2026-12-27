@@ -44,6 +44,7 @@ namespace WAD.Combat
         public event System.Action<LimbType> OnLimbDestroyed;
         public event System.Action OnDied;
         public event System.Action<float> OnHealed;
+        public event System.Action OnReset;
 
         private void Awake()
         {
@@ -90,6 +91,8 @@ namespace WAD.Combat
 
         public bool IsLimbDestroyed(LimbType limb) => destroyedLimbs.Contains(limb);
 
+        public float GetLimbMaxHealth(LimbType limb) => maxHealth.TryGetValue(limb, out float max) ? max : 0f;
+
         /// <summary> Average overall state across all limbs (0-1), e.g. for dynamic music/HUD. </summary>
         public float OverallHealthPercent01
         {
@@ -132,6 +135,7 @@ namespace WAD.Combat
                 maxHealth[config.type] = config.maxHealth;
                 currentHealth[config.type] = config.maxHealth;
             }
+            OnReset?.Invoke();
         }
     }
 }
