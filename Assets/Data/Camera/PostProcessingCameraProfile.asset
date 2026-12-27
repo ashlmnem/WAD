@@ -12,26 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00fa657be47943a9922bfffb595a9515, type: 3}
   m_Name: PostProcessingCameraProfile
   m_EditorClassIdentifier: Assembly-CSharp::WAD.CameraFx.FoundFootageProfile
-  grainIntensity: 0.45
-  grainResponse: 1.2
+  grainIntensity: 1
+  grainResponse: 3
   grainEnabled: 1
   vignetteEnabled: 1
   vignetteIntensity: 0.42
   vignetteSmoothness: 0.45
   vignetteColor: {r: 0, g: 0, b: 0, a: 1}
   colorEnabled: 1
-  postExposure: 0
+  postExposure: 1
   contrast: 12
   saturation: -22
   hueShift: -6
   colorFilter: {r: 0.2830189, g: 0, b: 0.041255414, a: 1}
   chromaticAberrationEnabled: 1
   chromaticAberration: 0.12
-  lensDistortionEnabled: 0
+  lensDistortionEnabled: 1
   lensIntensity: -0.08
   bloomEnabled: 1
   bloomIntensity: 0.35
   bloomThreshold: 1.1
-  motionBlurEnabled: 0
+  motionBlurEnabled: 1
   motionBlurIntensity: 0.35
   handheldIntensity: 0

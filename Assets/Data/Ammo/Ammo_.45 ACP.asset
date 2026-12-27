@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef2b08d2add5058468ec14ebc25edc0b, type: 3}
   m_Name: Ammo_.45 ACP
   m_EditorClassIdentifier: 
-  ammoId: 
+  ammoId: .45
   displayName: .45 ACP
   baseDamage: 35
   penetrationFactor: 2
@@ -21,6 +21,7 @@ MonoBehaviour:
   tracerPrefab: {fileID: 899354151541854556, guid: a5964c83525ac3b429a9832b4847bef9,
     type: 3}
   impactVFXPrefab: {fileID: 0}
+  impactVFXLifetime: 4
   casingPrefab: {fileID: 7860752868486462049, guid: 9b12b8ed84cc3ad468b012148b53598b,
     type: 3}
-  icon: {fileID: 21300000, guid: 773f4c094684b8747bd27b43c627c116, type: 3}
+  icon: {fileID: 21300000, guid: 0d2cf06b84f9717499ba6e4ac6b1c60e, type: 3}

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d7d581ca17f72d4ca506e92ba011090, type: 3}
   m_Name: Weapon_AKM
   m_EditorClassIdentifier: 
-  weaponId: 
+  weaponId: akm
   displayName: AKM
   viewmodelPrefab: {fileID: 5156321961703127911, guid: d16df97ea18184547bcbe463b8518208,
     type: 3}

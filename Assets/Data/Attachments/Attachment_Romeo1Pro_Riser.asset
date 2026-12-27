@@ -12,17 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ce2ba60675d86741b92707f8e7cfbdb, type: 3}
   m_Name: Attachment_Romeo1Pro_Riser
   m_EditorClassIdentifier: 
-  attachmentId: 
+  attachmentId: romeo_reddot_riser
   displayName: Romeo1Pro Red Dot
   icon: {fileID: 0}
   category: 0
   visualPrefab: {fileID: 4512366921201503373, guid: f0d4ac87c2a2b224bac02928800d1e3b,
     type: 3}
+  attachmentPoseOverride:
+    rightHandBones: []
+    leftHandBones: []
   recoilMultiplier: 1
   spreadMultiplier: 1
   adsSpeedMultiplier: 1
   adsFOVOverride: 0
-  magazineCapacityOverride: 0
+  magazineTypeOverride: {fileID: 0}
+  laserColor: {r: 1, g: 0, b: 0, a: 1}
+  laserRange: 50
+  laserWidth: 0.01
+  laserToggleKey: 108
+  laserOnByDefault: 0
+  laserOriginName: 
+  laserOriginOffset: {x: 0, y: 0, z: 0}
+  laserLocalDirection: {x: 0, y: 0, z: 1}
+  laserHipfireImpactOffset: 0.02
   weightKg: 0.2
   compatibleWeapons:
   - {fileID: 11400000, guid: a9497db1c2e756c418a8567b32d82f17, type: 2}

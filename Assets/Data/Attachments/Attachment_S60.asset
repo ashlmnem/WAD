@@ -12,17 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ce2ba60675d86741b92707f8e7cfbdb, type: 3}
   m_Name: Attachment_S60
   m_EditorClassIdentifier: Assembly-CSharp::WAD.Weapons.Attachments.AttachmentSO
-  attachmentId: 
+  attachmentId: akm_60
   displayName: S60
   icon: {fileID: 0}
   category: 5
   visualPrefab: {fileID: 0}
+  attachmentPoseOverride:
+    rightHandBones: []
+    leftHandBones: []
   recoilMultiplier: 1
   spreadMultiplier: 1
   adsSpeedMultiplier: 1
   adsFOVOverride: 0
   magazineTypeOverride: {fileID: 11400000, guid: 382c9330984929d4ea4a95d3a1750e27,
     type: 2}
+  laserColor: {r: 1, g: 0, b: 0, a: 1}
+  laserRange: 50
+  laserWidth: 0.01
+  laserToggleKey: 108
+  laserOnByDefault: 0
+  laserOriginName: 
+  laserOriginOffset: {x: 0, y: 0, z: 0}
+  laserLocalDirection: {x: 0, y: 0, z: 1}
+  laserHipfireImpactOffset: 0.02
   weightKg: 1.5
   compatibleWeapons:
   - {fileID: 11400000, guid: a9497db1c2e756c418a8567b32d82f17, type: 2}

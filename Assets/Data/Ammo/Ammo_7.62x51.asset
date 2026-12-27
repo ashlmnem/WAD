@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef2b08d2add5058468ec14ebc25edc0b, type: 3}
   m_Name: Ammo_7.62x51
   m_EditorClassIdentifier: 
-  ammoId: 
+  ammoId: .308
   displayName: 7.62x51
   baseDamage: 60
   penetrationFactor: 4
@@ -21,6 +21,7 @@ MonoBehaviour:
   tracerPrefab: {fileID: 899354151541854556, guid: a5964c83525ac3b429a9832b4847bef9,
     type: 3}
   impactVFXPrefab: {fileID: 0}
+  impactVFXLifetime: 4
   casingPrefab: {fileID: 1000374362954230732, guid: 31a06f7e3408a5748a6a3f794782c1a8,
     type: 3}
-  icon: {fileID: 21300000, guid: 773f4c094684b8747bd27b43c627c116, type: 3}
+  icon: {fileID: 21300000, guid: cd076991406cbf14bb0325b23f49cc2d, type: 3}

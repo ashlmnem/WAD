@@ -12,17 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ce2ba60675d86741b92707f8e7cfbdb, type: 3}
   m_Name: Attachment_T-1_No Riser
   m_EditorClassIdentifier: 
-  attachmentId: 
+  attachmentId: t1_reddot_noriser
   displayName: T-1 Red Dot
   icon: {fileID: 0}
   category: 0
   visualPrefab: {fileID: 895088424583510229, guid: d7cce5e0c6fc53249ae6104b8f10bd98,
     type: 3}
+  attachmentPoseOverride:
+    rightHandBones: []
+    leftHandBones: []
   recoilMultiplier: 1
   spreadMultiplier: 1
   adsSpeedMultiplier: 1
   adsFOVOverride: 0
-  magazineCapacityOverride: 0
+  magazineTypeOverride: {fileID: 0}
+  laserColor: {r: 1, g: 0, b: 0, a: 1}
+  laserRange: 50
+  laserWidth: 0.01
+  laserToggleKey: 108
+  laserOnByDefault: 0
+  laserOriginName: 
+  laserOriginOffset: {x: 0, y: 0, z: 0}
+  laserLocalDirection: {x: 0, y: 0, z: 1}
+  laserHipfireImpactOffset: 0.02
   weightKg: 0.2
   compatibleWeapons:
   - {fileID: 11400000, guid: a9497db1c2e756c418a8567b32d82f17, type: 2}

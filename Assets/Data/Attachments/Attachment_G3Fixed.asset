@@ -12,17 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ce2ba60675d86741b92707f8e7cfbdb, type: 3}
   m_Name: Attachment_G3Fixed
   m_EditorClassIdentifier: 
-  attachmentId: 
+  attachmentId: g3_fixed
   displayName: Fixed Stock
   icon: {fileID: 0}
   category: 4
   visualPrefab: {fileID: 5488326469870288669, guid: ba77dab60e3bb1d47b1c9708ffca9c18,
     type: 3}
+  attachmentPoseOverride:
+    rightHandBones: []
+    leftHandBones: []
   recoilMultiplier: 0.7
   spreadMultiplier: 0.9
   adsSpeedMultiplier: 1.4
   adsFOVOverride: 0
-  magazineCapacityOverride: 0
+  magazineTypeOverride: {fileID: 0}
+  laserColor: {r: 1, g: 0, b: 0, a: 1}
+  laserRange: 50
+  laserWidth: 0.01
+  laserToggleKey: 108
+  laserOnByDefault: 0
+  laserOriginName: 
+  laserOriginOffset: {x: 0, y: 0, z: 0}
+  laserLocalDirection: {x: 0, y: 0, z: 1}
+  laserHipfireImpactOffset: 0.02
   weightKg: 0.6
   compatibleWeapons:
   - {fileID: 11400000, guid: e3e8cd9bab95d49448297b19318b5911, type: 2}

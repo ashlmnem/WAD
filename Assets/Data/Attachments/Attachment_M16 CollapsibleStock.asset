@@ -12,17 +12,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ce2ba60675d86741b92707f8e7cfbdb, type: 3}
   m_Name: Attachment_M16 CollapsibleStock
   m_EditorClassIdentifier: 
-  attachmentId: 
+  attachmentId: m16_collapsible
   displayName: M16 Collapsible
   icon: {fileID: 0}
   category: 4
   visualPrefab: {fileID: 492330961901811018, guid: 1a713b706b8e92f46b9ac8fb879bdd7d,
     type: 3}
+  attachmentPoseOverride:
+    rightHandBones: []
+    leftHandBones: []
   recoilMultiplier: 0.9
   spreadMultiplier: 1
   adsSpeedMultiplier: 1.2
   adsFOVOverride: 0
-  magazineCapacityOverride: 0
+  magazineTypeOverride: {fileID: 0}
+  laserColor: {r: 1, g: 0, b: 0, a: 1}
+  laserRange: 50
+  laserWidth: 0.01
+  laserToggleKey: 108
+  laserOnByDefault: 0
+  laserOriginName: 
+  laserOriginOffset: {x: 0, y: 0, z: 0}
+  laserLocalDirection: {x: 0, y: 0, z: 1}
+  laserHipfireImpactOffset: 0.02
   weightKg: 0.6
   compatibleWeapons:
   - {fileID: 11400000, guid: 55f9a9c48d72fb143888130e801cd369, type: 2}

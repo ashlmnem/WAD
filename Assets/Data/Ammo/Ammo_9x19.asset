@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef2b08d2add5058468ec14ebc25edc0b, type: 3}
   m_Name: Ammo_9x19
   m_EditorClassIdentifier: 
-  ammoId: 
+  ammoId: 9x19
   displayName: 9x19
   baseDamage: 20
   penetrationFactor: 2
@@ -21,6 +21,7 @@ MonoBehaviour:
   tracerPrefab: {fileID: 899354151541854556, guid: a5964c83525ac3b429a9832b4847bef9,
     type: 3}
   impactVFXPrefab: {fileID: 0}
+  impactVFXLifetime: 4
   casingPrefab: {fileID: 5115788311629370093, guid: 199aa712af9af6d4191fb8b210e2037e,
     type: 3}
-  icon: {fileID: 21300000, guid: 773f4c094684b8747bd27b43c627c116, type: 3}
+  icon: {fileID: 21300000, guid: 2b07d96d9f1c83f43892f170dd090b9c, type: 3}

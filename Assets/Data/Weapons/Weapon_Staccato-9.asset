@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d7d581ca17f72d4ca506e92ba011090, type: 3}
   m_Name: Weapon_Staccato-9
   m_EditorClassIdentifier: 
-  weaponId: 
+  weaponId: stacatto9
   displayName: Staccato-9
   viewmodelPrefab: {fileID: 1996964007924987398, guid: 241c997cf8579594194d08e040a026a9,
     type: 3}
@@ -20,7 +20,7 @@ MonoBehaviour:
     type: 3}
   fireMode: 1
   roundsPerMinute: 900
-  boltActionCycleTime: 1.2
+  boltActionCycleTime: 0
   compatibleMagazineTypes:
   - {fileID: 11400000, guid: 88db3fcfbc00aa646811f1b5a6d0255a, type: 2}
   - {fileID: 11400000, guid: 88ef50166e1279845b0383bb58b34ea4, type: 2}

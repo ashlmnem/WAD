@@ -20,8 +20,8 @@ MonoBehaviour:
   ammoType: {fileID: 11400000, guid: d41904a7c37dcb24d82aebbe05d09ada, type: 2}
   baseCapacity: 60
   emptyWeightKg: 0.8
-  reloadTimeMultiplier: 1
-  spreadMultiplier: 1
+  reloadTimeMultiplier: 1.5
+  spreadMultiplier: 1.5
   groundModelPrefab: {fileID: 147388564907428901, guid: 5cd383a21777bb147a62022ff0a2a5a7,
     type: 3}
   attachmentVisualPrefab: {fileID: 0}

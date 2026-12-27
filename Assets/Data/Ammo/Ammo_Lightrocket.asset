@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef2b08d2add5058468ec14ebc25edc0b, type: 3}
   m_Name: Ammo_Lightrocket
   m_EditorClassIdentifier: 
-  ammoId: 
-  displayName: 
+  ammoId: Lightrocket
+  displayName: Lightrocket
   baseDamage: 15
   penetrationFactor: 1
   muzzleVelocity: 400
@@ -21,4 +21,6 @@ MonoBehaviour:
   tracerPrefab: {fileID: 899354151541854556, guid: a5964c83525ac3b429a9832b4847bef9,
     type: 3}
   impactVFXPrefab: {fileID: 0}
+  impactVFXLifetime: 4
+  casingPrefab: {fileID: 0}
   icon: {fileID: 0}

@@ -12,16 +12,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ce2ba60675d86741b92707f8e7cfbdb, type: 3}
   m_Name: Attachment_BirdcageComp
   m_EditorClassIdentifier: 
-  attachmentId: 
+  attachmentId: birdcage
   displayName: A1 Birdcage
   icon: {fileID: 0}
   category: 3
   visualPrefab: {fileID: 0}
+  attachmentPoseOverride:
+    rightHandBones: []
+    leftHandBones: []
   recoilMultiplier: 1
   spreadMultiplier: 0.8
   adsSpeedMultiplier: 1
   adsFOVOverride: 0
-  magazineCapacityOverride: 0
+  magazineTypeOverride: {fileID: 0}
+  laserColor: {r: 1, g: 0, b: 0, a: 1}
+  laserRange: 50
+  laserWidth: 0.01
+  laserToggleKey: 108
+  laserOnByDefault: 0
+  laserOriginName: 
+  laserOriginOffset: {x: 0, y: 0, z: 0}
+  laserLocalDirection: {x: 0, y: 0, z: 1}
+  laserHipfireImpactOffset: 0.02
   weightKg: 0.3
   compatibleWeapons:
   - {fileID: 11400000, guid: 55f9a9c48d72fb143888130e801cd369, type: 2}

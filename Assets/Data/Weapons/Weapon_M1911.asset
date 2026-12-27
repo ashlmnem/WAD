@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d7d581ca17f72d4ca506e92ba011090, type: 3}
   m_Name: Weapon_M1911
   m_EditorClassIdentifier: 
-  weaponId: 
+  weaponId: m1911
   displayName: M1911
   viewmodelPrefab: {fileID: 7596610775681693319, guid: 679b143b55532fe4694d85ee0dcd59b5,
     type: 3}
