@@ -1,0 +1,49 @@
+diff --git a/Assets/Prefabs/Canvas.prefab b/Assets/Prefabs/Canvas.prefab
+index 372296e..dc5234e 100644
+--- a/Assets/Prefabs/Canvas.prefab
++++ b/Assets/Prefabs/Canvas.prefab
+@@ -473,7 +473,7 @@ GameObject:
+   m_PrefabAsset: {fileID: 0}
+   serializedVersion: 6
+   m_Component:
+-  - component: {fileID: 4663457516287141444}
++  - component: {fileID: 7340129958812604417}
+   - component: {fileID: 995112575860359557}
+   - component: {fileID: 8361317273178643585}
+   - component: {fileID: 8489917420352961471}
+@@ -484,7 +484,7 @@ GameObject:
+   m_NavMeshLayer: 0
+   m_StaticEditorFlags: 0
+   m_IsActive: 1
+---- !u!224 &4663457516287141444
++--- !u!224 &7340129958812604417
+ RectTransform:
+   m_ObjectHideFlags: 0
+   m_CorrespondingSourceObject: {fileID: 0}
+@@ -670,7 +670,7 @@ RectTransform:
+   - {fileID: 8218907934587235160}
+   - {fileID: 1139621056927182167}
+   - {fileID: 95357223918280806}
+-  - {fileID: 4663457516287141444}
++  - {fileID: 7340129958812604417}
+   - {fileID: 8135887036912869388}
+   - {fileID: 473396398703697077}
+   m_Father: {fileID: 3617644091815773856}
+@@ -738,7 +738,7 @@ MonoBehaviour:
+   m_Inertia: 1
+   m_DecelerationRate: 0.135
+   m_ScrollSensitivity: 30
+-  m_Viewport: {fileID: 4663457516287141444}
++  m_Viewport: {fileID: 7340129958812604417}
+   m_HorizontalScrollbar: {fileID: 0}
+   m_VerticalScrollbar: {fileID: 2783213274676255346}
+   m_HorizontalScrollbarVisibility: 1
+@@ -1032,7 +1032,7 @@ RectTransform:
+   m_LocalScale: {x: 1, y: 1, z: 1}
+   m_ConstrainProportionsScale: 0
+   m_Children: []
+-  m_Father: {fileID: 4663457516287141444}
++  m_Father: {fileID: 7340129958812604417}
+   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+   m_AnchorMin: {x: 0, y: 1}
+   m_AnchorMax: {x: 1, y: 1}
