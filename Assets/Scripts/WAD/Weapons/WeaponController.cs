@@ -5,6 +5,8 @@ using WAD.Player;
 using WAD.Weapons.Attachments;
 using WAD.Enemies;
 using WAD.Inventory.UI;
+using WAD.UI;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace WAD.Weapons
 {
@@ -1181,7 +1183,10 @@ namespace WAD.Weapons
 
         private void HandleAimInput()
         {
-            IsAiming = Input.GetMouseButton(1) && !isReloading && !InventoryUIController.IsOpen;
+            IsAiming =
+                WadInputSystem.Instance.aim_btn_reference.action.IsPressed() &&
+                !isReloading &&
+                !InventoryUIController.IsOpen;
             if (movementController != null)
             {
                 movementController.isAiming = IsAiming;
@@ -1345,8 +1350,11 @@ namespace WAD.Weapons
             if (InventoryUIController.IsOpen) return; // do not fire while the inventory is open
 
             bool wantsToFire = weaponData.fireMode == FireMode.FullAuto
-                ? Input.GetMouseButton(0)
-                : Input.GetMouseButtonDown(0);
+                ? WadInputSystem.Instance.fire_btn_reference.action.IsPressed()
+                : WadInputSystem.Instance.aim_btn_reference.action.WasPressedThisFrame();
+
+            // MouseButton.Forward;
+            // KeyCode.A;
 
             if (!wantsToFire) return;
             TryFire();
@@ -1356,7 +1364,7 @@ namespace WAD.Weapons
         {
             if (InventoryUIController.IsOpen) return;
 
-            if (Input.GetKeyDown(KeyCode.R) && !isReloading)
+            if (WadInputSystem.Instance.reload_btn_reference.action.WasPressedThisFrame() && !isReloading)
             {
                 TryReload();
             }
@@ -1374,7 +1382,9 @@ namespace WAD.Weapons
 
         private void HandleInspectInput()
         {
-            if (Input.GetKeyDown(KeyCode.V) && animator != null && !string.IsNullOrEmpty(inspectAnimTrigger))
+            if (WadInputSystem.Instance.inspect_btn_reference.action.WasPressedThisFrame() &&
+                animator != null &&
+                !string.IsNullOrEmpty(inspectAnimTrigger))
             {
                 animator.SetTrigger(inspectAnimTrigger);
             }

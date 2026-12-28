@@ -10,6 +10,10 @@ namespace WAD.UI
 
         [Header("Required Actions")]
         public InputActionReference action_cheat_magazine_reference;
+        public InputActionReference fire_btn_reference;
+        public InputActionReference aim_btn_reference;
+        public InputActionReference reload_btn_reference;
+        public InputActionReference inspect_btn_reference;
 
         #endregion Configurations
 
@@ -20,7 +24,7 @@ namespace WAD.UI
         // TODO
         // private void Start()
         // {
-            // TODO Load Sound Params
+            // TODO Load Input Binds
         // }
 
         private void Awake()
@@ -39,7 +43,8 @@ namespace WAD.UI
 
 
         #region Functions
-        
+
+
 
         #endregion Functions
     }

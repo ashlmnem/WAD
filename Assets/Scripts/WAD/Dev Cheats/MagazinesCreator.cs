@@ -25,15 +25,8 @@ namespace WAD.Weapons
                 Debug.LogWarning("Cheat Magazine script is connected to non-weapon gameobject", gameObject);
                 enabled = false;
             }
-        }
-
-        void OnEnable()
-        {
+            
             WadInputSystem.Instance.action_cheat_magazine_reference.action.performed += RequestCheatMagazine;
-        }
-        void OnDisable()
-        {
-            WadInputSystem.Instance.action_cheat_magazine_reference.action.performed -= RequestCheatMagazine;
         }
 
         private void RequestCheatMagazine(InputAction.CallbackContext context)

@@ -1541,6 +1541,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WAD.UI.WadInputSystem
   action_cheat_magazine_reference: {fileID: 3114534927936639779, guid: 2e55d20433516df4f9ed72be774e040b,
     type: 3}
+  fire_btn_reference: {fileID: 2847607093702583086, guid: 2e55d20433516df4f9ed72be774e040b,
+    type: 3}
+  aim_btn_reference: {fileID: -301146059416323136, guid: 2e55d20433516df4f9ed72be774e040b,
+    type: 3}
+  reload_btn_reference: {fileID: -5608803205225129186, guid: 2e55d20433516df4f9ed72be774e040b,
+    type: 3}
+  inspect_btn_reference: {fileID: 6241107063673163953, guid: 2e55d20433516df4f9ed72be774e040b,
+    type: 3}
 --- !u!4 &446013950
 Transform:
   m_ObjectHideFlags: 0

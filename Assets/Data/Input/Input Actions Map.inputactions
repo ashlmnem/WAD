@@ -3,6 +3,98 @@
     "name": "Input Actions Map",
     "maps": [
         {
+            "name": "Gameplay",
+            "id": "c5185198-a266-4be4-8d51-95d28668877f",
+            "actions": [
+                {
+                    "name": "Fire Btn",
+                    "type": "Button",
+                    "id": "03b0da4d-ac15-4ef5-a89b-9c97c98cb7be",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Aim Btn",
+                    "type": "Button",
+                    "id": "00cd8093-4d3d-45dc-9d7d-cafe8a4f7fc3",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Reload",
+                    "type": "Button",
+                    "id": "4c3d79be-5d55-4ed3-9fbc-cfb1a573372f",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Inspect Weapon",
+                    "type": "Button",
+                    "id": "92ecca30-34b5-421d-9763-69cfe3e69388",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "a5f1bfcd-6583-44e0-a733-ac66c6fd823e",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Fire Btn",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "92e3106a-d27d-4385-ad20-00c21ed29d2c",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Aim Btn",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "118e9771-440d-4925-a7b3-66587b0a8218",
+                    "path": "<Keyboard>/r",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Reload",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "434d6f89-0556-422a-87ed-babd980cd058",
+                    "path": "<Keyboard>/v",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Inspect Weapon",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        },
+        {
             "name": "Cheats",
             "id": "08288f35-fdbc-4465-a90c-480e7322a7de",
             "actions": [
