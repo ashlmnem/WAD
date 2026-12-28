@@ -22,7 +22,7 @@ namespace WAD.Menu
         public static WeaponLoadoutManager Instance { get; private set; }
 
         public WeaponSO selectedWeapon;
-        public List<AttachmentSelection> selectedAttachments = new List<AttachmentSelection>();
+        public List<AttachmentSelection> selectedAttachments = new();
 
         private void Awake()
         {

@@ -42,20 +42,20 @@ namespace WAD.CameraFx
         private bool blending;
 
         // All override components used by the controller (both created by it and already present in the volume profile)
-        private readonly Dictionary<Type, VolumeComponent> createdOverrides = new Dictionary<Type, VolumeComponent>();
+        private readonly Dictionary<Type, VolumeComponent> createdOverrides = new();
 
         // Only components that the controller itself added; these are the only ones removed on destruction
-        private readonly HashSet<Type> ownedOverrideTypes = new HashSet<Type>();
+        private readonly HashSet<Type> ownedOverrideTypes = new();
 
         // Reflection caches
         private sealed class OverrideBinding
         {
             public Type Type;
             public string TypeName;
-            public Dictionary<string, string> ParameterMap = new Dictionary<string, string>();
+            public Dictionary<string, string> ParameterMap = new();
         }
 
-        private static readonly List<OverrideBinding> Bindings = new List<OverrideBinding>();
+        private static readonly List<OverrideBinding> Bindings = new();
         private static bool bindingsReady;
 
         private void Awake()

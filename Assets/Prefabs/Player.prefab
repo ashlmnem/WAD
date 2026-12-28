@@ -10,18 +10,19 @@ GameObject:
   m_Component:
   - component: {fileID: 6263755691784788287}
   - component: {fileID: 9001848776668431473}
+  - component: {fileID: 106956131961202373}
   - component: {fileID: 8100776886399052573}
   - component: {fileID: 1556950061433652186}
   - component: {fileID: 6732290555380524132}
   - component: {fileID: 637009417971930659}
   - component: {fileID: 9088414077063711895}
   - component: {fileID: 7748559545984778246}
-  - component: {fileID: 106956131961202373}
   - component: {fileID: 2627454720712334877}
   - component: {fileID: 1530776165358996067}
   - component: {fileID: 5655560355844633161}
   - component: {fileID: 7841803346285113056}
   - component: {fileID: 8533963091928205102}
+  - component: {fileID: 1270940179303810767}
   m_Layer: 10
   m_Name: Player
   m_TagString: Player
@@ -76,148 +77,6 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0.9, z: 0}
---- !u!114 &8100776886399052573
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 965413385953013310}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 005c16c1359f22e49b5d7dc29f8396b9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  cameraTransform: {fileID: 5728008592921097364}
-  walkSpeed: 2.8
-  sprintSpeed: 5.2
-  crouchSpeed: 1.4
-  adsSpeedMultiplier: 0.5
-  acceleration: 4
-  deceleration: 6
-  jumpHeight: 0.5
-  gravity: -18
-  standingCameraHeight: 1.6
-  crouchingCameraHeight: 0.9
-  cameraHeightTransitionSpeed: 8
-  standingControllerHeight: 1.8
-  crouchingControllerHeight: 1.1
-  controllerHeightTransitionSpeed: 8
-  currentWeight: 15
-  weightThreshold: 20
-  maxWeight: 40
-  weightSpeedPenaltyFactor: 0.6
-  maxStamina: 100
-  staminaDrainPerSecond: 14
-  staminaRegenPerSecond: 8
-  minStaminaToStartSprint: 10
-  isAiming: 0
---- !u!114 &1556950061433652186
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 965413385953013310}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 06654064d3bc1174098bf306434cec84, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  weaponSocket: {fileID: 7997328255801568670}
-  movementController: {fileID: 8100776886399052573}
-  playerCamera: {fileID: 6677635826815346522}
-  cameraLook: {fileID: 755817344534457737}
-  playerLean: {fileID: 0}
-  maxWeaponSlots: 2
-  equippedWeapons: []
---- !u!114 &6732290555380524132
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 965413385953013310}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6344ad740748c744c870c05cb8977673, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  movementController: {fileID: 8100776886399052573}
-  weaponHolder: {fileID: 1556950061433652186}
-  playerHealth: {fileID: 5655560355844633161}
-  backpackCapacityKg: 25
-  stacks: []
---- !u!114 &637009417971930659
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 965413385953013310}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4a4f73bb03d611545810c34332eb6d23, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  playerCamera: {fileID: 6677635826815346522}
-  inventory: {fileID: 6732290555380524132}
-  weaponHolder: {fileID: 1556950061433652186}
-  interactionRange: 2.5
-  interactableLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
---- !u!114 &9088414077063711895
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 965413385953013310}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 951fc5a2b37b5ab4185c9a58d97ec910, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  inventory: {fileID: 6732290555380524132}
-  panelRoot: {fileID: 8576122408225319014, guid: a965188259e1307429dfebe4f8b36386,
-    type: 3}
-  contentParent: {fileID: 0}
-  slotPrefab: {fileID: 3236429548262183056, guid: 48f2fb5eeaff8df4f8b9a04ac480e896,
-    type: 3}
-  weightText: {fileID: 0}
-  statusText: {fileID: 0}
-  toggleKey: 9
-  weaponHolder: {fileID: 0}
---- !u!114 &7748559545984778246
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 965413385953013310}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0af9fed614e8a9d4c87a6ef8be9e58e7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  weaponHolder: {fileID: 1556950061433652186}
-  panelRoot: {fileID: 8576122408225319014, guid: a965188259e1307429dfebe4f8b36386,
-    type: 3}
-  weaponNameText: {fileID: 0}
-  ammoTypeText: {fileID: 0}
-  magazineFillText: {fileID: 0}
-  reserveMagazinesText: {fileID: 0}
-  inspectKey: 118
-  reserveListContent: {fileID: 0}
-  reserveEntryPrefab: {fileID: 0}
-  rebuildOnlyOnWeaponChange: 1
-  magazineCatalog: {fileID: 0}
-  catalogListContent: {fileID: 0}
-  filterCatalogToWeapon: 1
-  noMagazineLabel: No magazine loaded
-  noReserveLabel: No reserve magazines
-  capacityUnknown: '-'
 --- !u!82 &106956131961202373
 AudioSource:
   m_ObjectHideFlags: 0
@@ -315,6 +174,152 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &8100776886399052573
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 965413385953013310}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 005c16c1359f22e49b5d7dc29f8396b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cameraTransform: {fileID: 5728008592921097364}
+  walkSpeed: 2.8
+  sprintSpeed: 5.2
+  crouchSpeed: 1.4
+  adsSpeedMultiplier: 0.5
+  acceleration: 4
+  deceleration: 6
+  jumpHeight: 0.5
+  gravity: -18
+  standingCameraHeight: 1.6
+  crouchingCameraHeight: 0.9
+  cameraHeightTransitionSpeed: 8
+  standingControllerHeight: 1.8
+  crouchingControllerHeight: 1.1
+  controllerHeightTransitionSpeed: 8
+  currentWeight: 15
+  weightThreshold: 20
+  maxWeight: 40
+  weightSpeedPenaltyFactor: 0.6
+  maxStamina: 100
+  staminaDrainPerSecond: 14
+  staminaRegenPerSecond: 8
+  minStaminaToStartSprint: 10
+  isAiming: 0
+--- !u!114 &1556950061433652186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 965413385953013310}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06654064d3bc1174098bf306434cec84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  weaponSocket: {fileID: 7997328255801568670}
+  movementController: {fileID: 8100776886399052573}
+  playerCamera: {fileID: 6677635826815346522}
+  cameraLook: {fileID: 755817344534457737}
+  cassetteSocket: {fileID: 0}
+  playerLean: {fileID: 0}
+  maxWeaponSlots: 2
+  equippedWeapons: []
+--- !u!114 &6732290555380524132
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 965413385953013310}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6344ad740748c744c870c05cb8977673, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  movementController: {fileID: 8100776886399052573}
+  weaponHolder: {fileID: 1556950061433652186}
+  playerHealth: {fileID: 5655560355844633161}
+  backpackCapacityKg: 25
+  stacks: []
+--- !u!114 &637009417971930659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 965413385953013310}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a4f73bb03d611545810c34332eb6d23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerCamera: {fileID: 6677635826815346522}
+  inventory: {fileID: 6732290555380524132}
+  weaponHolder: {fileID: 1556950061433652186}
+  interactionRange: 2.5
+  interactableLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!114 &9088414077063711895
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 965413385953013310}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 951fc5a2b37b5ab4185c9a58d97ec910, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inventory: {fileID: 6732290555380524132}
+  panelRoot: {fileID: 8576122408225319014, guid: a965188259e1307429dfebe4f8b36386,
+    type: 3}
+  contentParent: {fileID: 0}
+  slotPrefab: {fileID: 3236429548262183056, guid: 48f2fb5eeaff8df4f8b9a04ac480e896,
+    type: 3}
+  weightText: {fileID: 0}
+  statusText: {fileID: 0}
+  ammoLoadedMessage: 'Magazines loaded: +{rounds}x {ammo}'
+  ammoNotLoadedMessage: No weapon chambered for '{ammo}' or all magazines are full.
+  cassetteInsertedMessage: 'Cassette inserted into slot 3: {cassette}'
+  toggleKey: 9
+  weaponHolder: {fileID: 0}
+--- !u!114 &7748559545984778246
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 965413385953013310}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0af9fed614e8a9d4c87a6ef8be9e58e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  weaponHolder: {fileID: 1556950061433652186}
+  panelRoot: {fileID: 8576122408225319014, guid: a965188259e1307429dfebe4f8b36386,
+    type: 3}
+  weaponNameText: {fileID: 0}
+  ammoTypeText: {fileID: 0}
+  magazineFillText: {fileID: 0}
+  reserveMagazinesText: {fileID: 0}
+  inspectKey: 118
+  reserveListContent: {fileID: 0}
+  reserveEntryPrefab: {fileID: 0}
+  rebuildOnlyOnWeaponChange: 1
+  magazineCatalog: {fileID: 0}
+  catalogListContent: {fileID: 0}
+  filterCatalogToWeapon: 1
+  noMagazineLabel: No magazine loaded
+  noReserveLabel: No reserve magazines
+  capacityUnknown: '-'
 --- !u!114 &2627454720712334877
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -494,6 +499,27 @@ MonoBehaviour:
   reloadPosition: {x: 0, y: -0.06, z: -0.02}
   reloadEuler: {x: -10, y: 0, z: 0}
   animationProfile: {fileID: 11400000, guid: e4b7f2c0a4314e6eb87d3f51c6a00129, type: 2}
+--- !u!114 &1270940179303810767
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 965413385953013310}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c84bbd6d85c14aa8ba24f7862b437f7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WAD.Feedback.ActionFeedbackPlayer
+  feedbacks: []
+  audioSource: {fileID: 0}
+  animator: {fileID: 0}
+  effectSpawnPoint: {fileID: 0}
+  spatialSounds: 0
+  logMissingActions: 0
+  loopSource: {fileID: 0}
+  loopVolume: 1
+  loopFadeSeconds: 1.5
 --- !u!1 &1129923444180768639
 GameObject:
   m_ObjectHideFlags: 0

@@ -87,7 +87,8 @@ namespace WAD.UI
         // Uses PlayerPrefs -> SetInt, Save
         public void OnNewGameClicked()
         {
-            WAD.Core.RunStateManager.Instance?.BeginNewRun();
+            if (Core.RunStateManager.Instance != null)
+                Core.RunStateManager.Instance.BeginNewRun();
 
             PlayerPrefs.SetInt(SaveExistsKey, 1);
             PlayerPrefs.Save();

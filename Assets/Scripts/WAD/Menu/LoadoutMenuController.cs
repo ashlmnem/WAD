@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using WAD.Weapons;
@@ -32,11 +33,11 @@ namespace WAD.Menu
         private WeaponAttachmentManager previewAttachmentManager;
 
         [Header("UI")]
-        public Text weaponNameText;
-        public Text weaponStatsText;
+        public TMP_Text weaponNameText;
+        public TMP_Text weaponStatsText;
 
         [Header("Attachment Rail UI (one entry per rail)")]
-        public List<AttachmentSlotUIBinding> attachmentSlotBindings = new List<AttachmentSlotUIBinding>();
+        public List<AttachmentSlotUIBinding> attachmentSlotBindings = new();
 
         private void Start()
         {
@@ -141,7 +142,7 @@ namespace WAD.Menu
             }
 
             WeaponSO currentWeapon = availableWeapons[currentWeaponIndex];
-            List<AttachmentSO> compatible = new List<AttachmentSO> { null };
+            List<AttachmentSO> compatible = new() { null };
             foreach (var option in binding.options)
             {
                 if (option.IsCompatibleWith(currentWeapon)) compatible.Add(option);
@@ -186,7 +187,7 @@ namespace WAD.Menu
         private void RefreshSlotLabel(AttachmentSlotUIBinding binding)
         {
             if (binding.label == null) return;
-            var current = WeaponLoadoutManager.Instance?.GetAttachment(binding.railId);
+            var current = WeaponLoadoutManager.Instance != null ? WeaponLoadoutManager.Instance.GetAttachment(binding.railId) : null;
             binding.label.text = current != null ? current.displayName : "-- leer --";
         }
 

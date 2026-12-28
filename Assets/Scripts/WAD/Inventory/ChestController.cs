@@ -17,13 +17,13 @@ namespace WAD.Inventory
     [Serializable]
     public class HideoutChestSave
     {
-        public List<HideoutChestEntry> entries = new List<HideoutChestEntry>();
+        public List<HideoutChestEntry> entries = new();
     }
 
     [RequireComponent(typeof(Collider))]
     public class ChestController : MonoBehaviour, IInteractable
     {
-        private static readonly Dictionary<string, HideoutChestSave> sharedHideoutInventories = new Dictionary<string, HideoutChestSave>();
+        private static readonly Dictionary<string, HideoutChestSave> sharedHideoutInventories = new();
         [Header("Chest Type")]
         public ChestType chestType = ChestType.Level;
         [Tooltip("Required only for Hideout chests. All Hideout chests with this ID share one inventory.")]
@@ -31,18 +31,18 @@ namespace WAD.Inventory
 
         [Header("Inventory")]
         [Tooltip("Starting inventory is applied once per Level chest instance.")]
-        public List<InventoryStack> startingInventory = new List<InventoryStack>();
+        public List<InventoryStack> startingInventory = new();
         public float capacityKg = 100f;
 
         [Header("Interaction")]
         [Min(1f)] public float openRange = 3f;
 
         [Header("UI")]
-        public Vector2 uiPosition = new Vector2(20f, 20f);
-        public Vector2 uiSize = new Vector2(520f, 420f);
+        public Vector2 uiPosition = new(20f, 20f);
+        public Vector2 uiSize = new(520f, 420f);
 
-        private readonly List<InventoryStack> stacks = new List<InventoryStack>();
-        private readonly Dictionary<string, IInventoryItem> resolvedItems = new Dictionary<string, IInventoryItem>();
+        private readonly List<InventoryStack> stacks = new();
+        private readonly Dictionary<string, IInventoryItem> resolvedItems = new();
         private bool isOpen;
         private bool controlLocked;
         private CursorLockMode previousCursorLock;
@@ -97,7 +97,7 @@ namespace WAD.Inventory
         {
             if (!isOpen) return;
 
-            Rect area = new Rect(uiPosition.x, uiPosition.y, uiSize.x, uiSize.y);
+            Rect area = new(uiPosition.x, uiPosition.y, uiSize.x, uiSize.y);
             GUI.Box(area, chestType == ChestType.Hideout ? "HIDEOUT CHEST" : "LEVEL CHEST");
 
             float y = area.y + 32f;
@@ -116,7 +116,7 @@ namespace WAD.Inventory
                 var stack = stacks[i];
                 if (stack?.Item == null) continue;
 
-                Rect left = new Rect(area.x + 12f, y + i * 28f, columnWidth, 24f);
+                Rect left = new(area.x + 12f, y + i * 28f, columnWidth, 24f);
                 if (GUI.Button(left, $"Take 1: {stack.Item.DisplayName} x{stack.quantity}"))
                     TransferOneToPlayer(stack.Item.ItemId);
             }
@@ -129,13 +129,13 @@ namespace WAD.Inventory
                     if (stack?.Item == null) continue;
 
                     float x = area.x + 12f + columnWidth + 12f;
-                    Rect right = new Rect(x, y + i * 28f, columnWidth, 24f);
+                    Rect right = new(x, y + i * 28f, columnWidth, 24f);
                     if (GUI.Button(right, $"Store 1: {stack.Item.DisplayName} x{stack.quantity}"))
                         TransferOneToChest(stack.Item.ItemId);
                 }
             }
 
-            Rect close = new Rect(area.x + area.width - 90f, area.y + area.height - 32f, 78f, 24f);
+            Rect close = new(area.x + area.width - 90f, area.y + area.height - 32f, 78f, 24f);
             if (GUI.Button(close, "Close"))
                 CloseChest();
         }
