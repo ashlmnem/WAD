@@ -6,7 +6,6 @@ using WAD.Weapons.Attachments;
 using WAD.Enemies;
 using WAD.Inventory.UI;
 using WAD.UI;
-using UnityEngine.InputSystem.LowLevel;
 
 namespace WAD.Weapons
 {
@@ -1356,9 +1355,6 @@ namespace WAD.Weapons
             bool wantsToFire = weaponData.fireMode == FireMode.FullAuto
                 ? WadInputSystem.Instance.fire_btn_reference.action.IsPressed()
                 : WadInputSystem.Instance.aim_btn_reference.action.WasPressedThisFrame();
-
-            // MouseButton.Forward;
-            // KeyCode.A;
 
             if (!wantsToFire) return;
             TryFire();

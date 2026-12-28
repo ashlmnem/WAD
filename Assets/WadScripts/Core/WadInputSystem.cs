@@ -14,6 +14,7 @@ namespace WAD.UI
         public InputActionReference aim_btn_reference;
         public InputActionReference reload_btn_reference;
         public InputActionReference inspect_btn_reference;
+        public InputActionReference jump_btn_reference;
 
         #endregion Configurations
 

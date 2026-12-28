@@ -1,4 +1,5 @@
 using UnityEngine;
+using WAD.UI;
 
 namespace WAD.Player
 {
@@ -279,7 +280,7 @@ namespace WAD.Player
                 if (verticalVelocity < 0f) verticalVelocity = -2f;                 // Keeps the character attached to the ground
 
                 bool canJump = currentWeight < maxWeight && currentStamina > 15f;
-                if (Input.GetButtonDown("Jump") && canJump && !isCrouching)
+                if (WadInputSystem.Instance.jump_btn_reference.action.WasPressedThisFrame() && canJump && !isCrouching)
                 {
                     verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
                     currentStamina = Mathf.Max(0f, currentStamina - 10f); // Jumping costs stamina, as in Tarkov
