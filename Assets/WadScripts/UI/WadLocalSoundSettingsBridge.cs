@@ -17,25 +17,24 @@ namespace WAD.UI
 
         private void Start()
         {
-            float log_value = WadSaveSystem.Instance.saveData.master_volume;
-            OnMasterVolumeSaveLoaded(log_value);
+            LoadAndSetMasterVolume();
         }
 
         #endregion Initialization
 
 
 
-
         #region Functions
 
-        public void OnMasterVolumeSaveLoaded(float log_value)
+        public void LoadAndSetMasterVolume()
         {
+            float log_value = WadSaveSystem.Instance.saveData.master_volume;
+
             float value = Mathf.Pow(10, log_value / 20);
-            master_sound_slider.value = value;
+            master_sound_slider.SetValueWithoutNotify(value);
         }
 
         #endregion Functions
-
 
 
 
@@ -43,8 +42,7 @@ namespace WAD.UI
 
         public void OnMasterVolumeSliderValueChanged()
         {
-            if (WadSoundController.Instance != null)
-                WadSoundController.Instance.OnMasterVolumeSliderValueChanged(master_sound_slider.value);
+            WadSoundController.Instance.SetMasterVolume(master_sound_slider.value);
         }
 
         #endregion Button Functions

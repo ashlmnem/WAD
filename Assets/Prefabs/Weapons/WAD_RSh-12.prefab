@@ -521,7 +521,8 @@ AudioSource:
   m_GameObject: {fileID: 4014854649808679053}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 7353390914406909088, guid: 57bd15bb10034aa4fb56f0fcb51dc099,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
@@ -671,7 +672,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35724ee6297861b4eb181439ffcedaca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WAD.Weapons.MagazinesCreator
-  cheat_magazine_bind: 287
   overrideMagazineType: {fileID: 0}
   currentRounds: -1
 --- !u!4 &4394512289086810679 stripped

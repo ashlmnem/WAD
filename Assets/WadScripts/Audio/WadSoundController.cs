@@ -30,8 +30,7 @@ namespace WAD.UI
         
         private void Start()
         {
-            float log_value = WadSaveSystem.Instance.saveData.master_volume;
-            OnMasterVolumeSaveLoaded(log_value);
+            LoadAndSetMasterVolume();
         }
 
         #endregion Initialization
@@ -40,17 +39,24 @@ namespace WAD.UI
 
         #region Functions
 
-        public void OnMasterVolumeSliderValueChanged(float value)
+        public void LoadAndSetMasterVolume()
         {
-            float log_value = Mathf.Log10(value) * 20;
+            // load
+            float log_value = WadSaveSystem.Instance.saveData.master_volume;
+            
+            // set to scene
             MasterMixer.SetFloat("masterVol", log_value);
-            WadSaveSystem.Instance.saveData.master_volume = log_value;
         }
 
-        public void OnMasterVolumeSaveLoaded(float value)
+        public void SetMasterVolume(float lin_value)
         {
-            float log_value = Mathf.Log10(value) * 20;
+            // calc
+            float log_value = Mathf.Log10(lin_value) * 20;
+
+            // set to scene
             MasterMixer.SetFloat("masterVol", log_value);
+
+            // set to save
             WadSaveSystem.Instance.saveData.master_volume = log_value;
         }
 

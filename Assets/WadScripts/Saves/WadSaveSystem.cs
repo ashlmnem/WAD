@@ -33,10 +33,16 @@ namespace WAD.UI
             DontDestroyOnLoad(gameObject);
 
             saveData = Load();
+            Debug.Log($"Save Data value on awake: {saveData.master_volume}");
             // var data = new SaveData
             // {
             //     master_volume = master_volume
             // };
+        }
+
+        private void Start()
+        {
+            Debug.Log($"Save Data value on start: {saveData.master_volume}");
         }
 
         private void OnDisable()
@@ -67,6 +73,6 @@ namespace WAD.UI
 
     [Serializable] public class SaveData
     {
-        public float master_volume;
+        public float master_volume = 0;
     }
 }
