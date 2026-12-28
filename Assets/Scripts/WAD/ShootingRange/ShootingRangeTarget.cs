@@ -41,7 +41,6 @@ namespace WAD.ShootingRange
 
         public void ApplyDamage(float amount, Vector3 hitPoint, Vector3 hitDirection)
         {
-            Debug.Log("apply damage");
             totalHits++;
             lastHitDamage = amount;
             Debug.Log($"[ShootingRangeTarget:{gameObject.name}] Hit registered! Damage: {amount}, isDown={isDown}, visualPivot={(visualPivot != null ? visualPivot.name : "NULL")}");

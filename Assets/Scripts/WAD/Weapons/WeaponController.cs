@@ -1593,7 +1593,6 @@ namespace WAD.Weapons
                 // hit the barrel/model. Spread selection below remains tied to ignoreShooter
                 // (hip/ADS spread intact).
                 didHit = RaycastIgnoringShooter(origin, direction, out hit);
-                Debug.Log($"did hit: {didHit}");
             }
             else
             {
@@ -1603,7 +1602,6 @@ namespace WAD.Weapons
 
             if (didHit)
             {
-                Debug.Log("did hit");
                 impactPoint = hit.point;
                 primaryHitCollider = hit.collider;
                 float distance = hit.distance;
