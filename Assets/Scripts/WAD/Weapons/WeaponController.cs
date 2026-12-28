@@ -22,6 +22,8 @@ namespace WAD.Weapons
     [DefaultExecutionOrder(50)]
     public class WeaponController : MonoBehaviour, WAD.Inventory.IInteractable
     {
+        private Transform tr;
+
         [Header("Data")]
         public WeaponSO weaponData;
 
@@ -298,6 +300,8 @@ namespace WAD.Weapons
 
         private void Awake()
         {
+            tr = transform;
+
             if (modelRoot != null)
             {
                 modelRoot.localRotation = Quaternion.Euler(modelRotationOffsetEuler);
@@ -1589,6 +1593,7 @@ namespace WAD.Weapons
                 // hit the barrel/model. Spread selection below remains tied to ignoreShooter
                 // (hip/ADS spread intact).
                 didHit = RaycastIgnoringShooter(origin, direction, out hit);
+                Debug.Log($"did hit: {didHit}");
             }
             else
             {
@@ -1598,6 +1603,7 @@ namespace WAD.Weapons
 
             if (didHit)
             {
+                Debug.Log("did hit");
                 impactPoint = hit.point;
                 primaryHitCollider = hit.collider;
                 float distance = hit.distance;
@@ -1663,7 +1669,7 @@ namespace WAD.Weapons
             for (int i = 0; i < hitCount; i++)
             {
                 RaycastHit candidate = shooterRaycastBuffer[i];
-                if (candidate.collider == null || candidate.collider.transform.root == transform.root) continue;
+                if (candidate.collider == null || candidate.collider.transform == tr) continue;
                 if (candidate.distance >= closestDistance) continue;
 
                 closestDistance = candidate.distance;
