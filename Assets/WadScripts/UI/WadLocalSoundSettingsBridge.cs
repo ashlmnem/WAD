@@ -13,6 +13,32 @@ namespace WAD.UI
 
 
 
+        #region Initialization
+
+        private void Start()
+        {
+            float log_value = WadSaveSystem.Instance.saveData.master_volume;
+            OnMasterVolumeSaveLoaded(log_value);
+        }
+
+        #endregion Initialization
+
+
+
+
+        #region Functions
+
+        public void OnMasterVolumeSaveLoaded(float log_value)
+        {
+            float value = Mathf.Pow(10, log_value / 20);
+            master_sound_slider.value = value;
+        }
+
+        #endregion Functions
+
+
+
+
         #region Button Functions
 
         public void OnMasterVolumeSliderValueChanged()

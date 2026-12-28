@@ -1,13 +1,12 @@
 using Cheats;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using WAD.UI;
 
 namespace WAD.Weapons
 {
     public class MagazinesCreator : MonoBehaviour
     {
-        [Header("Activation Bind")]
-        public KeyCode cheat_magazine_bind = KeyCode.F6;
-
         private WeaponController weapon;
 
         [Header("Magazine Data")]
@@ -24,18 +23,25 @@ namespace WAD.Weapons
             else
             {
                 Debug.LogWarning("Cheat Magazine script is connected to non-weapon gameobject", gameObject);
-                this.enabled = false;
+                enabled = false;
             }
         }
 
-        void Update()
+        void OnEnable()
         {
-            if (Input.GetKeyDown(cheat_magazine_bind))
-            {
-                if (CheatManager.cheats_enabled) CheatMagazine();
-                else Debug.Log($"Cheats are disabled, but caught a try to cheat magazine", gameObject);
-            }
+            WadInputSystem.Instance.action_cheat_magazine_reference.action.performed += RequestCheatMagazine;
         }
+        void OnDisable()
+        {
+            WadInputSystem.Instance.action_cheat_magazine_reference.action.performed -= RequestCheatMagazine;
+        }
+
+        private void RequestCheatMagazine(InputAction.CallbackContext context)
+        {
+            if (CheatManager.cheats_enabled) CheatMagazine();
+            else Debug.Log($"Cheats are disabled, but caught a try to cheat magazine", gameObject);
+        }
+
 
         public void CheatMagazine()
         {

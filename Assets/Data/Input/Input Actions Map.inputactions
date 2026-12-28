@@ -1,0 +1,36 @@
+{
+    "version": 1,
+    "name": "Input Actions Map",
+    "maps": [
+        {
+            "name": "Cheats",
+            "id": "08288f35-fdbc-4465-a90c-480e7322a7de",
+            "actions": [
+                {
+                    "name": "Cheat Magazine",
+                    "type": "Button",
+                    "id": "d08fdd3a-3e5c-43fb-a1ba-cd975ccea1cc",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "dddf97f0-ad04-4b0e-8827-7adefb30e9ab",
+                    "path": "<Keyboard>/f6",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Cheat Magazine",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}

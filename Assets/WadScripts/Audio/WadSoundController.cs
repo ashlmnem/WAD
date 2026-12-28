@@ -15,13 +15,7 @@ namespace WAD.UI
 
 
 
-        #region initialization
-
-        // TODO
-        // private void Start()
-        // {
-            // TODO Load Sound Params
-        // }
+        #region Initialization
 
         private void Awake()
         {
@@ -33,8 +27,14 @@ namespace WAD.UI
             Instance = this;
             DontDestroyOnLoad(gameObject);
         }
+        
+        private void Start()
+        {
+            float log_value = WadSaveSystem.Instance.saveData.master_volume;
+            OnMasterVolumeSaveLoaded(log_value);
+        }
 
-        #endregion initialization
+        #endregion Initialization
 
 
 
@@ -42,7 +42,16 @@ namespace WAD.UI
 
         public void OnMasterVolumeSliderValueChanged(float value)
         {
-            MasterMixer.SetFloat("masterVol", Mathf.Log10(value) * 20);
+            float log_value = Mathf.Log10(value) * 20;
+            MasterMixer.SetFloat("masterVol", log_value);
+            WadSaveSystem.Instance.saveData.master_volume = log_value;
+        }
+
+        public void OnMasterVolumeSaveLoaded(float value)
+        {
+            float log_value = Mathf.Log10(value) * 20;
+            MasterMixer.SetFloat("masterVol", log_value);
+            WadSaveSystem.Instance.saveData.master_volume = log_value;
         }
 
         #endregion Functions

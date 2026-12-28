@@ -42,10 +42,10 @@ namespace Cheats
 #if UNITY_EDITOR
         // Inspector buttons (see ButtonEditor.cs) are available only in the Editor.
         [EditorButton("Enable")]
-        private void EnableCheatsButton() => EnableCheats();
+        public void EnableCheatsButton() => EnableCheats();
 
         [EditorButton("Disable")]
-        private void DisableCheatsButton() => DisableCheats();
+        public void DisableCheatsButton() => DisableCheats();
 #endif
     }
 }
