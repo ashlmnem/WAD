@@ -8,6 +8,7 @@ namespace WAD.Audio
     /// crossfading between tracks (for example, ambient loop to combat sting).
     /// Singleton with DontDestroyOnLoad, like RunStateManager.
     /// </summary>
+    [RequireComponent(typeof(AudioSource))]
     public class MusicManager : MonoBehaviour
     {
         public static MusicManager Instance { get; private set; }
@@ -110,9 +111,7 @@ namespace WAD.Audio
             activeSource.Stop();
 
             // Swap roles
-            var temp = activeSource;
-            activeSource = inactiveSource;
-            inactiveSource = temp;
+            (inactiveSource, activeSource) = (activeSource, inactiveSource);
             activeSource.volume = musicVolume;
             fadeRoutine = null;
         }

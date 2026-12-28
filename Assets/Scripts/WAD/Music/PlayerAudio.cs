@@ -5,6 +5,7 @@ using WAD.Enemies;
 
 namespace WAD.Player
 {
+[RequireComponent(typeof(AudioSource))]
     /// <summary>
     /// Attached to the player object. Plays footstep sounds based on movement
     /// (Tarkov-style: volume differs between walking, sprinting, and crouching,
@@ -15,7 +16,7 @@ namespace WAD.Player
     /// per action in the Inspector). Until entries are assigned there, the
     /// clip lists on this component remain in effect.
     /// </summary>
-    [RequireComponent(typeof(AudioSource))]
+    [RequireComponent(typeof(ActionFeedbackPlayer))]
     public class PlayerAudio : MonoBehaviour
     {
         [Header("References")]
@@ -75,7 +76,7 @@ namespace WAD.Player
         {
             if (characterController == null || !characterController.isGrounded) return;
 
-            Vector3 horizontalVelocity = new Vector3(characterController.velocity.x, 0f, characterController.velocity.z);
+            Vector3 horizontalVelocity = new(characterController.velocity.x, 0f, characterController.velocity.z);
             if (horizontalVelocity.magnitude < 0.5f) return; // standing still
 
             bool sprinting = movementController != null && movementController.IsSprinting;
