@@ -24,9 +24,10 @@ public sealed class SettlementPathTest : MonoBehaviour
         for (int z = -r; z <= r; z++)
         for (int x = -r; x <= r; x++)
         {
-            var a = transform.position + new Vector3(world.Current.x+x, 0, world.Current.y+z) * world.size;
-            if (x < r) Check(a, a + Vector3.right * world.size);
-            if (z < r) Check(a, a + Vector3.forward * world.size);
+            var key = world.Current + new Vector2Int(x,z);
+            var a = world.ChunkCenter(key);
+            if (x < r) Check(a, world.ChunkCenter(key + Vector2Int.right));
+            if (z < r) Check(a, world.ChunkCenter(key + Vector2Int.up));
         }
         Debug.Log($"Connected pairs: {complete}/{total}. Detours over 10%: {detours}.", this);
 

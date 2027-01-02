@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 683585739}
   - component: {fileID: 683585741}
   - component: {fileID: 683585740}
+  - component: {fileID: 683585742}
   m_Layer: 0
   m_Name: World
   m_TagString: Untagged
@@ -164,11 +165,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b925f0bcb3ef11da821881523e97f71, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PerlinSettlement
-  seed: 12345
+  seed: 12187
   size: 96
   cells: 96
-  noiseScale: 85
-  relief: 14
+  noiseScale: 130
+  relief: 20.83
   groundMaterial: {fileID: 2100000, guid: c94cdd7a15974624cbce1d5f39c5027f, type: 2}
   textureMeters: 5
   houses:
@@ -178,7 +179,7 @@ MonoBehaviour:
   blend: 4
   maxHeightDifference: 3
   centerRadius: 3
-  player: {fileID: 737002595}
+  player: {fileID: 0}
   radius: 3
   frameBudgetMs: 1
 --- !u!114 &683585741
@@ -213,13 +214,23 @@ MonoBehaviour:
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 0}
   m_BuildHeightMesh: 0
---- !u!4 &737002595 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 6263755691784788287, guid: 56ac9213b8a8e9d4cbb798ce44b7ab59,
-    type: 3}
-  m_PrefabInstance: {fileID: 1495207014}
+--- !u!114 &683585742
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &1495207014
+  m_GameObject: {fileID: 683585738}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c0049540457ad296b4c55cca340527d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoadMeshGenerator
+  roadMaterial: {fileID: 2100000, guid: ce3a92b4b77348342ab19d8de6c41197, type: 2}
+  lift: 0.025
+  repeatMeters: 6
+  uvInset: 0.002
+--- !u!1001 &2079563418
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -235,17 +246,17 @@ PrefabInstance:
     - target: {fileID: 6263755691784788287, guid: 56ac9213b8a8e9d4cbb798ce44b7ab59,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -3.7420838
       objectReference: {fileID: 0}
     - target: {fileID: 6263755691784788287, guid: 56ac9213b8a8e9d4cbb798ce44b7ab59,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -0.00000013918384
       objectReference: {fileID: 0}
     - target: {fileID: 6263755691784788287, guid: 56ac9213b8a8e9d4cbb798ce44b7ab59,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -4.541965
       objectReference: {fileID: 0}
     - target: {fileID: 6263755691784788287, guid: 56ac9213b8a8e9d4cbb798ce44b7ab59,
         type: 3}
@@ -419,5 +430,5 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 2132069231}
-  - {fileID: 1495207014}
   - {fileID: 683585739}
+  - {fileID: 2079563418}

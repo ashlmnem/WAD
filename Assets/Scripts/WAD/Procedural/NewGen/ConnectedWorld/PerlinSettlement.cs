@@ -8,7 +8,7 @@ using UnityEngine.AI;
 using UnityEngine.Rendering;
 
 [DefaultExecutionOrder(-500)]
-[RequireComponent(typeof(NavMeshSurface))]
+[RequireComponent(typeof(NavMeshSurface), typeof(RoadMeshGenerator))]
 [DisallowMultipleComponent]
 public sealed class PerlinSettlement : MonoBehaviour
 {
@@ -40,6 +40,11 @@ public sealed class PerlinSettlement : MonoBehaviour
     Vector2 offset;
     readonly List<Rect> reserved = new();
 
+    RoadMeshGenerator roads;
+    int halfWidth;
+    float datum;
+    public Vector3 ChunkCenter(Vector2Int key) => chunks[key].root.position + Vector3.up * chunks[key].height;
+
     void Awake()
     {
         if (transform.rotation != Quaternion.identity ||
@@ -55,7 +60,15 @@ public sealed class PerlinSettlement : MonoBehaviour
         surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
         var rng = new System.Random(seed);
         offset = new Vector2(rng.Next(100, 8000), rng.Next(100, 8000));
+        roads = GetComponent<RoadMeshGenerator>();
+        if (!roads) roads = gameObject.AddComponent<RoadMeshGenerator>();
+        if (!roads.roadMaterial) Debug.LogWarning("Assign Road Material on RoadMeshGenerator.", this);
+        cells += cells % 2;
+        var origin = new TerrainJob { offset = offset, noiseScale = noiseScale, relief = relief };
+        datum = origin.Noise(0, 0);
         step = size / cells;
+        halfWidth = Mathf.Max(1, Mathf.RoundToInt(centerRadius / step));
+        centerRadius = halfWidth * step;
         half = size * 0.5f;
         if (centerRadius + 2 * step + blend >= half)
         {
@@ -78,7 +91,8 @@ public sealed class PerlinSettlement : MonoBehaviour
     sealed class Chunk
     {
         public Transform root;
-        public Mesh mesh;
+        public Mesh mesh, road;
+        public float height;
         public readonly List<GameObject> buildings = new();
         public int placed => buildings.Count;
     }
@@ -110,7 +124,7 @@ public sealed class PerlinSettlement : MonoBehaviour
     struct TerrainJob : IJobParallelFor
     {
         public int cells, ox, oz;
-        public float step, half, size, centerRadius, blend, noiseScale, relief;
+        public float step, half, size, centerRadius, blend, noiseScale, relief, datum;
         public Vector2 offset;
         [WriteOnly] public NativeArray<Vector3> output;
 
@@ -121,15 +135,28 @@ public sealed class PerlinSettlement : MonoBehaviour
                 Sample((x+ox)*step-half, (z+oz)*step-half), z * step - half);
         }
 
+        public float Noise(float x, float z)
+        {
+            float u = offset.x + x / noiseScale, v = offset.y + z / noiseScale;
+            return relief * (0.75f * Mathf.PerlinNoise(u, v)
+                       + 0.25f * Mathf.PerlinNoise(2 * u, 2 * v) - 0.5f) - datum;
+        }
+
         public float Sample(float x, float z)
         {
-            float dx = Mathf.Abs(x - Mathf.Round(x / size) * size);
-            float dz = Mathf.Abs(z - Mathf.Round(z / size) * size);
-            float t = (Mathf.Min(dx, dz) - centerRadius - step) / blend;
-            float u = offset.x + x / noiseScale, v = offset.y + z / noiseScale;
-            float h = relief * (0.75f * Mathf.PerlinNoise(u, v)
-                       + 0.25f * Mathf.PerlinNoise(2 * u, 2 * v) - 0.5f);
-            return Mathf.SmoothStep(0, h, t);
+            float cx = Mathf.Round(x / size) * size, cz = Mathf.Round(z / size) * size;
+            float dx = Mathf.Abs(x-cx), dz = Mathf.Abs(z-cz);
+            float shoulder = (Mathf.Min(dx,dz) - centerRadius - step) / blend;
+            if (shoulder >= 1) return Noise(x,z);
+            float center = Noise(cx,cz);
+            float along = Mathf.Max(dx,dz);
+            if (along <= centerRadius) return center;
+            // Each boundary anchor belongs to both neighbours. Zero slope at both ends.
+            float edge = dx > dz ? Noise(cx + Mathf.Sign(x-cx)*half, cz)
+                                 : Noise(cx, cz + Mathf.Sign(z-cz)*half);
+            float t = Mathf.Clamp01((along-centerRadius)/(half-centerRadius));
+            float road = Mathf.Lerp(center, edge, t*t*(3-2*t));
+            return shoulder <= 0 ? road : Mathf.SmoothStep(road, Noise(x,z), shoulder);
         }
     }
 
@@ -191,6 +218,7 @@ public sealed class PerlinSettlement : MonoBehaviour
             pending.root.gameObject.SetActive(false);
             Destroy(pending.root.gameObject);
         }
+        if (pending.road) Destroy(pending.road);
         if (pending.mesh) Destroy(pending.mesh);
         pending = null;
     }
@@ -208,6 +236,7 @@ public sealed class PerlinSettlement : MonoBehaviour
             var old = chunks[key];
             old.root.gameObject.SetActive(false);
             Destroy(old.root.gameObject);
+            if (old.road) Destroy(old.road);
             Destroy(old.mesh);
             Placed -= old.placed;
             chunks.Remove(key);
@@ -253,7 +282,7 @@ public sealed class PerlinSettlement : MonoBehaviour
             agentTypeID = surface.agentTypeID,
             areaMask = NavMesh.AllAreas
         };
-        Vector3 start = chunks[Current].root.position;
+        Vector3 start = ChunkCenter(Current);
         if (!baked || !NavMesh.SamplePosition(start, out var hit, 1f, filter))
         {
             Debug.LogError("No navigation at chunk center. Check agent settings and layers.", this);
@@ -283,7 +312,7 @@ public sealed class PerlinSettlement : MonoBehaviour
         var terrain = new TerrainJob {
             cells = cells, ox = ox, oz = oz, step = step, half = half, size = size,
             centerRadius = centerRadius, blend = blend, noiseScale = noiseScale,
-            relief = relief, offset = offset, output = samples
+            relief = relief, datum = datum, offset = offset, output = samples
         };
         job = terrain.Schedule(samples.Length, 256);
         JobHandle.ScheduleBatchedJobs();
@@ -291,6 +320,7 @@ public sealed class PerlinSettlement : MonoBehaviour
         job.Complete();
         job = default;
         samples.CopyTo(vertices);
+        chunk.height = vertices[vertices.Length / 2].y;
         terrain.output = default;
         yield return null;
         reserved.Clear();
@@ -457,6 +487,8 @@ public sealed class PerlinSettlement : MonoBehaviour
         ground.AddComponent<MeshFilter>().sharedMesh = mesh;
         ground.AddComponent<MeshRenderer>().sharedMaterial = groundMaterial;
         ground.AddComponent<MeshCollider>().sharedMesh = mesh;
+        yield return null;
+        chunk.road = roads.Build(chunk.root, vertices, normals, cells, halfWidth, step);
         for (int i = 0; i < chunk.placed; i++)
         {
             yield return null;
@@ -475,6 +507,10 @@ public sealed class PerlinSettlement : MonoBehaviour
             surface.navMeshData = null;
         }
         if (baked) Destroy(baked);
-        foreach (var chunk in chunks.Values) Destroy(chunk.mesh);
+        foreach (var chunk in chunks.Values)
+        {
+            if (chunk.road) Destroy(chunk.road);
+            Destroy(chunk.mesh);
+        }
     }
 }
